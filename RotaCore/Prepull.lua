@@ -5,7 +5,9 @@
 --   2. que la lista no tenga nada mas para tirar;
 --   3. un tope de tiempo (meta.prepullLead + 10 s), para que no quede armado si el pull no llega.
 -- Opcional (apagado por defecto, settings.dbmPull): el temporizador de pull de DBM lo arma solo cuando faltan
--- meta.prepullLead segundos. DBM avisa el pull por mensaje de addon (prefijo "D4", texto "PT\t<segundos>").
+-- meta.prepullLead segundos. Con DBM instalado se escucha su evento DBM_TimerStart (el temporizador del mod
+-- "PullTimerCountdownDummy"): anda solo, en grupo y en banda. Sin DBM se leen los mensajes de addon de quien tira
+-- el pull: DBM nuevo (prefijo "DBMv4-PT", texto "<segundos>\t<mapa>") o viejo (prefijo "D4", texto "PT\t<segundos>").
 -- "Armado" no se guarda: un /reload lo apaga. El boton se mueve solo (arrastrandolo), se oculta en combate y
 -- despues de terminar el pre-pull, y vuelve al salir de combate. Solo aparece si la build tiene lista prepull.
 local RotaCore = _G.RotaCore or {}
@@ -85,13 +87,11 @@ function Prepull:Evaluate(state, bundle)
     return act
 end
 
---- Mensaje de addon de DBM con el temporizador de pull (solo con la opcion prendida)
-function Prepull:OnAddonMessage(prefix, msg)
+--- Temporizador de pull: secs > 0 lo programa, 0 lo cancela (solo con la opcion prendida)
+function Prepull:SetPullTimer(secs)
     local s = Settings()
-    if not s or s.dbmPull ~= true or prefix ~= "D4" or type(msg) ~= "string" then return end
-    local secs = msg:match("^PT\t(%d+)")
-    if not secs then return end
     secs = tonumber(secs)
+    if not s or s.dbmPull ~= true or not secs then return end
     if secs <= 0 then
         self.pullAt = nil -- pull cancelado
         if self.armed then self:Disarm("cancel") end
@@ -100,8 +100,40 @@ function Prepull:OnAddonMessage(prefix, msg)
     self.pullAt = ((_G.GetTime and _G.GetTime()) or 0) + secs
 end
 
+--- Mensaje de addon con el temporizador de pull (de otro jugador; sirve aunque no tengas DBM)
+function Prepull:OnAddonMessage(prefix, msg)
+    if type(msg) ~= "string" then return end
+    if prefix == "DBMv4-PT" then
+        self:SetPullTimer(msg:match("^(%d+)"))
+    elseif prefix == "D4" then
+        self:SetPullTimer(msg:match("^PT\t(%d+)"))
+    end
+end
+
+--- Eventos de DBM: el temporizador de pull propio o recibido (DBM solo, sin grupo, no manda mensajes de addon)
+function Prepull:HookDBM()
+    local dbm = _G.DBM
+    if self.dbmHooked or type(dbm) ~= "table" or type(dbm.RegisterCallback) ~= "function" then return end
+    self.dbmHooked = true
+    dbm:RegisterCallback("DBM_TimerStart", function(_, id, _, timer, _, _, _, _, modId)
+        if modId == "PullTimerCountdownDummy" then
+            Prepull.dbmPullId = id
+            Prepull.dbmPullEnd = ((_G.GetTime and _G.GetTime()) or 0) + (tonumber(timer) or 0)
+            Prepull:SetPullTimer(timer)
+        end
+    end)
+    dbm:RegisterCallback("DBM_TimerStop", function(_, id)
+        -- DBM para la barra al cancelar (/dbm pull 0) o al llegar a 0: solo es cancelacion si faltaba para el pull
+        if id == nil or id ~= Prepull.dbmPullId then return end
+        Prepull.dbmPullId = nil
+        local now = (_G.GetTime and _G.GetTime()) or 0
+        if now < (Prepull.dbmPullEnd or 0) - 0.5 then Prepull:SetPullTimer(0) end
+    end)
+end
+
 --- Mostrar u ocultar el boton segun combate, build y opcion (solo cambia algo si hace falta: sin basura por tick)
 function Prepull:Tick(state)
+    if not self.dbmHooked and _G.DBM then self:HookDBM() end
     -- Temporizador de DBM: armar cuando faltan prepullLead segundos para el pull
     local pullAt = self.pullAt
     if pullAt and not self.armed and not state.inCombat and (state.now or 0) >= pullAt - self:Lead() then

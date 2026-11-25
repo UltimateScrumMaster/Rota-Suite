@@ -68,7 +68,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 985 tests.
+- `lua5.1 tools/test_runner.lua`: 993 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -83,8 +83,8 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 2. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
 3. Ver el panel de opciones y el editor nuevos en el cliente y ajustar lo que haga falta.
-4. Verificar en el juego el formato del aviso de pull de DBM (prefijo "D4", "PT\t<segundos>"): se tomó del formato
-   conocido de DBM para WotLK y no se probó en el servidor.
+4. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
+   (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.
 5. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo
    toggle.
 6. Ajustar los pre-pull de las clases que el autor no juega con el feedback de quienes las juegan.

@@ -5107,6 +5107,33 @@ local function SuitePrepullGlyphs()
     Assert(Prepull.armed, "DBM: faltando prepullLead segundos arma el pre-pull solo")
     btn:GetScript("OnEvent")(btn, "CHAT_MSG_ADDON", "D4", "PT\t0")
     Assert(not Prepull.armed, "DBM: pull cancelado -> desarma")
+
+    -- DBM nuevo (11.x de Rebuffed): mensaje de otro jugador con prefijo "DBMv4-PT"
+    btn:GetScript("OnEvent")(btn, "CHAT_MSG_ADDON", "DBMv4-PT", "15\t533")
+    Assert(Prepull.pullAt ~= nil and math.abs(Prepull.pullAt - GetTime() - 15) < 0.01, "DBM nuevo: lee 'DBMv4-PT'")
+    btn:GetScript("OnEvent")(btn, "CHAT_MSG_ADDON", "DBMv4-PT", "0\t533")
+    Assert(Prepull.pullAt == nil, "DBM nuevo: 0 cancela")
+
+    -- DBM instalado: eventos DBM_TimerStart / DBM_TimerStop (jugando solo DBM no manda mensajes de addon)
+    local cbs = {}
+    _G.DBM = { RegisterCallback = function(_, ev, fn) cbs[ev] = fn end }
+    tick()
+    Assert(Prepull.dbmHooked and cbs.DBM_TimerStart and cbs.DBM_TimerStop, "DBM: se engancha a sus eventos")
+    cbs.DBM_TimerStart("DBM_TimerStart", "bar1", "Pull in", 12, "icon", "extratimer", nil, 0, "OtroMod")
+    Assert(Prepull.pullAt == nil, "DBM: ignora barras que no son el pull")
+    cbs.DBM_TimerStart("DBM_TimerStart", "pt1", "Pull in", 12, "icon", "extratimer", nil, 0, "PullTimerCountdownDummy")
+    Assert(Prepull.pullAt ~= nil, "DBM: la barra de pull programa el pre-pull")
+    Prepull.pullAt = GetTime() + Prepull:Lead() - 0.1
+    tick()
+    Assert(Prepull.armed, "DBM: arma a prepullLead segundos del pull")
+    Prepull.dbmPullEnd = GetTime()                 -- la barra llego a 0
+    cbs.DBM_TimerStop("DBM_TimerStop", "pt1")
+    Assert(Prepull.armed, "DBM: la barra que termina sola no desarma")
+    Prepull:Disarm("cancel")
+    cbs.DBM_TimerStart("DBM_TimerStart", "pt2", "Pull in", 12, "icon", "extratimer", nil, 0, "PullTimerCountdownDummy")
+    cbs.DBM_TimerStop("DBM_TimerStop", "pt2")
+    Assert(Prepull.pullAt == nil, "DBM: /dbm pull 0 (barra cortada antes) cancela")
+    _G.DBM, Prepull.dbmHooked = nil, nil
     _G.RotaCoreDB.settings.dbmPull = nil
 
     wowmock.resetDefaultGlyphs()

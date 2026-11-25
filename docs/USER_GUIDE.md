@@ -34,8 +34,9 @@ Dead (DK Frost con el glifo), Pyroblast (Mago Fuego), Vampiric Touch (Sombras), 
    a los pocos segundos.
 
 **DBM (opcional, apagado por defecto):** con "Armar el pre-pull solo con el temporizador de pull de DBM" tildado
-(Opciones > Pantalla), cuando alguien larga un pull de DBM el addon arma el pre-pull solo, a los segundos de
-anticipación de tu build. Sin tildar, solo funciona el botón.
+(Opciones > Pantalla), cuando vos u otro del grupo larga un pull de DBM (`/dbm pull 10`), el addon arma el pre-pull
+solo, a los segundos de anticipación de tu build. Anda jugando solo, en grupo y en banda. Si cortan el pull
+(`/dbm pull 0`), se desarma. Sin tildar, solo funciona el botón.
 
 Se mueve arrastrándolo, por separado del resto. "Volver al centro" (Opciones > Pantalla) también lo centra, y ahí
 mismo, con "Mostrar el botón Pre-Pull", se puede ocultar.
