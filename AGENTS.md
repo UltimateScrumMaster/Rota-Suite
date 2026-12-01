@@ -84,7 +84,10 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   `record --force` en builds existentes.
 - **No tocar** presets `*_v1` ni los evaluadores viejos (`Evaluate*`) de los módulos.
 - **Fuente de rotaciones**: guías de Wowhead WotLK + `docs/REBUFFED.md`.
-- Textos de UI en castellano llano.
+- Textos que se ven en el juego (opciones, tooltips, chat, notas de reglas, ayuda del editor): español neutro con
+  "tú" (tienes, puedes, desmarca), sin voseo ni modismos rioplatenses ("enemigo", no "bicho"; "aquí", no "acá";
+  "marcar/desmarcar", no "tildar"), y sin jerga técnica. Lo usa gente de toda Latinoamérica y España. Comentarios
+  del código y markdowns siguen en el tono del proyecto.
 - Un local por variable: el archivo de tests ya está cerca del límite de 200 locales del chunk principal; meté
   suites nuevas dentro de una función.
 

@@ -45,7 +45,7 @@ local function Label(entry, seen)
         if n then name = n end
     end
     -- La racial es la que tengas en el libro (Rebuffed deja elegirla): si no tenes ninguna ofensiva, decirlo
-    if alias == "RACIAL" and Spells and Spells.racialName == false then name = "Racial (no tenés)" end
+    if alias == "RACIAL" and Spells and Spells.racialName == false then name = "Racial (no tienes)" end
     name = (LIST_PREFIX[entry.list] or "") .. name
     seen[name] = (seen[name] or 0) + 1
     if seen[name] > 1 then name = name .. " (" .. seen[name] .. ")" end
@@ -65,7 +65,7 @@ function RotaEditor.CreateToggleBar(parent, width)
     local title = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetFontObject(GameFontNormal)
     title:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
-    title:SetText("|cFFFFFF00Habilidades situacionales:|r |cFFBBBBBBsacá la tilde para que no la sugiera|r")
+    title:SetText("|cFFFFFF00Habilidades situacionales:|r |cFFBBBBBBdesmarca la casilla para que no la sugiera|r")
     bar.title = title
 
     local function GetCheck(i)
@@ -88,7 +88,7 @@ function RotaEditor.CreateToggleBar(parent, width)
             _G.GameTooltip:SetOwner(b, "ANCHOR_TOP")
             _G.GameTooltip:AddLine(b.label:GetText() or "", 1, 1, 0)
             if b.note then _G.GameTooltip:AddLine(b.note, 1, 1, 1, true) end
-            _G.GameTooltip:AddLine("Con tilde: la rotación la sugiere cuando corresponde. Sin tilde: nunca. "
+            _G.GameTooltip:AddLine("Marcada: la rotación la sugiere cuando corresponde. Desmarcada: nunca. "
                 .. "Se guarda para este personaje y esta build.", 0.7, 0.7, 0.7, true)
             _G.GameTooltip:Show()
         end)

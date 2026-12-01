@@ -5529,7 +5529,7 @@ local function SuiteRacialFromBook()
     Assert(Sp.racialName == false and not Sp:HasSpell("RACIAL"), "Racial: sin racial ofensiva en el libro no se pide")
     local bar = RotaEditor.CreateToggleBar(UIParent, 600)
     bar:SetRules({ meta = { id = "t_rac" }, lists = { off = { { id = "x", action = "RACIAL" } } } })
-    Assert(bar.checks[1].label:GetText() == "Racial (no tenés)", "Racial: la barra dice que no tenés")
+    Assert(bar.checks[1].label:GetText() == "Racial (no tienes)", "Racial: la barra dice que no tenés")
     for k in pairs(wowmock.spellbook.spells) do wowmock.spellbook.spells[k] = nil end
     for k, v in pairs(oldBook) do wowmock.spellbook.spells[k] = v end
     scan()

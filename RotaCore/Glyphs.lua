@@ -64,7 +64,7 @@ function Glyphs:Refresh()
             local def = self:FindDef(gkey)
             if def and _G.DEFAULT_CHAT_FRAME and _G.DEFAULT_CHAT_FRAME.AddMessage then
                 _G.DEFAULT_CHAT_FRAME:AddMessage("|cFF00FF00[RotaCore]|r Cambiaste de talentos: " .. def.name
-                    .. " vuelve a estar activo en la rotación (si lo tenés puesto).")
+                    .. " vuelve a estar activo en la rotación (si lo tienes puesto).")
             end
         end
     end

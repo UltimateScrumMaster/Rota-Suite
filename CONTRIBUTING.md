@@ -37,7 +37,7 @@ Abrí un issue con la plantilla **Rotación**. Lo más útil:
 - Lua 5.1 y API de WoW 3.3.5a. Sin dependencias nuevas.
 - Nada que cree tablas, closures o strings en cada evaluación (corre 20 veces por segundo); `golden.lua check`
   lo mide.
-- Textos visibles en castellano llano, sin jerga técnica.
+- Textos visibles en el juego en español neutro, con "tú" (sin voseo: "tienes", no "tenés") y sin jerga técnica.
 - No tocar los presets `*_v1` ni los evaluadores viejos de los módulos (se borran en la 2.0.0).
 - No cambiar el formato de `RotaCoreDB` (SavedVariables) sin una migración y su test.
 - Nada de datos personales (nombres de cuenta, rutas de tu disco, nombres de personajes).

@@ -192,7 +192,7 @@ function Prepull:ShowTooltip()
     local note = ir and ir.meta and ir.meta.prepullNote
     _G.GameTooltip:SetOwner(self.button, "ANCHOR_TOP")
     _G.GameTooltip:AddLine("|cFFFFFF00Pre-Pull|r", 1, 1, 1)
-    _G.GameTooltip:AddLine(string.format("Empezá unos %d s antes del pull.", self:Lead()), 1, 1, 1)
+    _G.GameTooltip:AddLine(string.format("Empieza unos %d s antes del pull.", self:Lead()), 1, 1, 1)
     if note then _G.GameTooltip:AddLine(note, 0.8, 1, 0.8, true) end
     _G.GameTooltip:AddLine("Click: muestra la rotación de pre-pull en el icono grande, una vez. Otro click la cancela. "
         .. "Se corta sola si el pull no llega en unos segundos.", 0.8, 0.8, 0.8, true)

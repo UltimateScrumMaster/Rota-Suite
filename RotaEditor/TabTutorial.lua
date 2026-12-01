@@ -33,11 +33,11 @@ local TOPICS = {
 • |cFFFFFFFFIcono grande:|r la próxima habilidad que conviene usar (las que pasan por el GCD).
 • |cFFFFFFFFIcono chico:|r cooldowns y habilidades fuera del GCD (Tiger's Fury, Gárgola, guantes...).
 • |cFFFFFFFFEspiral y segundos sobre el icono:|r esa habilidad todavía no, pero viene (runas, energía, cooldown).
-• |cFFFFFFFFMini-barra debajo:|r Build (qué rotación usás), AoE (automático / siempre / nunca) y Burst
+• |cFFFFFFFFMini-barra debajo:|r Build (qué rotación usas), AoE (automático / siempre / nunca) y Burst
   (usar o guardar los cooldowns largos). El botón de la derecha abre las opciones.
 
 La rotación de cada build es una lista de |cFFFFFFFFreglas|r. Se leen de arriba hacia abajo y la primera
-que sugiere algo gana. Las podés ver, ordenar, apagar y editar en este editor.]],
+que sugiere algo gana. Las puedes ver, ordenar, apagar y editar en este editor.]],
     },
     {
         title = "Reglas",
@@ -49,7 +49,7 @@ Cada regla es un pedacito de código. Ejemplo: Consecration solo con 40% de mana
 
 • |cFFFFFFFFreturn "CONS"|r: sugiere esa habilidad ("CONS" es el nombre corto del catálogo de la build).
 • Si la regla no devuelve nada, se pasa a la siguiente.
-• |cFFFFFFFFreturn false|r: corta la lista acá (no se mira ninguna regla más).
+• |cFFFFFFFFreturn false|r: corta la lista aquí (no se mira ninguna regla más).
 • |cFFFFFFFFreturn wait("CONS", 2)|r: la muestra "esperando" con la espiral.
 • Para guardar un valor: |cFF88CCFFlocal m = mana()|r
 
@@ -57,15 +57,15 @@ Cada regla es un pedacito de código. Ejemplo: Consecration solo con 40% de mana
 |cFFFFFFFFPestaña Código:|r todas las reglas juntas como texto. "Guardar cambios" las aplica.
 Lo que cambies queda como rotación |cFFFFFFFFCustom|r de este personaje; "Restaurar" vuelve a la original.
 
-|cFFFFFFFFHabilidades situacionales:|r la barra de casillas arriba de Reglas y de Código. Sin tilde, esa habilidad
-no se sugiere (ej. Army of the Dead si la guardás para defenderte). No vuelve Custom la rotación. Una regla nueva
-con "Situacional" tildado en Edit, o con [situacional] en su encabezado en Código, trae su casilla.]],
+|cFFFFFFFFHabilidades situacionales:|r la barra de casillas arriba de Reglas y de Código. Desmarcada, esa habilidad
+no se sugiere (ej. Army of the Dead si la guardas para defenderte). No vuelve Custom la rotación. Una regla nueva
+con "Situacional" marcado en Edit, o con [situacional] en su encabezado en Código, trae su casilla.]],
     },
     {
         title = "Funciones",
         text = [[|cFFFFFF00FUNCIONES PARA LAS REGLAS|r
 
-|cFFFFFFFFHabilidades:|r ready("X") lista · known("X") la conocés · cd("X") segundos de cooldown · gcd()
+|cFFFFFFFFHabilidades:|r ready("X") lista · known("X") la conoces · cd("X") segundos de cooldown · gcd()
 |cFFFFFFFFRecursos:|r mana() en % · rage() · energy() · runic() · combo() · power() · powerPct()
 |cFFFFFFFFVida:|r hp() tu vida en % · targetHP() la del objetivo en %
 |cFFFFFFFFObjetivo:|r targetType() da "Undead", "Demon", "Beast", "Humanoid"... · targetBoss()
@@ -83,7 +83,7 @@ build en la pestaña Código dice qué datos tiene tu clase (ej. dru.rip, rog.cp
         text = [[|cFFFFFF00PESTAÑA IDs DE HECHIZOS|r
 
 Cada habilidad del catálogo tiene un ID. Si en este servidor un hechizo tiene otro ID (el icono sale
-gris o con otro nombre), escribí el ID correcto en esa fila y queda guardado para todos tus personajes.
+gris o con otro nombre), escribe el ID correcto en esa fila y queda guardado para todos tus personajes.
 
 Para buscar el ID: en Opciones > Avanzado, "Escanear hechizos" revisa tu libro de hechizos y guarda
 los IDs reales del servidor.]],

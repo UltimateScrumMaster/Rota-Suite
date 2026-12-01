@@ -16,7 +16,7 @@ clase (podés copiar todas: solo se usa la de tu clase). Entrá al juego o hacé
   - **AoE:** AUTO cuenta los enemigos solo; ON lo fuerza; OFF lo apaga.
   - **Burst** (cooldowns largos): ON los usa siempre; AUTO solo contra jefes (naranja = hay jefe, celeste = esperando
     jefe); OFF los guarda. Cuenta como jefe: un jefe de banda (calavera) o un élite 2 niveles arriba tuyo (jefes de
-    mazmorra). En Opciones > Rotación: "En AUTO: si uso un cooldown a mano contra un bicho común, sugerir los demás"
+    mazmorra). En Opciones > Rotación: "En AUTO: si uso un cooldown a mano contra un enemigo común, sugerir los demás"
     (apagado por defecto: si tirás uno a mano, el resto sigue guardado). Vale hasta salir de combate.
   - **Botón de la derecha:** abre las opciones.
 
@@ -81,7 +81,7 @@ Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vue
 
 **Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
 el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tenés ninguna, no la pide y en el editor dice
-"Racial (no tenés)".
+"Racial (no tienes)".
 
 **Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
 racial" valen para todas las builds. Sin tilde, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la

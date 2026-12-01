@@ -236,7 +236,7 @@ if known("LB") then return "LB" end
 Presets.SHA_ELEMENTAL_PVE.meta.prepullLead = 3
 Presets.SHA_ELEMENTAL_PVE.meta.prepullNote = "Poción y Lightning Bolt unos 3 s antes."
 Presets.SHA_ENHANCEMENT_PVE.lists.prepull = {
-    R("enh_pre_spirit", "FSPIRIT", "Feral Spirit mientras te acercás", [[
+    R("enh_pre_spirit", "FSPIRIT", "Feral Spirit mientras te acercas", [[
 if ready("FSPIRIT") then return "FSPIRIT" end
 ]]),
     RotaCore.PrepullPotion("melee"),

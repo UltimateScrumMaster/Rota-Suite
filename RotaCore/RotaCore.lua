@@ -1074,7 +1074,7 @@ local function CheckRequires(ir, state)
     end
     if missing and _G.DEFAULT_CHAT_FRAME and _G.DEFAULT_CHAT_FRAME.AddMessage then
         _G.DEFAULT_CHAT_FRAME:AddMessage("|cFFFFAA00[RotaCore]|r La build " .. tostring(meta.name or id)
-            .. " necesita " .. missing .. " y no lo tenes aprendido (talento): esa parte de la rotacion no se va a pedir. "
+            .. " necesita " .. missing .. " y no lo tienes aprendido (talento): esa parte de la rotación no se va a pedir. "
             .. "Revisa la build elegida en Opciones.")
     end
 end

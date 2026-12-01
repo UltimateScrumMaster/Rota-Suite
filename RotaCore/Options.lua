@@ -216,7 +216,7 @@ function Options:Init()
     local lockCbLabel = lockCb:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     lockCbLabel:SetFontObject(GameFontNormal)
     lockCbLabel:SetPoint("LEFT", lockCb, "RIGHT", 6, 0)
-    lockCbLabel:SetText("Bloquear los iconos (destildar para moverlos con el mouse)")
+    lockCbLabel:SetText("Bloquear los iconos (desmarcar para moverlos con el mouse)")
 
     local locked = true
     if _G.RotaCoreDB and _G.RotaCoreDB.settings and _G.RotaCoreDB.settings.locked ~= nil then
@@ -640,7 +640,7 @@ function Options:Init()
 • Espiral + segundos sobre el icono: todavía no, ya viene (runas / cooldown).
 • Mini-barra: Build, AoE y Burst. Click derecho en Burst cambia SIDE / INLINE / CORNER.
 • Editor (/rc edit): tus cambios quedan como rotación custom de este PJ; "Restaurar" vuelve al preset.
-• Todo lo de este panel también está en /rc (escribí /rc para la lista).]])
+• Todo lo de este panel también está en /rc (escribe /rc para ver la lista).]])
 
     -- Pestanas: todo en este panel (el minimapa y Interfaz > AddOns abren el mismo). Cada pagina es una lista de
     -- controles que se muestran u ocultan; la primera fila de cada pagina se ancla debajo de las pestanas.
@@ -703,7 +703,7 @@ function Options:Init()
                 local def = ir.glyphs[key]
                 local detected = RotaCore.Glyphs and RotaCore.Glyphs:Detected(def)
                 cb:SetChecked(detected and not RotaCore.Glyphs:IsOff(ir, key))
-                cb.label:SetText(detected and def.name or ("|cFF888888" .. def.name .. " (no lo tenés puesto)|r"))
+                cb.label:SetText(detected and def.name or ("|cFF888888" .. def.name .. " (no lo tienes puesto)|r"))
                 cb.tooltipText = def.desc
                 cb.detected = detected
                 if cb.Enable then if detected then cb:Enable() else cb:Disable() end end
@@ -720,9 +720,9 @@ function Options:Init()
                 _G.GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
                 _G.GameTooltip:AddLine(f.tooltipText, 1, 1, 1, true)
                 if f.detected then
-                    _G.GameTooltip:AddLine("Si lo apagás, queda apagado hasta que cambies de talentos.", 0.7, 0.7, 0.7, true)
+                    _G.GameTooltip:AddLine("Si lo apagas, queda apagado hasta que cambies de talentos.", 0.7, 0.7, 0.7, true)
                 else
-                    _G.GameTooltip:AddLine("No lo tenés puesto: cuando lo pongas, se activa solo.", 0.7, 0.7, 0.7, true)
+                    _G.GameTooltip:AddLine("No lo tienes puesto: cuando lo pongas, se activa solo.", 0.7, 0.7, 0.7, true)
                 end
                 _G.GameTooltip:Show()
             end
@@ -740,7 +740,7 @@ function Options:Init()
 
     -- Burst AUTO: que hacer si tiras un cooldown a mano contra un bicho comun
     local cascadeCb = MakeCheck("RotaOptionsBurstCascadeCb",
-        "En AUTO: si uso un cooldown a mano contra un bicho común, sugerir los demás",
+        "En AUTO: si uso un cooldown a mano contra un enemigo común, sugerir los demás",
         burstLabel, -8, function() return Settings().burstCascade == true end,
         function(val) Settings().burstCascade = val end)
     -- Pociones, guantes de ingenieria y racial: si se piden o no (todas las builds; State:RefreshBlocked)
@@ -765,11 +765,11 @@ function Options:Init()
         if not _G.GameTooltip then return end
         _G.GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
         _G.GameTooltip:AddLine("Buffs equivalentes", 1, 1, 0)
-        _G.GameTooltip:AddLine("Con tilde, si tenés puesto uno de estos no te pide el de daño:", 1, 1, 1, true)
+        _G.GameTooltip:AddLine("Con la casilla marcada, si tienes puesto uno de estos no te pide el de daño:", 1, 1, 1, true)
         _G.GameTooltip:AddLine("Chamán: Water Shield o tu Earth Shield en vez de Lightning Shield.", 0.8, 1, 0.8, true)
         _G.GameTooltip:AddLine("Paladín: Seal of Wisdom o Seal of Light en vez del sello de daño.", 0.8, 1, 0.8, true)
         _G.GameTooltip:AddLine("Cazador: Aspect of the Viper puesto no se cambia a Dragonhawk.", 0.8, 1, 0.8, true)
-        _G.GameTooltip:AddLine("Sin tilde (recomendado para hacer daño): siempre te pide el de daño, para que no "
+        _G.GameTooltip:AddLine("Sin marcar (recomendado para hacer daño): siempre te pide el de daño, para que no "
             .. "pierdas daño sin darte cuenta.", 0.7, 0.7, 0.7, true)
         _G.GameTooltip:Show()
     end)
@@ -792,11 +792,11 @@ function Options:Init()
         fs:SetText("|cFFAAAAAA" .. text .. "|r")
         return fs
     end
-    local rotHelp = Help("Build: la rotación que usás (AUTO la elige por tus talentos). AoE AUTO cuenta los enemigos solo. "
+    local rotHelp = Help("Build: la rotación que usas (AUTO la elige por tus talentos). AoE AUTO cuenta los enemigos solo. "
         .. "Cooldowns largos AUTO: solo contra jefes. Las reglas de la rotación se cambian en Editar rotación.")
-    local screenHelp = Help("Para mover los iconos: destildá Bloquear y arrastralos. \"Icono de cooldowns\" elige dónde "
+    local screenHelp = Help("Para mover los iconos: desmarca Bloquear y arrástralos. \"Icono de cooldowns\" elige dónde "
         .. "aparecen Gárgola, guantes, racial y demás.")
-    local advHelp = Help("Para diagnosticar problemas. Para jugar no hace falta tocar nada de acá.")
+    local advHelp = Help("Para diagnosticar problemas. Para jugar no hace falta tocar nada de aquí.")
 
     -- Rotacion
     Anchor(buildLabel, pagesTop, 0)
