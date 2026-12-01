@@ -5439,6 +5439,70 @@ local function SuiteBurstAuto()
 end
 SuiteBurstAuto()
 
+-- Buffs equivalentes (Opciones: apagado por defecto = siempre pide el buff de dano)
+local function SuiteEquivBuffs()
+    print("\n[Suite] Buffs equivalentes")
+    local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaCore.Options.panel
+    local function rule(preset, id)
+        for _, list in pairs(P.presets[preset].lists) do
+            for _, r in ipairs(list) do if r.id == id then return r end end
+        end
+    end
+    local function run(preset, id, st)
+        local ir = P.presets[preset]
+        local ev = RotaCore.Compiler:Compile({ meta = { id = "t_eq" }, spells = ir.spells,
+            lists = { main = { rule(preset, id) }, off = {} } })
+        return ev.evaluatorMain(st)
+    end
+    local st = RotaCore.State.data
+    local oldHas, oldReady, oldAoe = st.hasSpell, st.spellReady, st.isAoE
+    st.hasSpell = function() return true end
+    st.isAoE, st.aoeMode = false, false
+    Assert(opt.equivCb and not opt.equivCb:GetChecked(), "Equivalentes: la casilla arranca apagada")
+
+    -- Chaman Enhancement: Lightning Shield
+    wowmock.setClass("Shaman", "SHAMAN")
+    st.sha = st.sha or {}
+    st.sha.lightningShield, st.sha.waterShield = 0, 600
+    wowmock.clearAuras("player")
+    Assert(run("sha_enhancement_pve", "enh_ls", st) == "LS", "Chaman: sin la opcion, con Water Shield pide Lightning Shield")
+    opt.equivCb:SetChecked(true); opt.equivCb:GetScript("OnClick")(opt.equivCb)
+    Assert(set.acceptEquivBuffs == true, "Equivalentes: la casilla guarda la opcion")
+    Assert(run("sha_enhancement_pve", "enh_ls", st) == nil, "Chaman: con la opcion, Water Shield alcanza")
+    st.sha.waterShield = 0
+    wowmock.setAura("player", { name = "Earth Shield", duration = 600, unitCaster = "party1" })
+    Assert(run("sha_enhancement_pve", "enh_ls", st) == "LS", "Chaman: el Earth Shield de otro chaman no cuenta")
+    wowmock.clearAuras("player")
+    wowmock.setAura("player", { name = "Earth Shield", duration = 600, unitCaster = "player" })
+    Assert(run("sha_enhancement_pve", "enh_ls", st) == nil, "Chaman: tu Earth Shield alcanza")
+    wowmock.clearAuras("player")
+    Assert(run("sha_enhancement_pve", "enh_ls", st) == "LS", "Chaman: sin ningun escudo pide Lightning Shield")
+
+    -- Paladin: sellos
+    wowmock.setClass("Paladin", "PALADIN")
+    wowmock.setAura("player", { name = "Seal of Wisdom", duration = 1800 })
+    Assert(run("pal_retribution_pve", "ret_seal_st", st) == nil, "Paladin: con la opcion, Seal of Wisdom alcanza")
+    set.acceptEquivBuffs = nil
+    Assert(run("pal_retribution_pve", "ret_seal_st", st) == "SOV", "Paladin: sin la opcion pide Seal of Vengeance")
+    wowmock.clearAuras("player")
+
+    -- Cazador: Aspect of the Viper
+    wowmock.setClass("Hunter", "HUNTER")
+    st.hun = st.hun or {}
+    st.hun.viper, st.hun.dragonhawk = true, false
+    local oldPct = st.powerPct
+    st.powerPct = 100
+    Assert(run("hun_marksmanship_pve", "mm_aspect", st) == "DRAGONHAWK", "Cazador: sin la opcion, con mana lleno vuelve a Dragonhawk")
+    set.acceptEquivBuffs = true
+    Assert(run("hun_marksmanship_pve", "mm_aspect", st) == nil, "Cazador: con la opcion, Viper puesto se respeta")
+    st.powerPct = oldPct
+
+    set.acceptEquivBuffs = nil
+    st.hasSpell, st.spellReady, st.isAoE = oldHas, oldReady, oldAoe
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+end
+SuiteEquivBuffs()
+
 -- ----------------------------------------------------------------------------
 -- Brujo Affliction: proyeccion de casteo, tiempo real con celeridad y lookahead
 -- ----------------------------------------------------------------------------

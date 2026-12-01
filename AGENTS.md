@@ -62,6 +62,9 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - Pociones, guantes y racial apagados en Opciones quedan en `State.blocked` (alias): `hasSpell`, `spellReady`,
   `gloves()` y `potion()` los dan por no disponibles. Una regla nueva que pida una racial con alias propio funciona sola
   si el nombre del hechizo está en `RACIAL_NAMES` (`RotaCore/State.lua`).
+- Buffs equivalentes: una regla que mantiene un buff de daño acepta el de maná/defensa solo con
+  `equivBuffs()` (opción apagada por defecto), p. ej. `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Con la
+  opción apagada la regla tiene que dar lo mismo que antes.
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
 - La lógica compleja de una clase va en una función del módulo registrada con `Sandbox:AddHelper` y documentada en

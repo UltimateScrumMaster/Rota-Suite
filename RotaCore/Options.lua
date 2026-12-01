@@ -757,8 +757,26 @@ function Options:Init()
     local glovesCb = UseCheck("RotaOptionsUseGlovesCb", "Pedir guantes de ingeniería", "useGloves", potionCb)
     local racialCb = UseCheck("RotaOptionsUseRacialCb", "Pedir racial (Berserking, Blood Fury...)", "useRacial", glovesCb)
     panel.cascadeCb, panel.potionCb, panel.glovesCb, panel.racialCb = cascadeCb, potionCb, glovesCb, racialCb
+    -- Buffs equivalentes: no pedir el buff de dano si tenes puesto uno de mana o defensa (apagado: pide siempre el de dano)
+    local equivCb = MakeCheck("RotaOptionsEquivBuffsCb", "Aceptar buffs de maná o defensa en lugar del de daño",
+        racialCb, -4, function() return Settings().acceptEquivBuffs == true end,
+        function(val) Settings().acceptEquivBuffs = val end)
+    equivCb:SetScript("OnEnter", function(b)
+        if not _G.GameTooltip then return end
+        _G.GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+        _G.GameTooltip:AddLine("Buffs equivalentes", 1, 1, 0)
+        _G.GameTooltip:AddLine("Con tilde, si tenés puesto uno de estos no te pide el de daño:", 1, 1, 1, true)
+        _G.GameTooltip:AddLine("Chamán: Water Shield o tu Earth Shield en vez de Lightning Shield.", 0.8, 1, 0.8, true)
+        _G.GameTooltip:AddLine("Paladín: Seal of Wisdom o Seal of Light en vez del sello de daño.", 0.8, 1, 0.8, true)
+        _G.GameTooltip:AddLine("Cazador: Aspect of the Viper puesto no se cambia a Dragonhawk.", 0.8, 1, 0.8, true)
+        _G.GameTooltip:AddLine("Sin tilde (recomendado para hacer daño): siempre te pide el de daño, para que no "
+            .. "pierdas daño sin darte cuenta.", 0.7, 0.7, 0.7, true)
+        _G.GameTooltip:Show()
+    end)
+    equivCb:SetScript("OnLeave", function() if _G.GameTooltip then _G.GameTooltip:Hide() end end)
+    panel.equivCb = equivCb
 
-    for _, cb in ipairs({ lockCb, minimapCb, cascadeCb, potionCb, glovesCb, racialCb, learningCb, captureCb,
+    for _, cb in ipairs({ lockCb, minimapCb, cascadeCb, potionCb, glovesCb, racialCb, equivCb, learningCb, captureCb,
         compareCb, useV1Cb, prepullCb, dbmCb,
         glyphChecks[1], glyphChecks[2], glyphChecks[3] }) do StyleCheck(cb) end
     for b, w in pairs({ [editBtn] = 150, [scanBtn] = 150, [probeBtn] = 150, [resetBtn] = 150, [traceBtn] = 150,
@@ -786,7 +804,8 @@ function Options:Init()
     Anchor(potionCb, cascadeCb, -4)
     Anchor(glovesCb, potionCb, -4)
     Anchor(racialCb, glovesCb, -4)
-    Anchor(learningCb, racialCb, -4)
+    Anchor(equivCb, racialCb, -4)
+    Anchor(learningCb, equivCb, -4)
     Anchor(editBtn, learningCb, -14)
     Anchor(useV1Cb, editBtn, -8)
     Anchor(glyphHeader, useV1Cb, -14)
@@ -808,7 +827,7 @@ function Options:Init()
 
     local PAGES = {
         { title = "Rotación", items = { buildLabel, buildDropDown, aoeLabel, aoeModeDropDown, burstLabel, burstDropDown,
-            cascadeCb, potionCb, glovesCb, racialCb, learningCb,
+            cascadeCb, potionCb, glovesCb, racialCb, equivCb, learningCb,
             editBtn, useV1Cb, glyphHeader, glyphChecks[1], glyphChecks[2], glyphChecks[3], rotHelp } },
         { title = "Pantalla", items = { lockCb, minimapCb, burstModeLabel, burstModeDropDown, scaleLabel,
             scaleBtnMinus, scaleBtnPlus, resetBtn, screenHelp, prepullCb, dbmCb } },

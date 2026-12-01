@@ -116,8 +116,11 @@ return "LB"
 ]]),
         },
         off = {
-            R("ele_shield", "WS", "Water Shield", [[
-if sha.waterShield <= 0 and sha.lightningShield <= 0 and ready("WS") then return "WS" end
+            R("ele_shield", "WS", "Water Shield (o Lightning Shield; con buffs equivalentes, tu Earth Shield)", [[
+if sha.waterShield <= 0 and sha.lightningShield <= 0 and not (equivBuffs() and myBuff("Earth Shield") > 0)
+    and ready("WS") then
+    return "WS"
+end
 ]]),
             R("ele_imbue", "FTW", "Fuera de combate: Flametongue Weapon", [[
 if not combat() and not sha.mainImbue and known("FTW") then return "FTW" end
@@ -175,8 +178,11 @@ if ready("ES") and sha.flameShock <= gcd() and known("FS") then return "FS" end
             R("enh_magma", "MAGMA", "Magma Totem", [[
 if combat() and not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
 ]]),
-            R("enh_ls", "LS", "Lightning Shield", [[
-if sha.lightningShield <= 0 and known("LS") then return "LS" end
+            R("enh_ls", "LS", "Lightning Shield (con buffs equivalentes: Water Shield o tu Earth Shield alcanzan)", [[
+if sha.lightningShield <= 0 and known("LS")
+    and not (equivBuffs() and (sha.waterShield > 0 or myBuff("Earth Shield") > 0)) then
+    return "LS"
+end
 ]]),
             R("enh_es", "ES", "Earth Shock", [[
 if ready("ES") then return "ES" end

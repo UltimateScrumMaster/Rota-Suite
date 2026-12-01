@@ -97,9 +97,10 @@ return "STEADY"
 ]])
 end
 local function Aspect(prefix)
-    return R(prefix .. "_aspect", "DRAGONHAWK", "Aspecto: Viper sin mana, Dragonhawk el resto del tiempo", [[
+    return R(prefix .. "_aspect", "DRAGONHAWK",
+        "Aspecto: Viper sin mana, Dragonhawk el resto del tiempo (con buffs equivalentes, Viper puesto se respeta)", [[
 if hun.viper then
-    if powerPct() >= var("viperExitMana", 70) and known("DRAGONHAWK") then return "DRAGONHAWK" end
+    if not equivBuffs() and powerPct() >= var("viperExitMana", 70) and known("DRAGONHAWK") then return "DRAGONHAWK" end
 elseif combat() and powerPct() < var("viperMana", 10) and known("VIPER") then
     return "VIPER"
 elseif not hun.dragonhawk and known("DRAGONHAWK") then

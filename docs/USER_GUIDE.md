@@ -83,6 +83,11 @@ Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vue
 racial" valen para todas las builds. Sin tilde, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la
 racial antes de la Gárgola).
 
+**Buffs equivalentes:** en Opciones > Rotación, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
+defecto). Con tilde, si tenés puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
+(Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Sin tilde te lo pide siempre, para que no pierdas
+daño sin darte cuenta.
+
 **Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
 burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Sacale la
 tilde a la que no quieras que te sugiera, por ejemplo Army of the Dead si la guardás para defenderte o para pullear.

@@ -186,7 +186,9 @@ if a then return wait(a, cd(a)) end
                 action = "COMMAND",
                 note = "AoE: Seal of Command",
                 code = [[
-if aoe() and known("COMMAND") and buff("Seal of Command") == 0 then return "COMMAND" end
+-- Con buffs equivalentes: Seal of Wisdom (mana) o Seal of Light (vida) puestos alcanzan
+local manaSeal = equivBuffs() and (buff("Seal of Wisdom") > 0 or buff("Seal of Light") > 0)
+if aoe() and known("COMMAND") and buff("Seal of Command") == 0 and not manaSeal then return "COMMAND" end
 ]],
             },
             {
@@ -194,9 +196,9 @@ if aoe() and known("COMMAND") and buff("Seal of Command") == 0 then return "COMM
                 enabled = true,
                 type = "customLua",
                 action = "SOV",
-                note = "Single target: Seal of Vengeance / Corruption / Righteousness",
+                note = "Single target: Seal of Vengeance / Corruption / Righteousness (con buffs equivalentes: Wisdom o Light alcanzan)",
                 code = [[
-if not aoe() then
+if not aoe() and not (equivBuffs() and (buff("Seal of Wisdom") > 0 or buff("Seal of Light") > 0)) then
     if known("SOV") then
         if buff("Seal of Vengeance") == 0 then return "SOV" end
     elseif known("SOC") then

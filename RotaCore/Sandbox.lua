@@ -105,6 +105,27 @@ function SafeEnv.buff(name, unit)
     name = AuraName(name)
     return (name and s and s.buffRemaining and s.buffRemaining(name, unit or "player")) or 0
 end
+--- segundos restantes de un buff tuyo puesto por vos (ej. tu Earth Shield; no el de otro chaman). Nombre o ID
+function SafeEnv.myBuff(name)
+    name = AuraName(name)
+    if not name or not _G.UnitBuff then return 0 end
+    local s = S()
+    local now = (s and s.now) or (_G.GetTime and _G.GetTime()) or 0
+    for i = 1, 40 do
+        local n, _, _, _, _, _, exp, caster = _G.UnitBuff("player", i)
+        if not n then break end
+        if n == name and caster == "player" then
+            if not exp or exp == 0 then return 9999 end
+            return math.max(0, exp - now)
+        end
+    end
+    return 0
+end
+--- Opciones > Rotacion "Aceptar buffs de mana o defensa en lugar del de dano" (apagada por defecto)
+function SafeEnv.equivBuffs()
+    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    return (st and st.acceptEquivBuffs == true) and true or false
+end
 --- segundos restantes de un debuff tuyo (objetivo por defecto). Nombre o ID
 function SafeEnv.debuff(name, unit)
     local s = S()

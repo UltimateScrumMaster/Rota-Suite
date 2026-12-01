@@ -42,6 +42,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `debuff("Nombre")` | segundos de un debuff tuyo en el objetivo |
 | `debuffStacks("Nombre")` | stacks de un debuff tuyo |
 | `debuffAny("Nombre")` | segundos de un debuff de cualquiera (ej. Faerie Fire de otro druida) |
+| `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
+| `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Opciones > Rotación; apagado por defecto) |
 | `aoe()` | modo AoE activo |
 | `enemies()` | enemigos contados para el AoE |
 | `combat()` | en combate |
