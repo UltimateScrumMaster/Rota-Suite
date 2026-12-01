@@ -198,7 +198,7 @@ local function UpdateDKState(state, now)
     end
     dk.petAlive = petAlive
     -- Army of the Dead tauntea adds: solo se sugiere contra jefes
-    dk.targetIsBoss = (_G.UnitClassification and _G.UnitClassification("target") == "worldboss") and true or false
+    dk.targetIsBoss = (RotaCore.State and RotaCore.State.IsBossTarget and RotaCore.State:IsBossTarget()) and true or false
 
     local gfName = GetGFSpellName()
 

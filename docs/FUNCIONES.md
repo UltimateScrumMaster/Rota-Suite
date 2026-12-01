@@ -17,8 +17,10 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   pociones, guantes, racial o ERW ya la tienen solas. En la pestaña Código es la marca `[situacional]`.
 - Una build puede tener una lista `prepull`: la muestra el botón Pre-Pull una vez y termina al entrar en combate.
   Ahí solo va lo de antes del pull (poción, precasteos, Army of the Dead); lo de después va en `main` / `off`.
-- La poción es un objeto, no un hechizo: usá `potion("SPEED_POT")` o `potion("WILD_POT")`. Para la lista prepull
-  está `RotaCore.PrepullPotion("melee")` / `("caster")` en el preset. Lua no puede escribir en una variable que se pasa como parámetro, así que la función devuelve el valor.
+- La poción es un objeto, no un hechizo: usá `potion("SPEED_POT")` o `potion("WILD_POT")`, que devuelve el alias si
+  se puede usar o `nil`. Para la lista prepull está `RotaCore.PrepullPotion("melee")` / `("caster")` en el preset.
+- Lo que el jugador apaga en Opciones (pedir pociones, guantes o racial) ya lo resuelven `potion()`, `gloves()`,
+  `ready()` y `known()`: dan "no disponible". `RACIAL` es la racial ofensiva del libro de hechizos, no la de la raza.
 
 ## Generales (todas las clases)
 
@@ -36,7 +38,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `hp()` | % de vida propia |
 | `targetHP()` | % de vida del objetivo |
 | `targetType()` | `"Undead"`, `"Demon"`, `"Beast"`, `"Humanoid"`, `"Elemental"`, `"Dragonkin"`, `"Giant"`, `"Mechanical"`, `"Critter"` (también con el cliente en español) |
-| `targetBoss()` | el objetivo es un jefe |
+| `targetBoss()` | el objetivo es un jefe: de banda (calavera) o de mazmorra (élite 2 niveles arriba tuyo). El mismo detector que Burst AUTO |
 | `buff("Nombre")` o `buff(ID)` | segundos que le quedan a un buff tuyo (con el ID funciona en cualquier idioma del cliente) |
 | `buffStacks("Nombre")` | stacks de un buff |
 | `debuff("Nombre")` | segundos de un debuff tuyo en el objetivo |

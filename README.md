@@ -35,4 +35,7 @@ lua5.1 tools/golden.lua check     # cada build sugiere lo mismo que su referenci
 luacheck .
 ```
 
+`bash deploy.sh` copia los addons a tu juego (ruta en `.wow-addons-path`). Si querés otra variante de los textos del
+juego solo en tu copia, ponela en `.textos-locales.tsv` (fuera de git): ver `docs/ARCHITECTURE.md`.
+
 Antes de proponer cambios leé `CONTRIBUTING.md`. Si usás un asistente de IA, que lea `AGENTS.md`.

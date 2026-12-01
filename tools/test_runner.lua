@@ -5537,6 +5537,27 @@ local function SuiteRacialFromBook()
 end
 SuiteRacialFromBook()
 
+-- tools/local_texts.lua: textos locales (deploy.sh) solo en la copia del juego
+local function SuiteLocalTexts()
+    print("\n[Suite] Textos locales (deploy.sh)")
+    local LT = dofile("tools/local_texts.lua")
+    local dir = os.tmpname() .. "_lt"
+    os.execute('mkdir -p "' .. dir .. '"')
+    local f = assert(io.open(dir .. "/a.lua", "w"))
+    f:write('x = "no lo tienes (50%)"\n')
+    f:close()
+    local tsv = dir .. "/t.tsv"
+    f = assert(io.open(tsv, "w"))
+    f:write("# comentario\nno lo tienes (50%)\tno lo tenés (50%)\ntexto que no existe\totro\n")
+    f:close()
+    local list, changed = LT.Apply(tsv, { dir })
+    local out = assert(io.open(dir .. "/a.lua")):read("*a")
+    Assert(out == 'x = "no lo tenés (50%)"\n' and changed == 1, "Textos locales: reemplaza literal (con % y parentesis)")
+    Assert(list[1].hits == 1 and list[2].hits == 0, "Textos locales: avisa los que ya no se usan")
+    os.execute('rm -rf "' .. dir .. '"')
+end
+SuiteLocalTexts()
+
 -- ----------------------------------------------------------------------------
 -- Brujo Affliction: proyeccion de casteo, tiempo real con celeridad y lookahead
 -- ----------------------------------------------------------------------------

@@ -8,22 +8,23 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **HUD:** icono grande con la próxima habilidad en GCD, icono chico con cooldowns y habilidades fuera de GCD.
   Si la habilidad todavía no se puede usar (runas, energía, cooldown), el icono muestra una espiral y los segundos.
 - **Mini-barra:** build activa, modo AoE (automático / siempre / nunca), Burst (ON / AUTO = solo contra jefes /
-  OFF) y
-  botón de opciones.
+  OFF) y botón de opciones.
 - **Opciones:** un solo panel, el mismo desde el botón del minimapa y desde Interfaz > AddOns > Rota Suite, con
   tres pestañas: Rotación, Pantalla y Avanzado.
 - **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas, Código, IDs de hechizos y Ayuda. Lo que
   se cambia queda como rotación custom del personaje; "Restaurar" vuelve a la original.
 - **Racial según el libro de hechizos:** el alias `RACIAL` apunta a la racial ofensiva que tengas (en Rebuffed no
-  depende de la raza): Blood Fury, Berserking o Arcane Torrent.
+  depende de la raza): Blood Fury, Berserking o Arcane Torrent. Sin ninguna, no se pide.
+- **Textos del juego en español neutro** (con "tú"), para jugadores de toda Latinoamérica y España.
 - **Pociones, guantes y racial:** casillas en Opciones > Rotación para no pedirlos nunca (todas las builds).
-- **Buffs equivalentes** (Opciones > Rotación, apagado por defecto): con tilde, no pide el buff de daño si tenés
+- **Buffs equivalentes** (Opciones > Rotación, apagado por defecto): marcada, no pide el buff de daño si tenés
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
   the Viper (Cazador).
 - **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción: si tirás uno a
-  mano contra un bicho común, sugerir los demás hasta salir de combate.
+  mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
+  detector.
 - **Habilidades situacionales:** arriba de Reglas y de Código del editor, una casilla por cada habilidad de burst o
-  situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Sin tilde, no se sugiere. Se
+  situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere. Se
   guarda por personaje y build, sin volver Custom la rotación.
 - **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad.
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
@@ -80,7 +81,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1089 tests.
+- `lua5.1 tools/test_runner.lua`: 1091 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -98,7 +99,8 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    equivalentes (Mage Armor, Demon Armor).
 4. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
-5. Ver el panel de opciones y el editor nuevos en el cliente y ajustar lo que haga falta.
+5. Ver en el cliente el panel de opciones (casillas nuevas de Rotación), la barra de situacionales del editor y la
+   mini-barra con el botón Burst más ancho, y ajustar lo que haga falta.
 6. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
    (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.
 7. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo

@@ -179,9 +179,10 @@ function SafeEnv.targetType()
     local t = _G.UnitCreatureType and _G.UnitCreatureType("target") or nil
     return t and (CREATURE_TYPE[t] or t)
 end
---- el objetivo es un jefe (worldboss)
+--- el objetivo es un jefe: de banda (worldboss / calavera) o de mazmorra (elite 2+ niveles arriba). Lo mismo que Burst AUTO
 function SafeEnv.targetBoss()
-    return (_G.UnitClassification and _G.UnitClassification("target") == "worldboss") and true or false
+    local St = RotaCore.State
+    return (St and St.IsBossTarget and St:IsBossTarget()) and true or false
 end
 --- enemigos contados para el AoE
 function SafeEnv.enemies()

@@ -20,7 +20,7 @@ clase (podés copiar todas: solo se usa la de tu clase). Entrá al juego o hacé
     (apagado por defecto: si tirás uno a mano, el resto sigue guardado). Vale hasta salir de combate.
   - **Botón de la derecha:** abre las opciones.
 
-Para mover los iconos: en Opciones > Pantalla, destildá "Bloquear los iconos" y arrastralos.
+Para mover los iconos: en Opciones > Pantalla, desmarcá "Bloquear los iconos" y arrastralos.
 
 ## Botón Pre-Pull
 
@@ -36,10 +36,10 @@ Dead (DK Frost con el glifo), Pyroblast (Mago Fuego), Vampiric Touch (Sombras), 
 4. El botón desaparece en combate y vuelve cuando salís de combate. Si tiraste todo y el pull no llegó, vuelve solo
    a los pocos segundos.
 
-**DBM (opcional, apagado por defecto):** con "Armar el pre-pull solo con el temporizador de pull de DBM" tildado
+**DBM (opcional, apagado por defecto):** con "Armar el pre-pull solo con el temporizador de pull de DBM" marcado
 (Opciones > Pantalla), cuando vos u otro del grupo larga un pull de DBM (`/dbm pull 10`), el addon arma el pre-pull
 solo, a los segundos de anticipación de tu build. Anda jugando solo, en grupo y en banda. Si cortan el pull
-(`/dbm pull 0`), se desarma. Sin tildar, solo funciona el botón.
+(`/dbm pull 0`), se desarma. Sin marcar, solo funciona el botón.
 
 Se mueve arrastrándolo, por separado del resto. "Volver al centro" (Opciones > Pantalla) también lo centra, y ahí
 mismo, con "Mostrar el botón Pre-Pull", se puede ocultar.
@@ -48,8 +48,9 @@ mismo, con "Mostrar el botón Pre-Pull", se puede ocultar.
 
 En Opciones > Rotación aparecen los glifos que cambian un poco la rotación de tu build: Army of the Dead (DK),
 Shattering Throw (Guerrero), Omen of Clarity (Druida Feral) y Life Tap (Brujo). El addon los detecta solo, con el
-cliente en inglés o en español (también un glifo nuevo que quedó sin traducir). Si destildás uno, queda apagado para todas las builds de ese
-personaje hasta que cambies de talentos; ahí vuelve a activarse y avisa por chat. Cada talento dual guarda lo suyo.
+cliente en inglés o en español (también un glifo nuevo que quedó sin traducir). Si lo desmarcás, queda apagado para
+todas las builds de ese personaje hasta que cambies de talentos; ahí vuelve a activarse y avisa por chat. Cada
+talento dual guarda lo suyo.
 Un glifo que no tenés puesto aparece en gris.
 
 ## Opciones
@@ -59,12 +60,25 @@ Es el mismo panel en los tres casos.
 
 | Pestaña | Qué tiene |
 |---|---|
-| Rotación | build, modo AoE, usar cooldowns largos, mostrar el motivo de cada sugerencia, editar rotación, usar la rotación vieja, glifos de la build |
+| Rotación | build, modo AoE, cooldowns largos (ON / AUTO / OFF), qué hacer si usás uno a mano en AUTO, pedir pociones / guantes / racial, buffs equivalentes, mostrar el motivo de cada sugerencia, editar rotación, usar la rotación vieja, glifos de la build |
 | Pantalla | bloquear iconos, botón del minimapa, botón Pre-Pull, dónde va el icono de cooldowns, tamaño, volver al centro |
 | Avanzado | herramientas de diagnóstico, cómo se cuentan los enemigos, grabación para los tests |
 
 Si la build elegida necesita un hechizo de talento que no tenés (por ejemplo UH Morb+SS sin Scourge Strike), el
 addon avisa una vez por chat al entrar en combate.
+
+**Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
+el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tenés ninguna, no la pide y en el editor dice
+"Racial (no tienes)".
+
+**Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
+racial" valen para todas las builds. Desmarcados, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la
+racial antes de la Gárgola).
+
+**Buffs equivalentes:** en Opciones > Rotación, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
+defecto). Marcada, si tenés puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
+(Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
+daño sin darte cuenta.
 
 ## Editor de rotaciones
 
@@ -79,24 +93,11 @@ Se abre con click derecho en el botón del minimapa o con `/rc edit`.
 
 Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación original.
 
-**Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
-el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tenés ninguna, no la pide y en el editor dice
-"Racial (no tienes)".
-
-**Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
-racial" valen para todas las builds. Sin tilde, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la
-racial antes de la Gárgola).
-
-**Buffs equivalentes:** en Opciones > Rotación, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
-defecto). Con tilde, si tenés puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
-(Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Sin tilde te lo pide siempre, para que no pierdas
-daño sin darte cuenta.
-
 **Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
-burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Sacale la
-tilde a la que no quieras que te sugiera, por ejemplo Army of the Dead si la guardás para defenderte o para pullear.
+burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Desmarcá la
+que no quieras que te sugiera, por ejemplo Army of the Dead si la guardás para defenderte o para pullear.
 Se guarda para ese personaje y esa build, y no cambia la rotación: no la vuelve Custom y "Restaurar" no la toca. En
-Reglas, la regla apagada dice "(apagada en la barra)". Una regla que agregues con "Situacional" tildado (en Edit),
+Reglas, la regla apagada dice "(apagada en la barra)". Una regla que agregues con "Situacional" marcado (en Edit),
 o marcada `[situacional]` en Código, trae su casilla.
 
 ## Comandos
@@ -118,5 +119,5 @@ o marcada `[situacional]` en Código, trae su casilla.
 
 ## Doble talento
 
-La build se guarda por personaje. Con AUTO, al cambiar de talentos el addon detecta la build nueva. Al entrar al juego, hasta que cargan los talentos
-(unos segundos), sigue con la última build que usaste.
+La build se guarda por personaje. Con AUTO, al cambiar de talentos el addon detecta la build nueva. Al entrar al
+juego, hasta que cargan los talentos (unos segundos), sigue con la última build que usaste.

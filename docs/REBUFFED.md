@@ -8,6 +8,12 @@ Solo lo que cambia qué apretar o cuándo. Balance puro de números no está.
 
 Todas las clases (2026-11-04): menos crítico contra criaturas de nivel más alto, como en WotLK Classic (los jefes de raid cuentan como 3 niveles más).
 
+## General
+
+- **Raciales a elección:** la racial no depende de la raza ni de la facción (la raza es solo estética) y se puede
+  cambiar cada dos semanas. El addon no la deduce de la raza: el alias `RACIAL` usa la racial ofensiva que esté en
+  el libro de hechizos (Blood Fury, Berserking o Arcane Torrent).
+
 ## Death Knight
 - Summon Gargoyle: cada Gargoyle Strike recalcula la velocidad con la haste actual del DK (2026-08-01). Por eso conviene estar en Unholy Presence durante toda la Gárgola (30 s) y volver a Blood Presence cuando desaparece (Wowhead WotLK dice lo mismo). Ojo: Wowhead dice que la Gárgola toma el AP al invocarla (por eso Blood Fury va antes); el changelog de Rebuffed solo cambia la haste. **Aplicado.**
 - Blood Boil: +50% de daño a objetivos con Frost Fever o Blood Plague de cualquier DK (2026-10-29).

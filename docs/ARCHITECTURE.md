@@ -19,7 +19,7 @@ OnUpdate (20 veces por segundo)
 | `RotaCore/State.lua` | estado por tick, conteo de enemigos (placas y registro de combate), providers de clase |
 | `RotaCore/Sandbox.lua` | entorno donde corren las reglas: funciones generales, funciones de clase (`AddHelper`), errores aislados (una regla que falla 3 veces se apaga) |
 | `RotaCore/Compiler.lua` | convierte un preset en las funciones que evalúan sus listas |
-| `RotaCore/Spells.lua` | catálogo alias -> hechizo, IDs del servidor y cambios manuales de ID |
+| `RotaCore/Spells.lua` | catálogo alias -> hechizo, IDs del servidor y cambios manuales de ID; `ResolveRacial` apunta `RACIAL` a la racial del libro |
 | `RotaCore/Profiles.lua` | builds registradas, rotaciones custom por personaje, guardado en `RotaCoreDB` |
 | `RotaCore/RotaCore.lua` | carga del módulo de clase, elección de build, ciclo de evaluación, comandos `/rc` |
 | `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel de opciones, botón del minimapa |
@@ -64,6 +64,13 @@ deshabilitadas (y saltea su habilidad en el opener) al compilar.
   (`docs/REBUFFED_API.md`).
 - **Rotaciones v1:** cada build conserva su versión anterior como `<id>_v1` (gancho al evaluador del módulo),
   usable con la casilla "Usar la rotación vieja". Se borran en la versión 2.0.0.
+
+## Copia local (deploy.sh)
+
+`deploy.sh` copia los addons a la carpeta del juego (ruta en `WOW_ADDONS_DIR` o `.wow-addons-path`). El repo trae los
+textos del juego en español neutro; si existe `.textos-locales.tsv` (fuera de git, una línea por texto:
+`texto del repo<TAB>texto local`), `tools/local_texts.lua` los cambia solo en esa copia y avisa los que ya no
+encuentra.
 
 ## Pruebas
 

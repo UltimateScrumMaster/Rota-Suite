@@ -191,7 +191,7 @@ local function UpdateWarlockState(state, _)
         if mx > 0 then hp = (_G.UnitHealth("target") or 0) / mx * 100 end
     end
     wl.targetHealthPct = hp
-    wl.isBoss = (_G.UnitClassification and _G.UnitClassification("target") == "worldboss") and true or false
+    wl.isBoss = (RotaCore.State and RotaCore.State.IsBossTarget and RotaCore.State:IsBossTarget()) and true or false
     wl.hasPet = (_G.UnitExists and _G.UnitExists("pet")) and true or false
     local tGuid = (_G.UnitGUID and state.hasTarget ~= false) and _G.UnitGUID("target") or nil
     if tGuid and corr <= 0 and corrExecGUIDs[tGuid] then

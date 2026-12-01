@@ -27,6 +27,7 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `tools/wowmock.lua` | mock de la API de WoW para correr todo offline |
 | `tools/test_runner.lua` | tests (un solo script) |
 | `tools/golden.lua`, `tools/scenario.lua`, `tools/golden/` | referencias: 200 situaciones por build y lo que sugiere |
+| `deploy.sh`, `tools/local_texts.lua` | copia al juego; aplica `.textos-locales.tsv` (fuera de git) solo a esa copia |
 | `docs/FUNCIONES.md` | funciones para escribir reglas |
 | `docs/REBUFFED.md` | cambios de clases del servidor respecto de WotLK original |
 | `PROJECT_STATE.md` | qué hace hoy el addon y qué falta |
@@ -57,7 +58,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   `RotaCoreDB.charRuleOff[pj][build]` (`Profiles:SetRuleOff`) y el compilador deshabilita esas reglas al compilar:
   el tick no paga nada.
 - Burst: `settings.burstMode` es `true` (ON), `false` (OFF) o `"AUTO"`; `State:Update` lo resuelve en
-  `state.burstMode` (siempre true/false: AUTO = jefe en el objetivo, `State:IsBossTarget`). Las reglas usan `burst()`.
+  `state.burstMode` (siempre true/false: AUTO = jefe en el objetivo, `State:IsBossTarget`). Las reglas usan `burst()`;
+  `targetBoss()`, `dk.targetIsBoss` y `wl.isBoss` usan el mismo detector.
   Leé y cambiá el ajuste con `RotaCore.BurstSetting()` / `RotaCore.SetBurst(modo)`, no a mano.
 - Pociones, guantes y racial apagados en Opciones quedan en `State.blocked` (alias): `hasSpell`, `spellReady`,
   `gloves()` y `potion()` los dan por no disponibles. Una regla nueva que pida una racial con alias propio funciona sola
@@ -87,7 +89,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - Textos que se ven en el juego (opciones, tooltips, chat, notas de reglas, ayuda del editor): español neutro con
   "tú" (tienes, puedes, desmarca), sin voseo ni modismos rioplatenses ("enemigo", no "bicho"; "aquí", no "acá";
   "marcar/desmarcar", no "tildar"), y sin jerga técnica. Lo usa gente de toda Latinoamérica y España. Comentarios
-  del código y markdowns siguen en el tono del proyecto.
+  del código y markdowns siguen en el tono del proyecto. El dueño juega con una variante local (`.textos-locales.tsv`,
+  la aplica `deploy.sh`): si cambiás un texto del juego que está ahí, avisale que actualice esa línea.
 - Un local por variable: el archivo de tests ya está cerca del límite de 200 locales del chunk principal; meté
   suites nuevas dentro de una función.
 
