@@ -80,6 +80,7 @@ function Snapshot:Capture(ir, state)
         sc.target = {
             hp = _G.UnitHealth("target"), maxHp = _G.UnitHealthMax("target"),
             class = _G.UnitClassification and _G.UnitClassification("target") or "normal",
+            level = _G.UnitLevel and _G.UnitLevel("target") or nil,
             ctype = _G.UnitCreatureType and _G.UnitCreatureType("target") or nil,
         }
     end

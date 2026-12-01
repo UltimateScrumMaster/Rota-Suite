@@ -313,19 +313,19 @@ function UI:CycleAoEMode()
     end
 end
 
---- Toggles Burst mode: ON <-> OFF
-function UI:ToggleBurstMode()
-    if not _G.RotaCoreDB then _G.RotaCoreDB = {} end
-    if not _G.RotaCoreDB.settings then _G.RotaCoreDB.settings = {} end
-    local cur = (_G.RotaCoreDB.settings.burstMode ~= false)
-    _G.RotaCoreDB.settings.burstMode = not cur
-    if RotaCore.State and RotaCore.State.data then
-        RotaCore.State.data.burstMode = _G.RotaCoreDB.settings.burstMode
-    end
+local BURST_CHAT = {
+    ON = "|cFFFF8800[ON]|r siempre",
+    AUTO = "|cFF00CCFF[AUTO]|r solo contra jefes",
+    OFF = "|cFF888888[OFF]|r nunca",
+}
+
+--- Cicla Burst: ON -> AUTO -> OFF -> ON (o pone el modo dado)
+function UI:ToggleBurstMode(mode)
+    local m = RotaCore.SetBurst(mode)
     UI:UpdateButtonStates()
+    if RotaCore.Options and RotaCore.Options.RefreshStatus then RotaCore.Options.RefreshStatus() end
     if _G.DEFAULT_CHAT_FRAME and _G.DEFAULT_CHAT_FRAME.AddMessage then
-        local colorStr = _G.RotaCoreDB.settings.burstMode and "|cFFFF8800[ON]|r" or "|cFF888888[OFF]|r"
-        _G.DEFAULT_CHAT_FRAME:AddMessage("|cFF00FF00[RotaCore]|r Modo Burst: " .. colorStr)
+        _G.DEFAULT_CHAT_FRAME:AddMessage("|cFF00FF00[RotaCore]|r Cooldowns largos (Burst): " .. BURST_CHAT[m])
     end
 end
 
@@ -486,7 +486,16 @@ function UI:UpdateButtonStates()
     -- 2. Burst Toggle Button
     if UI.burstBtn and UI.burstBtn.text then
         local burstActive = (settings and settings.burstMode ~= false)
-        if burstActive then
+        if settings and settings.burstMode == "AUTO" then
+            -- AUTO: naranja con jefe (o cooldown a mano), celeste esperando jefe
+            if state and state.burstMode then
+                UI.burstBtn.text:SetText("|cFFFF8800[Burst: AUTO]|r")
+                if UI.burstBtn.SetBackdropBorderColor then UI.burstBtn:SetBackdropBorderColor(1.0, 0.55, 0.0, 0.9) end
+            else
+                UI.burstBtn.text:SetText("|cFF00CCFF[Burst: AUTO]|r")
+                if UI.burstBtn.SetBackdropBorderColor then UI.burstBtn:SetBackdropBorderColor(0.0, 0.8, 1.0, 0.9) end
+            end
+        elseif burstActive then
             UI.burstBtn.text:SetText("|cFFFF8800[Burst: ON]|r")
             if UI.burstBtn.SetBackdropBorderColor then
                 UI.burstBtn:SetBackdropBorderColor(1.0, 0.55, 0.0, 0.9)
@@ -695,7 +704,7 @@ function UI:Init()
     -- Independent Control Bar for Build, AoE and Burst (RotaCoreHUDControls)
     -- Parented directly to UIParent, 100% decoupled from hudFrame
     local controls = _G.CreateFrame("Frame", "RotaCoreHUDControls", parent)
-    controls:SetSize(310, 24)
+    controls:SetSize(330, 24)
     if controls.SetFrameStrata then
         controls:SetFrameStrata("MEDIUM")
     end
@@ -784,7 +793,7 @@ function UI:Init()
         end)
     end
 
-    UI.burstBtn = CreateHudButton("RotaCoreHUDBurstBtn", controls, 76, 20)
+    UI.burstBtn = CreateHudButton("RotaCoreHUDBurstBtn", controls, 96, 20)
     if UI.burstBtn then
         UI.burstBtn:SetPoint("LEFT", UI.aoeBtn, "RIGHT", 4, 0)
         if UI.burstBtn.RegisterForClicks then
@@ -800,8 +809,15 @@ function UI:Init()
         UI.burstBtn:SetScript("OnEnter", function(btn)
             if _G.GameTooltip then
                 _G.GameTooltip:SetOwner(btn, "ANCHOR_TOP")
-                _G.GameTooltip:AddLine("|cFFFFFF00Modo Burst|r", 1, 1, 1)
-                _G.GameTooltip:AddLine("Click Izquierdo: Alternar Burst ON/OFF", 0.8, 1, 0.8)
+                _G.GameTooltip:AddLine("|cFFFFFF00Cooldowns largos (Burst)|r", 1, 1, 1)
+                _G.GameTooltip:AddLine("Click izquierdo: ON (siempre) -> AUTO (solo contra jefes) -> OFF (nunca)", 0.8, 1, 0.8)
+                if RotaCore.BurstSetting() == "AUTO" then
+                    local st = RotaCore.State and RotaCore.State.data
+                    local now = (st and st.targetBoss and "jefe en el objetivo: los usa")
+                        or (st and st.burstMode and "usaste uno a mano: sugiere los demás")
+                        or "esperando un jefe (no los usa)"
+                    _G.GameTooltip:AddLine("Ahora: " .. now, 1, 1, 1)
+                end
                 _G.GameTooltip:AddLine("Click Derecho: Ciclar modo visual de Burst", 0.8, 0.8, 1)
                 _G.GameTooltip:Show()
             end

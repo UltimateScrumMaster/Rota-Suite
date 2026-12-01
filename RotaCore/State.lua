@@ -305,6 +305,7 @@ stateData.HasDebuff = stateData.hasDebuff
 
 function stateData.spellReady(selfOrAlias, maybeAlias)
     local alias = (maybeAlias ~= nil) and maybeAlias or selfOrAlias
+    if State.blocked[alias] then return false end
     if RotaCore.Spells and RotaCore.Spells.IsReady then
         return RotaCore.Spells:IsReady(alias, stateData.now, stateData.gcdRemains)
     end
@@ -356,6 +357,7 @@ stateData.InRange = stateData.spellInRange
 
 function stateData.hasSpell(selfOrName, nameOrId)
     local target = (nameOrId ~= nil) and nameOrId or selfOrName
+    if State.blocked[target] then return false end
     if RotaCore.Spells and RotaCore.Spells.HasSpell then
         return RotaCore.Spells:HasSpell(target)
     end
@@ -364,6 +366,7 @@ end
 
 function stateData.HasSpell(selfOrName, nameOrId)
     local target = (nameOrId ~= nil) and nameOrId or selfOrName
+    if State.blocked[target] then return false end
     if RotaCore.Spells and RotaCore.Spells.HasSpell then
         return RotaCore.Spells:HasSpell(target)
     end
@@ -456,6 +459,7 @@ function State:AreGlovesReady(now)
 end
 
 function stateData.areGlovesReady(selfOrNow, maybeNow)
+    if State.blocked.GLOVES then return false end
     local curNow = (maybeNow ~= nil) and maybeNow or ((type(selfOrNow) == "number") and selfOrNow or nil)
     return State:AreGlovesReady(curNow)
 end
@@ -744,6 +748,8 @@ end
 function State:OnSpellcastSucceeded(unit, spellName)
     if unit ~= "player" then return end
     local now = _G.GetTime and _G.GetTime() or stateData.now
+    -- Burst AUTO: un cooldown de burst tirado a mano en combate (para la opcion "sugerir los demas")
+    if spellName and stateData.inCombat and self.burstSpellNames[spellName] then self.manualBurst = true end
     if spellName then
         stateData.lastCast[spellName] = now
         if spellName == "Ghoul Frenzy" then
@@ -780,6 +786,77 @@ function State:OnSpellcastSucceeded(unit, spellName)
 end
 
 State.data = stateData
+
+-- Burst AUTO ----------------------------------------------------------------------------------------------------
+State.burstSpellNames = {}   -- nombres de los cooldowns de burst de la build (los arma el compilador)
+State.manualBurst = false    -- se tiro uno a mano en este combate
+
+--- Ajuste de Burst: "ON", "AUTO" u "OFF" (settings.burstMode = true/nil, "AUTO", false)
+function RotaCore.BurstSetting()
+    local s = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    local v = s and s.burstMode
+    if v == "AUTO" then return "AUTO" end
+    if v == false then return "OFF" end
+    return "ON"
+end
+
+--- Pone el ajuste de Burst ("ON" / "AUTO" / "OFF"); sin argumento cicla ON -> AUTO -> OFF -> ON. Devuelve el nuevo.
+function RotaCore.SetBurst(mode)
+    _G.RotaCoreDB = _G.RotaCoreDB or {}
+    _G.RotaCoreDB.settings = _G.RotaCoreDB.settings or {}
+    if not mode then
+        local cur = RotaCore.BurstSetting()
+        mode = (cur == "ON" and "AUTO") or (cur == "AUTO" and "OFF") or "ON"
+    end
+    _G.RotaCoreDB.settings.burstMode = (mode == "AUTO" and "AUTO") or (mode ~= "OFF")
+    stateData.burstMode = (mode ~= "OFF")
+    return mode
+end
+
+--- El objetivo es un jefe: worldboss o nivel calavera (bandas), o elite 2+ niveles arriba tuyo (jefes de
+-- mazmorra: nivel 82 contra un 80; el trash de heroica es 80-81)
+function State:IsBossTarget()
+    if not (_G.UnitExists and _G.UnitExists("target")) then return false end
+    local c = _G.UnitClassification and _G.UnitClassification("target")
+    local lvl = _G.UnitLevel and _G.UnitLevel("target")
+    if c == "worldboss" or lvl == -1 then return true end
+    if (c == "elite" or c == "rareelite") and lvl then
+        local me = (_G.UnitLevel and _G.UnitLevel("player")) or 80
+        return lvl >= me + 2
+    end
+    return false
+end
+
+-- Pociones, guantes de ingenieria y racial que el jugador no quiere que se pidan (Opciones > Rotacion:
+-- settings.usePotions / useGloves / useRacial = false). State:RefreshBlocked lo arma al compilar la build o al
+-- tocar la opcion; hasSpell, spellReady, gloves() y potion() lo miran (una lectura de tabla, nada por tick).
+State.blocked = {}
+local BLOCK_ALIASES = {
+    usePotions = { "SPEED_POT", "WILD_POT", "POT", "POTION" },
+    useGloves = { "GLOVES", "HYPER", "ENG" },
+    useRacial = { "RACIAL" },
+}
+local RACIAL_NAMES = { ["Blood Fury"] = true, ["Berserking"] = true, ["Arcane Torrent"] = true,
+    ["Stoneform"] = true, ["War Stomp"] = true, ["Shadowmeld"] = true }
+
+function State:RefreshBlocked(ir)
+    local blocked = self.blocked
+    for k in pairs(blocked) do blocked[k] = nil end
+    local s = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    if not s then return end
+    for key, aliases in pairs(BLOCK_ALIASES) do
+        if s[key] == false then
+            for _, a in ipairs(aliases) do blocked[a] = true end
+        end
+    end
+    -- Racial con alias propio en la build (BF = Blood Fury en el DK, BERSERKING...): se reconoce por el nombre
+    if s.useRacial == false and ir and ir.spells then
+        for alias, sp in pairs(ir.spells) do
+            if sp.name and RACIAL_NAMES[sp.name] then blocked[alias] = true end
+        end
+    end
+    self.lastBlockedIR = ir
+end
 
 --- Registers a class-specific state updater hook.
 -- @param classKey string e.g. "DEATHKNIGHT"
@@ -1303,7 +1380,17 @@ function State:Update(now)
     -- Settings: Burst Mode & AoE Mode computation (0 allocation)
     local dbSettings = _G.RotaCoreDB and _G.RotaCoreDB.settings
     if dbSettings then
-        stateData.burstMode = (dbSettings.burstMode ~= false)
+        -- Burst: ON (true/nil), OFF (false) o "AUTO" = solo contra jefes (o, con la opcion burstCascade, despues de
+        -- tirar a mano un cooldown de burst en este combate). state.burstMode queda siempre true/false.
+        if dbSettings.burstMode == "AUTO" then
+            stateData.burstAuto = true
+            stateData.targetBoss = State:IsBossTarget()
+            stateData.burstMode = stateData.targetBoss
+                or (dbSettings.burstCascade == true and State.manualBurst == true and stateData.inCombat == true)
+        else
+            stateData.burstAuto = false
+            stateData.burstMode = (dbSettings.burstMode ~= false)
+        end
         local aoeSetting = dbSettings.aoeMode
         if aoeSetting == "OFF" or aoeSetting == false then
             stateData.aoeMode = false
@@ -1385,6 +1472,7 @@ if _G.CreateFrame then
             stateData.lastCLEUTime = _G.GetTime and _G.GetTime() or stateData.now
         elseif event == "PLAYER_REGEN_ENABLED" then
             stateData.inCombat = false
+            State.manualBurst = false
         elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_CREATED" then
             local plateOrToken = ...
             State:OnNameplateAdded(plateOrToken)

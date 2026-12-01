@@ -56,6 +56,12 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   (`GARG`, `AOTD`, pociones, guantes, `RACIAL`, `ERW`...) ya cuentan. Lo que el jugador apaga se guarda en
   `RotaCoreDB.charRuleOff[pj][build]` (`Profiles:SetRuleOff`) y el compilador deshabilita esas reglas al compilar:
   el tick no paga nada.
+- Burst: `settings.burstMode` es `true` (ON), `false` (OFF) o `"AUTO"`; `State:Update` lo resuelve en
+  `state.burstMode` (siempre true/false: AUTO = jefe en el objetivo, `State:IsBossTarget`). Las reglas usan `burst()`.
+  Leé y cambiá el ajuste con `RotaCore.BurstSetting()` / `RotaCore.SetBurst(modo)`, no a mano.
+- Pociones, guantes y racial apagados en Opciones quedan en `State.blocked` (alias): `hasSpell`, `spellReady`,
+  `gloves()` y `potion()` los dan por no disponibles. Una regla nueva que pida una racial con alias propio funciona sola
+  si el nombre del hechizo está en `RACIAL_NAMES` (`RotaCore/State.lua`).
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
 - La lógica compleja de una clase va en una función del módulo registrada con `Sandbox:AddHelper` y documentada en

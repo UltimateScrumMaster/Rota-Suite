@@ -1594,7 +1594,11 @@ optPanel.aoeModeDropDown.Select("AUTO")
 Assert(_G.RotaCoreDB.settings.autoAoE == true, "Panel: Modo AoE AUTO")
 Assert(optPanel.learningCb ~= nil, "Casilla de modo aprendizaje en el panel")
 Assert(type(RotaCore.HandleSlashCmd) == "function", "Los botones del panel usan el mismo handler que /rc")
-Assert(optPanel.burstCb ~= nil, "Burst Checkbox exists in Options panel")
+Assert(optPanel.burstDropDown ~= nil, "Desplegable de cooldowns largos (Burst ON/AUTO/OFF) en el panel")
+optPanel.burstDropDown.Select("AUTO")
+Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "Panel: Burst AUTO")
+optPanel.burstDropDown.Select("ON")
+Assert(_G.RotaCoreDB.settings.burstMode == true, "Panel: Burst ON")
 
 -- 2. Test DropDown switching
 optPanel.buildDropDown.ApplyBuildSelection("frost")
@@ -1606,11 +1610,16 @@ Assert(_G.RotaCoreDB.settings.selectedBuild == "unholy_morb", "ApplyBuildSelecti
 Assert(RotaCore.Profiles:GetActiveProfile().meta.id == "dk_unholy_morb_pve", "Active profile switched to dk_unholy_morb_pve")
 
 -- 3. Test Slash Commands /rc burst and /rc aoe (Tri-State: AUTO -> OFF -> ON -> AUTO)
-local initialBurst = _G.RotaCoreDB.settings.burstMode
 _G.SlashCmdList["ROTACORE"]("burst")
-Assert(_G.RotaCoreDB.settings.burstMode == (not initialBurst), "/rc burst toggled burstMode setting")
+Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "/rc burst: ON -> AUTO")
 _G.SlashCmdList["ROTACORE"]("burst")
-Assert(_G.RotaCoreDB.settings.burstMode == initialBurst, "/rc burst toggled burstMode setting back")
+Assert(_G.RotaCoreDB.settings.burstMode == false, "/rc burst: AUTO -> OFF")
+_G.SlashCmdList["ROTACORE"]("burst")
+Assert(_G.RotaCoreDB.settings.burstMode == true, "/rc burst: OFF -> ON")
+_G.SlashCmdList["ROTACORE"]("burst auto")
+Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "/rc burst auto")
+_G.SlashCmdList["ROTACORE"]("burst on")
+Assert(_G.RotaCoreDB.settings.burstMode == true, "/rc burst on")
 
 _G.RotaCoreDB.settings.aoeMode = "AUTO"
 _G.SlashCmdList["ROTACORE"]("aoe")
@@ -5329,6 +5338,106 @@ local function SuiteSituational()
     SetBuild("auto")
 end
 SuiteSituational()
+
+-- DK UH (2H): con la Gargola viva pide la pocion (antes la buscaba como hechizo y nunca salia)
+local function SuiteUH2HPotion()
+    print("\n[Suite] DK UH (2H): pocion con la Gargola viva")
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    local rule
+    for _, r in ipairs(RotaCore.Profiles.presets.dk_unholy_2h_pve.lists.off) do
+        if r.id == "u2h_haste_potion" then rule = r end
+    end
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_pot" }, spells = {}, lists = { main = {}, off = { rule } } })
+    local st = RotaCore.State.data
+    local oldHas, oldCd = st.hasSpell, st.spellCooldown
+    st.hasSpell = function() return true end
+    st.spellCooldown = function(_, a) if (a or _) == "GARG" then return 170 end return 0 end
+    st.burstMode = true
+    wowmock.clearAuras("player")
+    wowmock.items[40211] = 2
+    Assert(ev.evaluatorOff(st) == "SPEED_POT", "UH 2H: con la Gargola viva y pocion en las bolsas pide Potion of Speed")
+    wowmock.items[40211] = 0
+    Assert(ev.evaluatorOff(st) == nil, "UH 2H: sin pocion en las bolsas no la pide")
+    st.hasSpell, st.spellCooldown = oldHas, oldCd
+end
+SuiteUH2HPotion()
+
+-- Burst AUTO (solo contra jefes) y casillas de pociones, guantes y racial
+local function SuiteBurstAuto()
+    print("\n[Suite] Burst AUTO y pociones / guantes / racial")
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    local St, set = RotaCore.State, _G.RotaCoreDB.settings
+    local function tick() return St:Update(GetTime()) end
+    local function target(class, level) wowmock.classification.target, wowmock.levels.target = class, level end
+
+    target("worldboss", -1)
+    Assert(St:IsBossTarget(), "Jefe: worldboss / calavera")
+    target("elite", -1)
+    Assert(St:IsBossTarget(), "Jefe: nivel calavera aunque sea elite")
+    target("elite", 82)
+    Assert(St:IsBossTarget(), "Jefe: elite 2 niveles arriba (jefe de mazmorra)")
+    target("elite", 81)
+    Assert(not St:IsBossTarget(), "Jefe: elite 81 es trash de heroica, no jefe")
+    target("normal", 80)
+    Assert(not St:IsBossTarget(), "Jefe: un bicho comun no")
+
+    RotaCore.SetBurst("AUTO")
+    Assert(RotaCore.BurstSetting() == "AUTO" and set.burstMode == "AUTO", "AUTO: se guarda")
+    Assert(tick().burstMode == false, "AUTO: contra un bicho comun no usa cooldowns largos")
+    target("worldboss", -1)
+    Assert(tick().burstMode == true, "AUTO: contra un jefe si (al cambiar de objetivo, sin tocar nada)")
+    target("normal", 80)
+
+    -- Cooldown a mano contra un bicho comun: solo con la opcion, y hasta salir de combate
+    local P = RotaCore.Profiles
+    SetBuild("unholy_morb")
+    P:SetActiveProfile("dk_unholy_morb_pve")
+    Assert(St.burstSpellNames["Summon Gargoyle"], "AUTO: conoce los cooldowns de burst de la build")
+    St.data.inCombat = true
+    St:OnSpellcastSucceeded("player", "Summon Gargoyle")
+    Assert(St.manualBurst and tick().burstMode == false, "AUTO: sin la opcion, el cooldown a mano no cambia nada")
+    set.burstCascade = true
+    Assert(tick().burstMode == true, "AUTO + opcion: despues de un cooldown a mano sugiere los demas")
+    St.eventFrame:GetScript("OnEvent")(St.eventFrame, "PLAYER_REGEN_ENABLED")
+    Assert(not St.manualBurst and tick().burstMode == false, "AUTO + opcion: al salir de combate vuelve a esperar jefe")
+    St.data.inCombat = false
+    St:OnSpellcastSucceeded("player", "Summon Gargoyle")
+    Assert(not St.manualBurst, "AUTO: fuera de combate (pre-pull) no cuenta")
+    set.burstCascade = nil
+    RotaCore.SetBurst("OFF")
+    Assert(tick().burstMode == false and set.burstMode == false, "OFF")
+    RotaCore.SetBurst("ON")
+    Assert(tick().burstMode == true and set.burstMode == true, "ON")
+
+    -- Pociones, guantes y racial apagados en Opciones
+    local opt = RotaCore.Options.panel
+    Assert(opt.potionCb:GetChecked() and opt.glovesCb:GetChecked() and opt.racialCb:GetChecked(),
+        "Pociones / guantes / racial: prendidos por defecto")
+    opt.potionCb:SetChecked(false); opt.potionCb:GetScript("OnClick")(opt.potionCb)
+    opt.glovesCb:SetChecked(false); opt.glovesCb:GetScript("OnClick")(opt.glovesCb)
+    opt.racialCb:SetChecked(false); opt.racialCb:GetScript("OnClick")(opt.racialCb)
+    local b = St.blocked
+    Assert(b.SPEED_POT and b.WILD_POT and b.GLOVES and b.HYPER and b.RACIAL and b.BF and b.BERSERKING,
+        "Apagados: pociones, guantes y racial (tambien con alias propio: BF = Blood Fury, BERSERKING)")
+    wowmock.items[40211] = 2
+    local sd = St.data
+    Assert(RotaCore.Sandbox.SafeEnv.potion("SPEED_POT") == nil, "Apagadas: potion() no pide la pocion aunque la tengas")
+    Assert(not sd.hasSpell("BERSERKING") and not sd.spellReady("BF") and not sd.areGlovesReady(GetTime()),
+        "Apagados: la racial y los guantes no estan disponibles para las reglas")
+    local garg
+    for _, r in ipairs(P.presets.dk_unholy_morb_pve.lists.off) do if r.id == "uh_off_garg" then garg = r end end
+    Assert(garg and garg.code:find('spellReady%("BF"%)'), "La regla de la Gargola pide la racial antes (por eso se apaga adentro)")
+    opt.potionCb:SetChecked(true); opt.potionCb:GetScript("OnClick")(opt.potionCb)
+    opt.glovesCb:SetChecked(true); opt.glovesCb:GetScript("OnClick")(opt.glovesCb)
+    opt.racialCb:SetChecked(true); opt.racialCb:GetScript("OnClick")(opt.racialCb)
+    Assert(next(St.blocked) == nil, "Prendidos de nuevo: nada bloqueado")
+    wowmock.clearAuras("player")
+    Assert(RotaCore.Sandbox.SafeEnv.potion("SPEED_POT") == "SPEED_POT", "Prendidas: potion() vuelve a pedirla")
+    wowmock.items[40211] = 0
+    target(nil, nil)
+    SetBuild("auto")
+end
+SuiteBurstAuto()
 
 -- ----------------------------------------------------------------------------
 -- Brujo Affliction: proyeccion de casteo, tiempo real con celeridad y lookahead

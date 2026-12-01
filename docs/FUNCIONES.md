@@ -49,7 +49,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `channeling()` | estás canalizando (Army of the Dead, Mind Flay...) |
 | `itemCount(ID)` | cuántos tenés de un objeto en las bolsas, ej. `itemCount(40211)` para Potion of Speed |
 | `potion("SPEED_POT")` / `potion("WILD_POT")` | la poción si está lista (la tenés, sin cooldown y sin su buff), si no `nil`: `local p = potion("SPEED_POT") if p then return p end` |
-| `burst()` | Burst activado |
+| `burst()` | usar cooldowns largos ahora: Burst ON, o AUTO con un jefe en el objetivo (o con un cooldown tirado a mano, si está esa opción) |
 | `gloves()` | guantes de ingeniero listos |
 | `glyph("Nombre")` | tenés el glifo puesto (sin importar los toggles) |
 | `glyphOn("clave")` | el glifo de la build (`preset.glyphs`) está puesto y no lo apagaste en Opciones: usá esta para cambiar la rotación |

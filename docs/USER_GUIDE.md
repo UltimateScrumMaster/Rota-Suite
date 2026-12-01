@@ -14,7 +14,10 @@ clase (podés copiar todas: solo se usa la de tu clase). Entrá al juego o hacé
   - **Build:** la rotación que estás usando. Click para cambiarla (es la misma que en Opciones); con el mouse encima
     muestra qué rotación eligió AUTO.
   - **AoE:** AUTO cuenta los enemigos solo; ON lo fuerza; OFF lo apaga.
-  - **Burst:** si está en OFF, guarda los cooldowns largos.
+  - **Burst** (cooldowns largos): ON los usa siempre; AUTO solo contra jefes (naranja = hay jefe, celeste = esperando
+    jefe); OFF los guarda. Cuenta como jefe: un jefe de banda (calavera) o un élite 2 niveles arriba tuyo (jefes de
+    mazmorra). En Opciones > Rotación: "En AUTO: si uso un cooldown a mano contra un bicho común, sugerir los demás"
+    (apagado por defecto: si tirás uno a mano, el resto sigue guardado). Vale hasta salir de combate.
   - **Botón de la derecha:** abre las opciones.
 
 Para mover los iconos: en Opciones > Pantalla, destildá "Bloquear los iconos" y arrastralos.
@@ -76,6 +79,10 @@ Se abre con click derecho en el botón del minimapa o con `/rc edit`.
 
 Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación original.
 
+**Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
+racial" valen para todas las builds. Sin tilde, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la
+racial antes de la Gárgola).
+
 **Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
 burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Sacale la
 tilde a la que no quieras que te sugiera, por ejemplo Army of the Dead si la guardás para defenderte o para pullear.
@@ -90,7 +97,7 @@ o marcada `[situacional]` en Código, trae su casilla.
 | `/rc` | lista de comandos |
 | `/rc edit` | abre el editor |
 | `/rc options` | abre las opciones |
-| `/rc burst` | prende o apaga los cooldowns largos |
+| `/rc burst [on\|auto\|off]` | cooldowns largos: siempre, solo contra jefes o nunca (sin nada, cambia al siguiente) |
 | `/rc aoe` | cambia el modo AoE (AUTO / OFF / ON) |
 | `/rc build <build>` | elige la build (DK: auto, frost, morb, ums, unholy) |
 | `/rc lock` | bloquea o desbloquea los iconos |

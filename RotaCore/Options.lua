@@ -92,7 +92,7 @@ function Options:Init()
     local function RefreshStatus()
         local p = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
         local pName = (p and p.meta and p.meta.name) or "Ninguno"
-        local burstState = (_G.RotaCoreDB and _G.RotaCoreDB.settings and _G.RotaCoreDB.settings.burstMode ~= false) and "ON" or "OFF"
+        local burstState = RotaCore.BurstSetting and RotaCore.BurstSetting() or "ON"
         local st = _G.RotaCoreDB and _G.RotaCoreDB.settings or {}
         local aoeState = "AUTO"
         if st.aoeMode == "ON" or (st.aoeMode == true and st.autoAoE == false) then aoeState = "ON"
@@ -402,39 +402,24 @@ function Options:Init()
         end)
     panel.aoeModeDropDown = aoeModeDropDown
 
-    -- Burst Mode Checkbox
-    local burstCb = _G.CreateFrame("CheckButton", "RotaOptionsBurstCb", panel)
-    burstCb:SetSize(20, 20)
-    burstCb:SetPoint("TOPLEFT", aoeLabel, "BOTTOMLEFT", 0, -12)
-    local burstCbLabel = burstCb:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    burstCbLabel:SetFontObject(GameFontNormal)
-    burstCbLabel:SetPoint("LEFT", burstCb, "RIGHT", 6, 0)
-    burstCbLabel:SetText("Usar cooldowns largos (Gárgola, Unbreakable Armor, pociones, racial)")
-
-    local burstVal = true
-    if _G.RotaCoreDB and _G.RotaCoreDB.settings and _G.RotaCoreDB.settings.burstMode ~= nil then
-        burstVal = _G.RotaCoreDB.settings.burstMode
-    end
-    burstCb:SetChecked(burstVal)
-    burstCb:SetScript("OnClick", function(cb)
-        local val = cb:GetChecked() and true or false
-        if not _G.RotaCoreDB then _G.RotaCoreDB = {} end
-        if not _G.RotaCoreDB.settings then _G.RotaCoreDB.settings = {} end
-        _G.RotaCoreDB.settings.burstMode = val
-        if RotaCore.State and RotaCore.State.data then
-            RotaCore.State.data.burstMode = val
-        end
-        if RotaCore.UI and RotaCore.UI.UpdateButtonStates then
-            RotaCore.UI:UpdateButtonStates()
-        end
-        RefreshStatus()
-    end)
-    panel.burstCb = burstCb
+    -- Cooldowns largos (Burst): ON / AUTO (solo contra jefes) / OFF  (= boton Burst del HUD y /rc burst)
+    local burstLabel, burstDropDown = MakeDropDown("RotaOptionsBurstDropDown", "Cooldowns largos:", "TOPLEFT", aoeLabel,
+        "BOTTOMLEFT", 0, -14, {
+            { text = "Siempre (ON)", value = "ON" },
+            { text = "Solo contra jefes (AUTO)", value = "AUTO" },
+            { text = "Nunca (OFF)", value = "OFF" },
+        }, function() return RotaCore.BurstSetting() end,
+        function(val)
+            RotaCore.SetBurst(val)
+            if RotaCore.UI and RotaCore.UI.UpdateButtonStates then RotaCore.UI:UpdateButtonStates() end
+            RefreshStatus()
+        end)
+    panel.burstDropDown = burstDropDown
 
     -- Modo aprendizaje: muestra el motivo de cada sugerencia debajo del icono
     local learningCb = _G.CreateFrame("CheckButton", "RotaOptionsLearningCb", panel)
     learningCb:SetSize(20, 20)
-    learningCb:SetPoint("TOPLEFT", burstCb, "BOTTOMLEFT", 0, -6)
+    learningCb:SetPoint("TOPLEFT", burstLabel, "BOTTOMLEFT", 0, -6)
     local learningCbLabel = learningCb:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     learningCbLabel:SetFontObject(GameFontNormal)
     learningCbLabel:SetPoint("LEFT", learningCb, "RIGHT", 6, 0)
@@ -753,7 +738,28 @@ function Options:Init()
         prepullCb, -4, function() return Settings().dbmPull == true end,
         function(val) Settings().dbmPull = val end)
 
-    for _, cb in ipairs({ lockCb, minimapCb, burstCb, learningCb, captureCb, compareCb, useV1Cb, prepullCb, dbmCb,
+    -- Burst AUTO: que hacer si tiras un cooldown a mano contra un bicho comun
+    local cascadeCb = MakeCheck("RotaOptionsBurstCascadeCb",
+        "En AUTO: si uso un cooldown a mano contra un bicho común, sugerir los demás",
+        burstLabel, -8, function() return Settings().burstCascade == true end,
+        function(val) Settings().burstCascade = val end)
+    -- Pociones, guantes de ingenieria y racial: si se piden o no (todas las builds; State:RefreshBlocked)
+    local function UseCheck(name, text, key, rel)
+        return MakeCheck(name, text, rel, -4, function() return Settings()[key] ~= false end,
+            function(val)
+                Settings()[key] = val
+                if RotaCore.State and RotaCore.State.RefreshBlocked then
+                    RotaCore.State:RefreshBlocked(RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile())
+                end
+            end)
+    end
+    local potionCb = UseCheck("RotaOptionsUsePotionsCb", "Pedir pociones", "usePotions", cascadeCb)
+    local glovesCb = UseCheck("RotaOptionsUseGlovesCb", "Pedir guantes de ingeniería", "useGloves", potionCb)
+    local racialCb = UseCheck("RotaOptionsUseRacialCb", "Pedir racial (Berserking, Blood Fury...)", "useRacial", glovesCb)
+    panel.cascadeCb, panel.potionCb, panel.glovesCb, panel.racialCb = cascadeCb, potionCb, glovesCb, racialCb
+
+    for _, cb in ipairs({ lockCb, minimapCb, cascadeCb, potionCb, glovesCb, racialCb, learningCb, captureCb,
+        compareCb, useV1Cb, prepullCb, dbmCb,
         glyphChecks[1], glyphChecks[2], glyphChecks[3] }) do StyleCheck(cb) end
     for b, w in pairs({ [editBtn] = 150, [scanBtn] = 150, [probeBtn] = 150, [resetBtn] = 150, [traceBtn] = 150,
         [debugBtn] = 110, [apiBtn] = 110, [platesBtn] = 120, [clearBtn] = 80, [scaleBtnMinus] = 26, [scaleBtnPlus] = 26 }) do
@@ -769,13 +775,18 @@ function Options:Init()
         return fs
     end
     local rotHelp = Help("Build: la rotación que usás (AUTO la elige por tus talentos). AoE AUTO cuenta los enemigos solo. "
-        .. "Las reglas de la rotación se cambian en Editar rotación.")
+        .. "Cooldowns largos AUTO: solo contra jefes. Las reglas de la rotación se cambian en Editar rotación.")
     local screenHelp = Help("Para mover los iconos: destildá Bloquear y arrastralos. \"Icono de cooldowns\" elige dónde "
         .. "aparecen Gárgola, guantes, racial y demás.")
     local advHelp = Help("Para diagnosticar problemas. Para jugar no hace falta tocar nada de acá.")
 
     -- Rotacion
     Anchor(buildLabel, pagesTop, 0)
+    Anchor(cascadeCb, burstLabel, -10)
+    Anchor(potionCb, cascadeCb, -4)
+    Anchor(glovesCb, potionCb, -4)
+    Anchor(racialCb, glovesCb, -4)
+    Anchor(learningCb, racialCb, -4)
     Anchor(editBtn, learningCb, -14)
     Anchor(useV1Cb, editBtn, -8)
     Anchor(glyphHeader, useV1Cb, -14)
@@ -796,7 +807,8 @@ function Options:Init()
     Anchor(v2Status, compareCb, -6)
 
     local PAGES = {
-        { title = "Rotación", items = { buildLabel, buildDropDown, aoeLabel, aoeModeDropDown, burstCb, learningCb,
+        { title = "Rotación", items = { buildLabel, buildDropDown, aoeLabel, aoeModeDropDown, burstLabel, burstDropDown,
+            cascadeCb, potionCb, glovesCb, racialCb, learningCb,
             editBtn, useV1Cb, glyphHeader, glyphChecks[1], glyphChecks[2], glyphChecks[3], rotHelp } },
         { title = "Pantalla", items = { lockCb, minimapCb, burstModeLabel, burstModeDropDown, scaleLabel,
             scaleBtnMinus, scaleBtnPlus, resetBtn, screenHelp, prepullCb, dbmCb } },

@@ -113,6 +113,8 @@ end
 
 local function IsActionKnown(state, action)
     if not action or action == "WAIT" then return true end
+    local blocked = RotaCore.State and RotaCore.State.blocked
+    if blocked and blocked[action] then return false end -- pociones / guantes / racial apagados en Opciones
     if action == "GLOVES" or action == "HYPER" or action == "SPEED_POT" or action == "WILD_POT" or action == "POT"
         or action == "ENG" or action == "POTION" then
         return true
@@ -230,6 +232,20 @@ function Compiler:Compile(ir)
     if ir.spells and RotaCore.Spells then
         for alias, s in pairs(ir.spells) do
             RotaCore.Spells:RegisterSpell(alias, s.name, s.defaultId, s.overrideId, s.matchById)
+        end
+    end
+
+    -- Pociones, guantes y racial apagados en Opciones (State.blocked)
+    if RotaCore.State and RotaCore.State.RefreshBlocked then RotaCore.State:RefreshBlocked(ir) end
+    -- Burst AUTO: nombres de los cooldowns de burst de la build, para notar si el jugador tira uno a mano
+    local burstNames = RotaCore.State and RotaCore.State.burstSpellNames
+    if burstNames then
+        for k in pairs(burstNames) do burstNames[k] = nil end
+        for _, list in pairs(ir.lists or {}) do
+            for _, rule in ipairs(list) do
+                local sp = ir.spells and rule.action and ir.spells[rule.action]
+                if sp and sp.name and Compiler.IsSituational(rule) then burstNames[sp.name] = true end
+            end
         end
     end
 

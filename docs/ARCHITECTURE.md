@@ -47,6 +47,10 @@ OnUpdate (20 veces por segundo)
 Cada regla es `RotaCore.Rule(id, alias, descripción, código)`. El código corre en el sandbox y devuelve un alias,
 nada (sigue la siguiente), `false` (corta la lista) o `wait(alias, segundos)`.
 
+**Burst y objetos:** `State:Update` resuelve `state.burstMode` (true/false) desde el ajuste ON / OFF / AUTO (AUTO =
+jefe en el objetivo, o cooldown de burst tirado a mano con la opción `burstCascade`). Pociones, guantes y racial
+apagados en Opciones van a `State.blocked`, que miran las funciones de disponibilidad.
+
 **Situacionales:** una regla marcada `situational` (`RotaCore.Situational(R(...))`), de Burst (`isBurst`) o que pide
 un alias de burst tiene una casilla en el editor. Lo apagado se guarda aparte de la rotación, en
 `RotaCoreDB.charRuleOff[pj][build]` (`Profiles:GetRuleOff` / `SetRuleOff`), y el compilador deja esas reglas

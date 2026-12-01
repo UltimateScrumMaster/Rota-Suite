@@ -7,12 +7,16 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 
 - **HUD:** icono grande con la próxima habilidad en GCD, icono chico con cooldowns y habilidades fuera de GCD.
   Si la habilidad todavía no se puede usar (runas, energía, cooldown), el icono muestra una espiral y los segundos.
-- **Mini-barra:** build activa, modo AoE (automático / siempre / nunca), Burst (usar o guardar cooldowns largos) y
+- **Mini-barra:** build activa, modo AoE (automático / siempre / nunca), Burst (ON / AUTO = solo contra jefes /
+  OFF) y
   botón de opciones.
 - **Opciones:** un solo panel, el mismo desde el botón del minimapa y desde Interfaz > AddOns > Rota Suite, con
   tres pestañas: Rotación, Pantalla y Avanzado.
 - **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas, Código, IDs de hechizos y Ayuda. Lo que
   se cambia queda como rotación custom del personaje; "Restaurar" vuelve a la original.
+- **Pociones, guantes y racial:** casillas en Opciones > Rotación para no pedirlos nunca (todas las builds).
+- **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción: si tirás uno a
+  mano contra un bicho común, sugerir los demás hasta salir de combate.
 - **Habilidades situacionales:** arriba de Reglas y de Código del editor, una casilla por cada habilidad de burst o
   situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Sin tilde, no se sugiere. Se
   guarda por personaje y build, sin volver Custom la rotación.
@@ -71,7 +75,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1044 tests.
+- `lua5.1 tools/test_runner.lua`: 1073 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -83,10 +87,9 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 ## Pendiente
 
 1. Feedback de las clases que el autor no juega.
-2. Plan acordado (etapas 2 y 3): Burst AUTO (burst solo contra jefes: worldboss, calavera o élite de nivel más
-   alto; aviso en el HUD; opción "si uso un cooldown a mano contra un bicho común, sugerir los demás", apagada por
-   defecto) y buffs equivalentes detrás de una casilla general apagada por defecto (escudos de Chamán, sellos de
-   Paladín, Aspect of the Viper, armaduras de Mago y Brujo).
+2. Etapa 3 del plan: buffs equivalentes detrás de una casilla general apagada por defecto (escudos de Chamán, sellos
+   de Paladín, Aspect of the Viper, armaduras de Mago y Brujo). Y verificar en el juego el detector de jefe de Burst
+   AUTO (el grabador de situaciones ahora guarda el nivel del objetivo para revisarlo).
 3. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
 4. Ver el panel de opciones y el editor nuevos en el cliente y ajustar lo que haga falta.

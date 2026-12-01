@@ -174,6 +174,8 @@ end
 --- poción lista para tomar: la tenés en las bolsas, no está en cooldown y no tenés su buff. Devuelve el alias o nil.
 --- potion("SPEED_POT") (Potion of Speed) o potion("WILD_POT") (Potion of Wild Magic)
 function SafeEnv.potion(alias)
+    local St = RotaCore.State
+    if St and St.blocked and St.blocked[alias] then return nil end
     local pot = RotaCore.Spells and RotaCore.Spells.POTIONS and RotaCore.Spells.POTIONS[alias]
     if not pot then return nil end
     if not _G.GetItemCount or _G.GetItemCount(pot.item) <= 0 then return nil end

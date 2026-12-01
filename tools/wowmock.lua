@@ -860,7 +860,8 @@ function wowmock.init()
     _G.UnitClassification = function(unit) return wowmock.classification[unit] or "normal" end
     wowmock.playerSpeed = 0
     _G.GetUnitSpeed = function(unit) return unit == "player" and wowmock.playerSpeed or 0 end
-    _G.UnitLevel = function(unit) return 80 end
+    wowmock.levels = {}
+    _G.UnitLevel = function(unit) return wowmock.levels[unit] or 80 end
     _G.UnitExists = function(unit)
         if not unit then return false end
         if unit == "pet" then

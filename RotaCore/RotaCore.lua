@@ -233,13 +233,13 @@ local function HandleSlashCmd(msg)
             end
         end
     elseif cmd == "burst" then
-        if not _G.RotaCoreDB then _G.RotaCoreDB = {} end
-        if not _G.RotaCoreDB.settings then _G.RotaCoreDB.settings = {} end
-        local cur = (_G.RotaCoreDB.settings.burstMode ~= false)
-        _G.RotaCoreDB.settings.burstMode = not cur
-        if _G.DEFAULT_CHAT_FRAME and _G.DEFAULT_CHAT_FRAME.AddMessage then
-            local statusStr = _G.RotaCoreDB.settings.burstMode and "|cFFFF8800ACTIVADO|r" or "|cFFFF0000DESACTIVADO|r"
-            _G.DEFAULT_CHAT_FRAME:AddMessage("|cFF00FF00[RotaCore]|r Modo Burst: " .. statusStr)
+        -- /rc burst cicla ON -> AUTO -> OFF; /rc burst on|auto|off lo pone
+        local sub = ((msg or ""):match("^%s*%S+%s+(%S+)") or ""):upper()
+        local mode = (sub == "ON" or sub == "AUTO" or sub == "OFF") and sub or nil
+        if RotaCore.UI and RotaCore.UI.ToggleBurstMode then
+            RotaCore.UI:ToggleBurstMode(mode)
+        else
+            RotaCore.SetBurst(mode)
         end
     elseif cmd == "burstmode" then
         local sub = (msg or ""):match("^%s*%S+%s+(%S+)")
@@ -800,7 +800,7 @@ local function HandleSlashCmd(msg)
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc edit|r — Abrir el editor de rotaciones")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc options|r — Abrir las opciones")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc prepull|r — Armar o cancelar el pre-pull (sirve en una macro)")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burst|r — Alternar Modo Burst (CDs largos)")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burst [on|auto|off]|r — Cooldowns largos: siempre, solo contra jefes o nunca")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstmode <side|inline|corner>|r — Modo visual de Burst")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstscale <10..50>|r — Tamaño del mini-icono en modo Corner")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc aoe|r — Alternar Modo AoE manual")

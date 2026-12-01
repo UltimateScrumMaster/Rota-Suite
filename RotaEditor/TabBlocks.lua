@@ -247,13 +247,10 @@ function TabBlocks:Init(parent)
     self.resetBtn = resetBtn
 
     -- Burst toggle button
-    local burstBtn = GetCreateStyledButton(container, 64, 24, "Burst: ON")
+    local burstBtn = GetCreateStyledButton(container, 84, 24, "Burst: ON")
     burstBtn:SetPoint("LEFT", resetBtn, "RIGHT", 6, 0)
     burstBtn:SetScript("OnClick", function()
-        if not _G.RotaCoreDB then _G.RotaCoreDB = {} end
-        if not _G.RotaCoreDB.settings then _G.RotaCoreDB.settings = {} end
-        local cur = (_G.RotaCoreDB.settings.burstMode ~= false)
-        _G.RotaCoreDB.settings.burstMode = not cur
+        if RotaCore.UI and RotaCore.UI.ToggleBurstMode then RotaCore.UI:ToggleBurstMode() else RotaCore.SetBurst() end
         self:Refresh()
     end)
     self.burstBtn = burstBtn
@@ -705,8 +702,9 @@ function TabBlocks:Refresh()
     end
 
     if self.burstBtn then
-        local bOn = (_G.RotaCoreDB and _G.RotaCoreDB.settings and _G.RotaCoreDB.settings.burstMode ~= false)
-        self.burstBtn:SetButtonText(bOn and "|cFFFF8800Burst: ON|r" or "|c55888888Burst: OFF|r")
+        local b = RotaCore.BurstSetting()
+        self.burstBtn:SetButtonText((b == "ON" and "|cFFFF8800Burst: ON|r") or (b == "AUTO" and "|cFF00CCFFBurst: AUTO|r")
+            or "|c55888888Burst: OFF|r")
     end
 
     if self.aoeBtn then

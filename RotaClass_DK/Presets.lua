@@ -442,7 +442,9 @@ Presets.DK_UNHOLY_PVE = {
                     if not gargKnown then return nil end
                     local gargCD = state.spellCooldown("GARG") or 0
                     if state.burstMode ~= false and gargCD > 150 then
-                        if state.spellReady("SPEED_POT") then return "SPEED_POT" end
+                        -- La pocion es un objeto: potion() mira si la tenes, su cooldown y el buff
+                        local pot = potion("SPEED_POT")
+                        if pot then return pot end
                     end
                     return nil
                 ]]
