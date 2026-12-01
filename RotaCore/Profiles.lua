@@ -250,6 +250,51 @@ function Profiles:SetActiveProfile(profileIdOrIR)
     return true
 end
 
+--- Reglas situacionales apagadas por el jugador para una build: { [ruleId] = true } o nil.
+-- Se guardan por personaje y por build (RotaCoreDB.charRuleOff[pj][build]), aparte de la rotacion custom: apagar
+-- una casilla no convierte la build en custom y le siguen llegando los cambios del addon.
+local function BuildId(ir)
+    local m = type(ir) == "table" and ir.meta
+    return m and (m.v1Of or m.id) or (type(ir) == "string" and ir) or nil
+end
+
+function Profiles:GetRuleOff(ir)
+    local id, charKey, db = BuildId(ir), self:GetCharKey(), _G.RotaCoreDB
+    local perChar = id and charKey and db and db.charRuleOff and db.charRuleOff[charKey]
+    local off = perChar and perChar[id]
+    return (off and next(off)) and off or nil
+end
+
+--- Prende (off = false) o apaga (off = true) una regla situacional y recompila si es la build activa.
+-- Las reglas que ya no existen en la build se borran de lo guardado.
+function Profiles:SetRuleOff(ir, ruleId, off)
+    local id, charKey = BuildId(ir), self:GetCharKey()
+    if not id or not charKey or not ruleId then return end
+    _G.RotaCoreDB = _G.RotaCoreDB or {}
+    local db = _G.RotaCoreDB
+    db.charRuleOff = db.charRuleOff or {}
+    db.charRuleOff[charKey] = db.charRuleOff[charKey] or {}
+    local set = db.charRuleOff[charKey][id] or {}
+    set[ruleId] = off and true or nil
+    if type(ir) == "table" and ir.lists then
+        local exists = {}
+        for _, list in pairs(ir.lists) do
+            for _, r in ipairs(list) do if r.id then exists[r.id] = true end end
+        end
+        for rid in pairs(set) do
+            if not exists[rid] and rid ~= ruleId then set[rid] = nil end
+        end
+    end
+    db.charRuleOff[charKey][id] = next(set) and set or nil
+
+    local active = Profiles.activeProfile
+    if active and BuildId(active) == id and RotaCore.Compiler then
+        local compiled = RotaCore.Compiler:Compile(active)
+        Profiles.activeEvaluator = compiled
+        RotaCore.activeEvaluator = compiled
+    end
+end
+
 --- Gets the currently active profile IR.
 function Profiles:GetActiveProfile()
     return Profiles.activeProfile

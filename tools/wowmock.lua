@@ -1139,6 +1139,7 @@ function wowmock.init()
     _G.LoadAddOn = function(name)
         if name == "RotaEditor" then
             dofile("RotaEditor/FramePool.lua")
+            dofile("RotaEditor/ToggleBar.lua")
             dofile("RotaEditor/TabBlocks.lua")
             dofile("RotaEditor/TabCode.lua")
             dofile("RotaEditor/TabOverrides.lua")

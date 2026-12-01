@@ -120,18 +120,18 @@ if mag.abCasts >= 6 then return "AM" end
 return "AB"
 ]]),
     }, {
-        R("arc_ap", "AP", "Arcane Power", [[
+        RotaCore.Situational(R("arc_ap", "AP", "Arcane Power", [[
 if combat() and burst() and ready("AP") then return "AP" end
-]]),
-        R("arc_pom", "POM", "Presence of Mind con 3+ stacks de Arcane Blast", [[
+]])),
+        RotaCore.Situational(R("arc_pom", "POM", "Presence of Mind con 3+ stacks de Arcane Blast", [[
 if combat() and burst() and mag.abStacks >= 3 and ready("POM") then return "POM" end
-]]),
-        R("arc_iv", "IV", "Icy Veins", [[
+]])),
+        RotaCore.Situational(R("arc_iv", "IV", "Icy Veins", [[
 if combat() and burst() and ready("IV") then return "IV" end
-]]),
-        R("arc_mi", "MI", "Mirror Image", [[
+]])),
+        RotaCore.Situational(R("arc_mi", "MI", "Mirror Image", [[
 if combat() and burst() and ready("MI") then return "MI" end
-]]),
+]])),
         GlovesRacial("arc"),
     })
 
@@ -179,17 +179,17 @@ if var("filler", "FB") == "FFB" and known("FFB") then return "FFB" end
 return "FB"
 ]]),
     }, {
-        R("fire_mi", "MI", "Mirror Image a cooldown, pero no con otros cooldowns activos (usa GCD)", [[
+        RotaCore.Situational(R("fire_mi", "MI", "Mirror Image a cooldown, pero no con otros cooldowns activos (usa GCD)", [[
 local otherCDs = buff("Combustion") > 0 or buff("Berserking") > 0 or buff("Blood Fury") > 0
     or buff("Hyperspeed Acceleration") > 0 or buff("Icy Veins") > 0
 if combat() and burst() and not otherCDs and ready("MI") then return "MI" end
-]]),
-        R("fire_comb", "COMB", "Combustion a cooldown", [[
+]])),
+        RotaCore.Situational(R("fire_comb", "COMB", "Combustion a cooldown", [[
 if combat() and burst() and ready("COMB") then return "COMB" end
-]]),
-        R("fire_iv", "IV", "Frostfire Bolt: Icy Veins a cooldown", [[
+]])),
+        RotaCore.Situational(R("fire_iv", "IV", "Frostfire Bolt: Icy Veins a cooldown", [[
 if combat() and burst() and var("filler", "FB") == "FFB" and ready("IV") then return "IV" end
-]]),
+]])),
         GlovesRacial("fire"),
     })
 
@@ -215,12 +215,12 @@ if mag.moving and ready("FBLAST") then return "FBLAST" end
 return "FROSTBOLT"
 ]]),
     }, {
-        R("frost_iv", "IV", "Icy Veins", [[
+        RotaCore.Situational(R("frost_iv", "IV", "Icy Veins", [[
 if combat() and burst() and ready("IV") then return "IV" end
-]]),
-        R("frost_mi", "MI", "Mirror Image", [[
+]])),
+        RotaCore.Situational(R("frost_mi", "MI", "Mirror Image", [[
 if combat() and burst() and ready("MI") then return "MI" end
-]]),
+]])),
         GlovesRacial("frost"),
     })
 

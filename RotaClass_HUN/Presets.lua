@@ -112,9 +112,9 @@ local function Cooldowns(prefix)
         R(prefix .. "_kc", "KC", "Kill Command", [[
 if combat() and ready("KC") then return "KC" end
 ]]),
-        R(prefix .. "_rf", "RF", "Rapid Fire", [[
+        RotaCore.Situational(R(prefix .. "_rf", "RF", "Rapid Fire", [[
 if combat() and burst() and ready("RF") then return "RF" end
-]]),
+]])),
         R(prefix .. "_gloves", "GLOVES", "Guantes", [[
 if combat() and burst() and gloves() then return "GLOVES" end
 ]]),
@@ -145,9 +145,9 @@ if var("arcaneShot", 1) == 1 and ready("ARCANE") then return "ARCANE" end
         Steady("bm"),
     }, {
         Aspect("bm"),
-        R("bm_bw", "BW", "Bestial Wrath", [[
+        RotaCore.Situational(R("bm_bw", "BW", "Bestial Wrath", [[
 if combat() and burst() and ready("BW") then return "BW" end
-]]),
+]])),
         Cooldowns("bm"),
     })
 
@@ -182,9 +182,9 @@ if var("arcaneShot", 1) == 1 and ready("ARCANE") then return "ARCANE" end
         R("mm_silence", "SILENCE", "Silencing Shot", [[
 if combat() and ready("SILENCE") then return "SILENCE" end
 ]]),
-        R("mm_readiness", "READY", "Readiness con Rapid Fire y Chimera Shot gastados", [[
+        RotaCore.Situational(R("mm_readiness", "READY", "Readiness con Rapid Fire y Chimera Shot gastados", [[
 if combat() and burst() and ready("READY") and cd("RF") > 30 and cd("CHIMERA") > 2 then return "READY" end
-]]),
+]])),
     })
 
 -- Survival (Wowhead)

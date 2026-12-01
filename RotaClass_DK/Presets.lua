@@ -351,16 +351,16 @@ Presets.DK_UNHOLY_PVE = {
                     return nil
                 ]]
             },
-            -- Unholy Burst Module: Snapshot Gargoyle (UP -> Racial -> Garg), Haste (Gloves/Berserk/Pot) + ERW post-garg, BP restore
+            -- Unholy Burst: Gargola (UP -> racial -> GARG, BP al desaparecer) y, con la Gargola viva, haste y ERW.
+            -- Una regla por habilidad para que cada una tenga su casilla en el editor.
             {
                 id = "u2h_burst_module",
                 enabled = true,
                 isBurst = true,
                 type = "customLua",
                 action = "GARG",
-                note = "Unholy Burst: UP -> Racial -> Gargoyle, haste + ERW con Gargoyle activa, BP al desaparecer",
+                note = "Gargola: UP -> racial -> Gargoyle; Blood Presence al desaparecer",
                 code = [[
-                    local now = state.now
                     local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
                     if not gargKnown then return nil end
                     local gargCD = state.spellCooldown("GARG") or 0
@@ -393,30 +393,98 @@ Presets.DK_UNHOLY_PVE = {
                             return "BT"
                         end
                     end
-
-                    -- 3. Gargoyle activo (cooldown > 150s): haste y ERW
-                    if burstOn and gargCD > 150 then
-                        if state.areGlovesReady and state.areGlovesReady(now) then
-                            return "HYPER"
-                        end
-                        if state.spellReady("BERSERKING") then
-                            return "BERSERKING"
-                        end
-                        if state.spellReady("SPEED_POT") then
-                            return "SPEED_POT"
-                        end
-                        local erwCD = state.spellCooldown("ERW") or 0
-                        if erwCD <= 0 then
-                            return "ERW"
-                        end
+                    return nil
+                ]]
+            },
+            {
+                id = "u2h_haste_gloves",
+                enabled = true,
+                isBurst = true,
+                type = "customLua",
+                action = "HYPER",
+                note = "Gargola viva: guantes de ingenieria",
+                code = [[
+                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+                    if not gargKnown then return nil end
+                    local gargCD = state.spellCooldown("GARG") or 0
+                    if state.burstMode ~= false and gargCD > 150 then
+                        if state.areGlovesReady and state.areGlovesReady(state.now) then return "HYPER" end
+                    end
+                    return nil
+                ]]
+            },
+            {
+                id = "u2h_haste_berserking",
+                enabled = true,
+                isBurst = true,
+                type = "customLua",
+                action = "BERSERKING",
+                note = "Gargola viva: Berserking",
+                code = [[
+                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+                    if not gargKnown then return nil end
+                    local gargCD = state.spellCooldown("GARG") or 0
+                    if state.burstMode ~= false and gargCD > 150 then
+                        if state.spellReady("BERSERKING") then return "BERSERKING" end
+                    end
+                    return nil
+                ]]
+            },
+            {
+                id = "u2h_haste_potion",
+                enabled = true,
+                isBurst = true,
+                type = "customLua",
+                action = "SPEED_POT",
+                note = "Gargola viva: Potion of Speed",
+                code = [[
+                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+                    if not gargKnown then return nil end
+                    local gargCD = state.spellCooldown("GARG") or 0
+                    if state.burstMode ~= false and gargCD > 150 then
+                        if state.spellReady("SPEED_POT") then return "SPEED_POT" end
+                    end
+                    return nil
+                ]]
+            },
+            {
+                id = "u2h_haste_erw",
+                enabled = true,
+                isBurst = true,
+                type = "customLua",
+                action = "ERW",
+                note = "Gargola viva: Empower Rune Weapon",
+                code = [[
+                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+                    if not gargKnown then return nil end
+                    local gargCD = state.spellCooldown("GARG") or 0
+                    if state.burstMode ~= false and gargCD > 150 then
+                        if (state.spellCooldown("ERW") or 0) <= 0 then return "ERW" end
+                    end
+                    return nil
+                ]]
+            },
+            {
+                id = "u2h_haste_army",
+                enabled = true,
+                isBurst = true,
+                type = "customLua",
+                action = "AOTD",
+                note = "Gargola viva, despues de ERW: Army of the Dead (solo contra jefes)",
+                code = [[
+                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+                    if not gargKnown then return nil end
+                    local gargCD = state.spellCooldown("GARG") or 0
+                    if state.burstMode ~= false and gargCD > 150 then
                         -- Despues de ERW, Army of the Dead (solo contra jefes: sus ghouls tauntean adds)
-                        if state.vars.armyOfTheDead ~= 0 and state.dk.targetIsBoss and state.spellReady("AOTD") then
+                        if (state.spellCooldown("ERW") or 0) > 0 and state.vars.armyOfTheDead ~= 0
+                            and state.dk.targetIsBoss and state.spellReady("AOTD") then
                             return "AOTD"
                         end
                     end
                     return nil
                 ]]
-            }
+            },
         }
     }
 }
@@ -665,19 +733,32 @@ end
     R("uh_off_bt", "BT", "Blood Tap pedido por la lista principal", [[
 if dk.wantBT and bloodTapReady() and inCombat ~= false then return "BT" end
 ]]),
-    R("uh_off_haste", "HYPER", "Gargola viva: guantes, Berserking, pocion, ERW y Army of the Dead (var armyOfTheDead)", [[
+    -- Con la Gargola viva (CD > 150 s): guantes > Berserking > pocion > ERW > Army of the Dead. Una regla por
+    -- habilidad para que cada una tenga su casilla en el editor.
+    R("uh_off_haste", "HYPER", "Gargola viva: guantes de ingenieria", [[
+if burst() and known("GARG") and cd("GARG") > 150 and combat() and gloves() then return "HYPER" end
+]]),
+    R("uh_off_berserking", "BERSERKING", "Gargola viva: Berserking", [[
+if burst() and known("GARG") and cd("GARG") > 150 and combat() and spellReady("BERSERKING") then return "BERSERKING" end
+]]),
+    R("uh_off_potion", "SPEED_POT", "Gargola viva: Potion of Speed", [[
 if burst() and known("GARG") and cd("GARG") > 150 and combat() then
-    if gloves() then return "HYPER" end
-    if spellReady("BERSERKING") then return "BERSERKING" end
     local pot = potion("SPEED_POT")
     if pot then return pot end
+end
+]]),
+    R("uh_off_erw", "ERW", "Gargola viva: Empower Rune Weapon con 2 runas o menos", [[
+if burst() and known("GARG") and cd("GARG") > 150 and combat() then
     local ready = runes.bloodReady + runes.frostReady + runes.unholyReady + runes.deathReady
     if cd("ERW") <= 0 and ready <= 2 then return "ERW" end
-    -- Army of the Dead: solo contra jefes (los ghouls tauntean), o contra cualquiera con Glyph of Army of the Dead
-if var("armyOfTheDead", 1) ~= 0 and (dk.targetIsBoss or glyphOn("army")) and cd("ERW") > 0 and known("AOTD")
+end
+]]),
+    R("uh_off_army", "AOTD", "Gargola viva, despues de ERW: Army of the Dead (contra jefes o con su glifo)", [[
+-- Army of the Dead: solo contra jefes (los ghouls tauntean), o contra cualquiera con Glyph of Army of the Dead
+if burst() and known("GARG") and cd("GARG") > 150 and combat()
+    and var("armyOfTheDead", 1) ~= 0 and (dk.targetIsBoss or glyphOn("army")) and cd("ERW") > 0 and known("AOTD")
     and spellReady("AOTD") then
-        return "AOTD"
-    end
+    return "AOTD"
 end
 ]]),
 }

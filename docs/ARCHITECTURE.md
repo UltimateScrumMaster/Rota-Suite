@@ -28,7 +28,7 @@ OnUpdate (20 veces por segundo)
 | `RotaCore/Glyphs.lua` | glifos de cada build (`preset.glyphs`): detección, apagado por personaje hasta cambiar de talentos, `glyphOn()` |
 | `RotaCore/Prepull.lua` | botón Pre-Pull: arma una vez la lista `prepull` y la corta al entrar en combate, al terminarse o por tiempo; opcional, lo arma el temporizador de pull de DBM |
 | `RotaClass_<CLASE>/` | provider de estado, detección de build, funciones propias y `Presets.lua` con las builds |
-| `RotaEditor/` | editor en el juego (se carga al abrirlo) |
+| `RotaEditor/` | editor en el juego (se carga al abrirlo); `ToggleBar.lua` arma la barra de habilidades situacionales de Reglas y Código |
 | `RotaProbe/` | escaneo de hechizos, talentos y APIs del servidor |
 
 ## Un preset
@@ -46,6 +46,11 @@ OnUpdate (20 veces por segundo)
 
 Cada regla es `RotaCore.Rule(id, alias, descripción, código)`. El código corre en el sandbox y devuelve un alias,
 nada (sigue la siguiente), `false` (corta la lista) o `wait(alias, segundos)`.
+
+**Situacionales:** una regla marcada `situational` (`RotaCore.Situational(R(...))`), de Burst (`isBurst`) o que pide
+un alias de burst tiene una casilla en el editor. Lo apagado se guarda aparte de la rotación, en
+`RotaCoreDB.charRuleOff[pj][build]` (`Profiles:GetRuleOff` / `SetRuleOff`), y el compilador deja esas reglas
+deshabilitadas (y saltea su habilidad en el opener) al compilar.
 
 ## Contratos
 

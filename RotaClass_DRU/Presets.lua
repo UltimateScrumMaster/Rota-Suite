@@ -77,12 +77,12 @@ end
     R("bal_is", "IS", "Insect Swarm (no en los ultimos 5 s de Eclipse Lunar)", [[
 if dru.insectSwarm <= gcd() and not (dru.lunar > 0 and dru.lunar < 5) and known("IS") then return "IS" end
 ]]),
-    R("bal_cds", "FON", "Fuera de Eclipse: Force of Nature y Starfall (Burst)", [[
-if burst() and combat() and dru.lunar <= 0 and dru.solar <= 0 then
-    if ready("FON") then return "FON" end
-    if ready("STARFALL") then return "STARFALL" end
-end
-]]),
+    RotaCore.Situational(R("bal_cds", "FON", "Fuera de Eclipse: Force of Nature (Burst)", [[
+if burst() and combat() and dru.lunar <= 0 and dru.solar <= 0 and ready("FON") then return "FON" end
+]])),
+    RotaCore.Situational(R("bal_starfall", "STARFALL", "Fuera de Eclipse: Starfall (Burst)", [[
+if burst() and combat() and dru.lunar <= 0 and dru.solar <= 0 and ready("STARFALL") then return "STARFALL" end
+]])),
     R("bal_eclipse", "SF", "Eclipse Lunar: Starfire / Solar: Wrath / sin Eclipse: el del ultimo Eclipse", [[
 if dru.lunar > 0 then return "SF" end
 if dru.solar > 0 then return "WRATH" end
@@ -91,11 +91,11 @@ return "WRATH"
 ]]),
 }
 local BALANCE_OFF = {
-    R("bal_lunar_cds", "GLOVES", "Guantes y racial al empezar un Eclipse Lunar", [[
-if burst() and combat() and dru.lunar > 10 then
-    if gloves() then return "GLOVES" end
-    if ready("RACIAL") then return "RACIAL" end
-end
+    R("bal_lunar_cds", "GLOVES", "Guantes al empezar un Eclipse Lunar", [[
+if burst() and combat() and dru.lunar > 10 and gloves() then return "GLOVES" end
+]]),
+    R("bal_lunar_racial", "RACIAL", "Racial al empezar un Eclipse Lunar", [[
+if burst() and combat() and dru.lunar > 10 and ready("RACIAL") then return "RACIAL" end
 ]]),
 }
 
@@ -169,12 +169,14 @@ local FERAL_OFF = {
     R("fer_tf", "TF", "Tiger's Fury con menos de 40 de energia (no durante Berserk)", [[
 if combat() and dru.cat and dru.energy < 40 and dru.berserk <= 0 and ready("TF") then return "TF" end
 ]]),
-    R("fer_burst", "BERSERK", "Berserk con Tiger's Fury en CD 15+ s; guantes y racial", [[
-if combat() and dru.cat and burst() then
-    if cd("TF") >= 15 and ready("BERSERK") then return "BERSERK" end
-    if gloves() then return "GLOVES" end
-    if ready("RACIAL") then return "RACIAL" end
-end
+    RotaCore.Situational(R("fer_burst", "BERSERK", "Berserk con Tiger's Fury en CD 15+ s", [[
+if combat() and dru.cat and burst() and cd("TF") >= 15 and ready("BERSERK") then return "BERSERK" end
+]])),
+    R("fer_gloves", "GLOVES", "Guantes", [[
+if combat() and dru.cat and burst() and gloves() then return "GLOVES" end
+]]),
+    R("fer_racial", "RACIAL", "Racial", [[
+if combat() and dru.cat and burst() and ready("RACIAL") then return "RACIAL" end
 ]]),
 }
 

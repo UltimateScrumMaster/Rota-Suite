@@ -193,9 +193,9 @@ return "SB"
         R("demo_de", "DE", "Demonic Empowerment", [[
 if combat() and wl.hasPet and ready("DE") then return "DE" end
 ]]),
-        R("demo_meta", "META", "Metamorphosis", [[
+        RotaCore.Situational(R("demo_meta", "META", "Metamorphosis", [[
 if burst() and combat() and wl.metamorphosis <= 0 and ready("META") then return "META" end
-]]),
+]])),
         BurstOff("demo"),
     })
 

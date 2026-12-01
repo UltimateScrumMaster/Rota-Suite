@@ -55,7 +55,11 @@ Cada regla es un pedacito de código. Ejemplo: Consecration solo con 40% de mana
 
 |cFFFFFFFFPestaña Reglas:|r ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
 |cFFFFFFFFPestaña Código:|r todas las reglas juntas como texto. "Guardar cambios" las aplica.
-Lo que cambies queda como rotación |cFFFFFFFFCustom|r de este personaje; "Restaurar" vuelve a la original.]],
+Lo que cambies queda como rotación |cFFFFFFFFCustom|r de este personaje; "Restaurar" vuelve a la original.
+
+|cFFFFFFFFHabilidades situacionales:|r la barra de casillas arriba de Reglas y de Código. Sin tilde, esa habilidad
+no se sugiere (ej. Army of the Dead si la guardás para defenderte). No vuelve Custom la rotación. Una regla nueva
+con "Situacional" tildado en Edit, o con [situacional] en su encabezado en Código, trae su casilla.]],
     },
     {
         title = "Funciones",

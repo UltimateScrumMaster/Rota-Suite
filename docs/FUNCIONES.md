@@ -12,6 +12,9 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - `return false`: corta la lista. No se mira ninguna regla más.
 - `return wait("ALIAS", segundos)`: muestra la habilidad "esperando", con espiral y segundos en el icono.
 - Para guardar un valor: `local m = mana()`.
+- Una regla de burst o situacional (que el jugador puede querer no usar) va con `RotaCore.Situational(R(...))`: el
+  editor le pone una casilla para dejar de sugerirla. Las de Burst (`isBurst`) y las que piden Gárgola, Army,
+  pociones, guantes, racial o ERW ya la tienen solas. En la pestaña Código es la marca `[situacional]`.
 - Una build puede tener una lista `prepull`: la muestra el botón Pre-Pull una vez y termina al entrar en combate.
   Ahí solo va lo de antes del pull (poción, precasteos, Army of the Dead); lo de después va en `main` / `off`.
 - La poción es un objeto, no un hechizo: usá `potion("SPEED_POT")` o `potion("WILD_POT")`. Para la lista prepull

@@ -50,7 +50,12 @@ function TabCode:Init(parent)
     statusText:SetText("|cFF888888Edita las reglas y toca Guardar cambios. Recargar descarta lo que no guardaste.|r")
     self.statusText = statusText
 
-    -- ScrollFrame with solid backdrop
+    -- Barra de habilidades situacionales: sale de las reglas marcadas [situacional] (o de Burst) en el texto
+    local toggleBar = RotaEditor.CreateToggleBar(container, 600)
+    toggleBar:SetPoint("TOPLEFT", container, "TOPLEFT", 16, -40)
+    self.toggleBar = toggleBar
+
+    -- ScrollFrame with solid backdrop (debajo de la barra; LayoutBar lo reacomoda segun su alto)
     local scrollFrame = _G.CreateFrame("ScrollFrame", "RotaEditorCodeScrollFrame", container)
     scrollFrame:SetPoint("TOPLEFT", container, "TOPLEFT", 16, -42)
     scrollFrame:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -48, 36)
@@ -123,6 +128,44 @@ function TabCode:Init(parent)
 
     scrollFrame:SetScrollChild(editBox)
     self.editBox = editBox
+
+    -- Al escribir, la barra se rearma medio segundo despues de la ultima tecla (una regla nueva marcada
+    -- [situacional] ya trae su casilla, aunque todavia no se guardo)
+    editBox:SetScript("OnTextChanged", function()
+        self.barDirtyAt = (_G.GetTime and _G.GetTime()) or 0
+    end)
+    container:SetScript("OnUpdate", function()
+        local at = self.barDirtyAt
+        if at and ((_G.GetTime and _G.GetTime()) or 0) - at >= 0.5 then
+            self.barDirtyAt = nil
+            self:RefreshBarFromText()
+        end
+    end)
+end
+
+--- Acomoda el texto debajo de la barra de situacionales
+function TabCode:LayoutBar()
+    local sf, bar = self.scrollFrame, self.toggleBar
+    if not (sf and bar and sf.ClearAllPoints) then return end
+    sf:ClearAllPoints()
+    sf:SetPoint("TOPLEFT", self.container, "TOPLEFT", 16, -42 - bar.height)
+    sf:SetPoint("BOTTOMRIGHT", self.container, "BOTTOMRIGHT", -48, 36)
+end
+
+--- Rearma la barra con la rotacion activa (o con lo escrito, si se pasa sourceIR)
+function TabCode:RefreshBar(sourceIR)
+    if not self.toggleBar then return end
+    local profile = RotaCore and RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
+    self.toggleBar:SetRules(profile, sourceIR)
+    self:LayoutBar()
+end
+
+--- Rearma la barra con las reglas que hay escritas ahora (sin guardar)
+function TabCode:RefreshBarFromText()
+    local text = self.editBox and self.editBox.GetText and self.editBox:GetText()
+    if not text or not (RotaCore and RotaCore.ParserLua) then return end
+    local ok, parsed = pcall(RotaCore.ParserLua.Parse, RotaCore.ParserLua, text)
+    if ok and parsed and parsed.lists then self:RefreshBar(parsed) end
 end
 
 --- Syncs code editor contents from active RotationIR
@@ -142,6 +185,7 @@ function TabCode:SyncFromIR()
         self.statusText:SetFontObject(GameFontNormal)
         self.statusText:SetText("|cFF00FF00Codigo cargado desde la rotacion activa.|r")
     end
+    self:RefreshBar()
 end
 
 --- Parses editbox contents and applies to active RotationIR
@@ -190,6 +234,7 @@ function TabCode:ApplyToIR()
     if RotaEditor.TabBlocks and RotaEditor.TabBlocks.Refresh then
         RotaEditor.TabBlocks:Refresh()
     end
+    self:RefreshBar()
 
     local mainCount = (parsedIR.lists.main and #parsedIR.lists.main) or 0
     local offCount = (parsedIR.lists.off and #parsedIR.lists.off) or 0

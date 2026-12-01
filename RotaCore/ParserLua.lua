@@ -309,11 +309,25 @@ function ParserLua:ParseRule(ruleStr, defaultId)
         note = nil,
     }
 
-    -- 1. Extract comments/metadata from rule header
+    -- 1. Encabezado: "-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota"
+    -- (tambien el formato viejo "-- [customLua: id [disabled]] -- nota")
     local customLuaFlag = false
-    local headerNote = ruleStr:match("%-%-%s*%[.-%]%s*(.-)[\r\n]")
-    if headerNote and headerNote ~= "" then
-        rule.note = headerNote
+    local header = ruleStr:match("^%s*(%-%-%s*%[[%w_]+:[^\r\n]*)")
+    local headerAction
+    if header then
+        local rest = header:gsub("^%-%-%s*", "")
+        while true do
+            local tok, after = rest:match("^%s*(%b[])(.*)$")
+            if not tok then break end
+            local inner = tok:sub(2, -2)
+            if inner:find("%[disabled%]") or inner == "disabled" then rule.enabled = false end
+            if inner == "burst" then rule.isBurst = true end
+            if inner == "situacional" then rule.situational = true end
+            headerAction = inner:match("^accion=([%w_]+)$") or headerAction
+            rest = after
+        end
+        local note = rest:match("^%s*%-%-%s*(.-)%s*$")
+        if note and note ~= "" then rule.note = note end
     end
 
     local ruleIdMatch = ruleStr:match("%-%-%s*%[rule:%s*([%w_]+)")
@@ -325,10 +339,6 @@ function ParserLua:ParseRule(ruleStr, defaultId)
     if customMatch then
         rule.id = customMatch
         customLuaFlag = true
-    end
-
-    if ruleStr:find("%[disabled%]") then
-        rule.enabled = false
     end
 
     -- 2. Attempt Level A / B structured parsing: "if <cond> then return <action> end"
@@ -366,7 +376,7 @@ function ParserLua:ParseRule(ruleStr, defaultId)
     rule.code = cleanedCode:gsub("^%s+", ""):gsub("%s+$", "")
 
     -- Extract action if return "ACTION" present in code
-    local act = rule.code:match('return%s+["\']([%w_]+)["\']')
+    local act = headerAction or rule.code:match('return%s+["\']([%w_]+)["\']')
     if act then
         rule.action = act
     else
@@ -457,30 +467,16 @@ function ParserLua:Parse(src, baseIR)
         }
     end
 
-    -- 5. Split lists: main and off
-    -- Check if section delimiters exist
-    local mainSec = ""
-    local offSec = ""
-
-    local mainPos = src:find("%-%-%s*@list:%s*main")
-    local offPos = src:find("%-%-%s*@list:%s*off")
-
-    if mainPos and offPos then
-        if mainPos < offPos then
-            mainSec = src:sub(mainPos, offPos - 1)
-            offSec = src:sub(offPos)
-        else
-            offSec = src:sub(offPos, mainPos - 1)
-            mainSec = src:sub(mainPos)
-        end
-    elseif mainPos then
-        mainSec = src:sub(mainPos)
-    elseif offPos then
-        offSec = src:sub(offPos)
-    else
-        -- No list markers: entire content is treated as main list
-        mainSec = src
+    -- 5. Split lists: "-- @list: main|off|prepull" (sin marcas, todo es la lista main)
+    local sections = {}
+    local marks = {}
+    for pos, name in src:gmatch("()%-%-%s*@list:%s*(%w+)") do marks[#marks + 1] = { pos = pos, name = name } end
+    for i, m in ipairs(marks) do
+        local stop = marks[i + 1] and (marks[i + 1].pos - 1) or #src
+        sections[m.name] = src:sub(m.pos, stop)
     end
+    if #marks == 0 then sections.main = src end
+    local mainSec, offSec = sections.main or "", sections.off or ""
 
     local function ParseListRules(sectionStr, listKey)
         local ruleIndex = 1
@@ -533,6 +529,11 @@ function ParserLua:Parse(src, baseIR)
     end
     if #offSec > 0 then
         ParseListRules(offSec, "off")
+    end
+    -- Pre-pull: solo si el texto la trae (si no, queda la que tenia la build)
+    if sections.prepull then
+        ir.lists.prepull = {}
+        ParseListRules(sections.prepull, "prepull")
     end
 
     return ir

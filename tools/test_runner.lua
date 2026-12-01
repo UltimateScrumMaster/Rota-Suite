@@ -5228,6 +5228,109 @@ end
 SuiteDKLoginDetect()
 
 -- ----------------------------------------------------------------------------
+-- Habilidades situacionales: casillas para dejar de sugerir una regla (sin tocar la rotacion)
+-- ----------------------------------------------------------------------------
+local function SuiteSituational()
+    print("\n[Suite] Habilidades situacionales (barra de casillas)")
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    local C, P = RotaCore.Compiler, RotaCore.Profiles
+    local function Blk(id, action, extra)
+        local r = { id = id, enabled = true, type = "block", action = action, when = { op = "val", val = true } }
+        for k, v in pairs(extra or {}) do r[k] = v end
+        return r
+    end
+    Assert(C.IsSituational(Blk("a", "DC", { situational = true })), "Situacional: marcada a mano")
+    Assert(C.IsSituational(Blk("b", "UA", { isBurst = true })), "Situacional: las de Burst")
+    Assert(C.IsSituational(Blk("c", "GARG")) and C.IsSituational(Blk("d", "RACIAL")),
+        "Situacional: las que piden Gargola, racial, pociones... (una regla nueva ya trae su casilla)")
+    Assert(not C.IsSituational(Blk("e", "DC")), "Situacional: una regla comun no")
+
+    local ir = { meta = { id = "test_sit", class = "DEATHKNIGHT" }, spells = {},
+        sequences = { opener = { enabled = true, steps = { "GARG", "DC" } } },
+        lists = { main = { Blk("r_garg", "GARG"), Blk("r_dc", "DC") }, off = {} } }
+    local st = { burstMode = true, now = 0, hasSpell = function() return true end }
+    Assert(C:Compile(ir).evaluatorMain(st) == "GARG", "Situacional: prendida se sugiere (opener)")
+    P:SetRuleOff(ir, "r_garg", true)
+    Assert(P:GetRuleOff(ir) and P:GetRuleOff(ir).r_garg, "Situacional: queda guardada por personaje y build")
+    local ev = C:Compile(ir)
+    Assert(ev.evaluatorMain(st) == "DC", "Situacional: apagada no se sugiere, ni en el opener")
+    ir.sequences = nil
+    Assert(C:Compile(ir).evaluatorMain(st) == "DC", "Situacional: apagada no se sugiere en la lista")
+    P:SetRuleOff(ir, "r_dc", true)                    -- no situacional: la casilla no existe, no la apaga
+    Assert(C:Compile(ir).evaluatorMain(st) == "DC", "Situacional: una regla comun no se puede apagar")
+    table.remove(ir.lists.main, 1)
+    P:SetRuleOff(ir, "r_dc", false)
+    Assert(P:GetRuleOff(ir) == nil, "Situacional: lo guardado de reglas que ya no existen se borra")
+
+    -- La build activa se recompila al tocar la casilla
+    SetBuild("unholy_morb")
+    P:SetActiveProfile("dk_unholy_morb_pve")
+    local morb = P:GetActiveProfile()
+    local before = P:GetActiveEvaluator()
+    P:SetRuleOff(morb, "uh_off_army", true)
+    Assert(P:GetActiveEvaluator() ~= before, "Situacional: apagar en la build activa la recompila")
+    local army
+    for _, r in ipairs(P:GetActiveEvaluator().offRules) do if r.id == "uh_off_army" then army = r end end
+    Assert(army and army.enabled == false, "Situacional: Army of the Dead apagada en UH Morb")
+    Assert(not morb.meta.custom, "Situacional: apagar una casilla no vuelve custom la rotacion")
+
+    -- Todas las builds tienen casillas; las reglas que juntaban varias habilidades quedaron una por habilidad
+    for id, preset in pairs(P.presets) do
+        if not id:find("_v1$") then
+            Assert(#RotaEditor.SituationalRules(preset) > 0, "Situacional: " .. id .. " tiene casillas")
+        end
+    end
+    local ids = {}
+    for _, e in ipairs(RotaEditor.SituationalRules(morb)) do ids[e.rule.id] = true end
+    Assert(ids.uh_off_garg and ids.uh_off_army and ids.uh_off_erw and ids.uh_off_potion and ids.pre_potion,
+        "Situacional: UH Morb tiene Gargola, Army, ERW y pocion por separado")
+
+    -- Pestana Codigo: las marcas sobreviven ida y vuelta, la nota no junta "--" y el pre-pull no se pierde
+    local src = RotaCore.CodeGen:ProfileToLua(P.presets.dk_frost_pve)
+    Assert(src:find("%[burst%]") and src:find("@list: prepull"), "Codigo: escribe [burst] y la lista de pre-pull")
+    local back = RotaCore.ParserLua:Parse(src)
+    local ua, pre
+    for _, r in ipairs(back.lists.off) do if r.id == "frost_off_ua" then ua = r end end
+    for _, r in ipairs(back.lists.prepull or {}) do if r.id == "pre_army" then pre = r end end
+    Assert(ua and ua.isBurst == true and ua.note == "Unbreakable Armor off-GCD (Burst)",
+        "Codigo: ida y vuelta conserva Burst y la nota sin '--'")
+    Assert(pre and pre.action == "AOTD", "Codigo: ida y vuelta conserva la lista de pre-pull")
+    local garg = RotaCore.ParserLua:Parse(RotaCore.CodeGen:ProfileToLua(morb))
+    local g
+    for _, r in ipairs(garg.lists.off) do if r.id == "uh_off_garg" then g = r end end
+    Assert(g and g.action == "GARG", "Codigo: [accion=X] conserva la habilidad (no el primer return del codigo)")
+    local sitRule = RotaCore.ParserLua:ParseRule('-- [customLua: mi_regla] [situacional] -- Mi CD\nreturn "DC"\n', "x")
+    Assert(sitRule.situational == true and sitRule.note == "Mi CD", "Codigo: lee [situacional]")
+    local old = RotaCore.ParserLua:ParseRule('-- [customLua: vieja [disabled]] -- Nota\nreturn "DC"\n', "x")
+    Assert(old.enabled == false and old.id == "vieja" and old.note == "Nota", "Codigo: lee el formato viejo")
+
+    -- Editor: barra en Bloques y en Codigo
+    local TB, TC = RotaEditor.TabBlocks, RotaEditor.TabCode
+    P:SetRuleOff(morb, "uh_off_army", false)
+    TB:Refresh()
+    local bar = TB.toggleBar
+    Assert(bar and bar.count == #RotaEditor.SituationalRules(morb) and bar.height > 0,
+        "Bloques: barra con una casilla por situacional")
+    local armyCb
+    for _, cb in ipairs(bar.checks) do if cb.ruleId == "uh_off_army" then armyCb = cb end end
+    Assert(armyCb and armyCb:GetChecked(), "Bloques: la casilla arranca con tilde")
+    armyCb:SetChecked(false)
+    armyCb:GetScript("OnClick")(armyCb)
+    Assert(P:GetRuleOff(morb) and P:GetRuleOff(morb).uh_off_army, "Bloques: sacar la tilde la apaga")
+    TC:SyncFromIR()
+    Assert(TC.toggleBar.count == bar.count, "Codigo: misma barra que Bloques")
+    TC.editBox:SetText(TC.editBox:GetText() .. "\n-- [customLua: mi_cd] [situacional] -- Mi CD\nreturn \"DC\"\n")
+    TC:RefreshBarFromText()
+    Assert(TC.toggleBar.checks[TC.toggleBar.count].ruleId == "mi_cd",
+        "Codigo: una regla nueva marcada [situacional] aparece en la barra al escribirla")
+
+    P:SetRuleOff(morb, "uh_off_army", false)
+    _G.RotaCoreDB.charRuleOff = nil
+    SetBuild("auto")
+end
+SuiteSituational()
+
+-- ----------------------------------------------------------------------------
 -- Brujo Affliction: proyeccion de casteo, tiempo real con celeridad y lookahead
 -- ----------------------------------------------------------------------------
 local function SuiteAfflictionLookahead()

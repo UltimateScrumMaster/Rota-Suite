@@ -270,7 +270,13 @@ function TabBlocks:Init(parent)
     end)
     self.aoeBtn = aoeBtn
 
-    -- 2. Scroll area / Child
+    -- Barra de habilidades situacionales (casillas): entre los botones y la lista
+    local toggleBar = RotaEditor.CreateToggleBar(container, 620)
+    toggleBar:SetPoint("TOPLEFT", container, "TOPLEFT", 10, -36)
+    toggleBar.onChange = function() self:Refresh() end
+    self.toggleBar = toggleBar
+
+    -- 2. Scroll area / Child (arranca debajo de la barra; Refresh la reacomoda segun su alto)
     local scrollFrame = _G.CreateFrame("ScrollFrame", "RotaEditorBlocksScrollFrame", container)
     scrollFrame:SetPoint("TOPLEFT", container, "TOPLEFT", 10, -36)
     scrollFrame:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -10, 10)
@@ -508,6 +514,21 @@ function TabBlocks:CreateEditModal(parent)
 
     local cancelBtn = GetCreateStyledButton(modal, 100, 26, "Cancelar")
     cancelBtn:SetPoint("LEFT", saveBtn, "RIGHT", 12, 0)
+
+    -- Situacional: la regla aparece en la barra de casillas (se puede dejar de sugerir sin borrarla)
+    local sitCb = _G.CreateFrame("CheckButton", nil, modal)
+    sitCb:SetSize(20, 20)
+    if sitCb.SetNormalTexture then
+        sitCb:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up")
+        sitCb:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down")
+        sitCb:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD")
+        sitCb:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    end
+    sitCb:SetPoint("LEFT", cancelBtn, "RIGHT", 20, 0)
+    local sitLabel = sitCb:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    sitLabel:SetPoint("LEFT", sitCb, "RIGHT", 4, 0)
+    sitLabel:SetText("Situacional (casilla en la barra)")
+    modal.sitCb = sitCb
     cancelBtn:SetScript("OnClick", function()
         modal:Hide()
     end)
@@ -549,6 +570,10 @@ function TabBlocks:OpenEditModal(index, rule)
 
     -- Set note
     modal.noteEdit:SetText(rule.note or "")
+    if modal.sitCb then
+        local C = RotaCore and RotaCore.Compiler
+        modal.sitCb:SetChecked(C and C.IsSituational and C.IsSituational(rule) or false)
+    end
 
     modal:Show()
 end
@@ -579,6 +604,7 @@ function TabBlocks:SaveModalRule()
     rule.note = newNote
     rule.type = "customLua"
     rule.code = newCode
+    if modal.sitCb then rule.situational = modal.sitCb:GetChecked() and true or nil end
 
     -- If moved to a different list, remove from old and insert in new
     if self.editingList ~= self.currentList and origList and self.editingIndex then
@@ -689,6 +715,18 @@ function TabBlocks:Refresh()
         self.aoeBtn:SetButtonText(auto and "|cFFFF2222AoE: Auto|r" or (aOn and "|cFFFF2222AoE: ON|r" or "|c55888888AoE: OFF|r"))
     end
 
+    -- Barra de situacionales y lista debajo
+    local ruleOff = {}
+    if self.toggleBar and profile then
+        self.toggleBar:SetRules(profile)
+        ruleOff = (RotaCore.Profiles.GetRuleOff and RotaCore.Profiles:GetRuleOff(profile)) or {}
+        if self.scrollFrame and self.scrollFrame.ClearAllPoints then
+            self.scrollFrame:ClearAllPoints()
+            self.scrollFrame:SetPoint("TOPLEFT", self.container, "TOPLEFT", 10, -36 - self.toggleBar.height)
+            self.scrollFrame:SetPoint("BOTTOMRIGHT", self.container, "BOTTOMRIGHT", -10, 10)
+        end
+    end
+
     local Spells = RotaCore and RotaCore.Spells
 
     for i = 1, #list do
@@ -736,6 +774,9 @@ function TabBlocks:Refresh()
 
         -- Human-readable condition description
         local condReadable = FormatConditionReadable(rule)
+        if rule.id and ruleOff[rule.id] then
+            condReadable = "|cFFFF8800(apagada en la barra)|r " .. condReadable
+        end
         frame.condText:SetFontObject(GameFontNormal)
         frame.condText:SetText(condReadable)
 

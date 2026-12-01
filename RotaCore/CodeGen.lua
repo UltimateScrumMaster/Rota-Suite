@@ -116,10 +116,15 @@ function CodeGen:RuleToLua(rule, indent)
 
     local ruleId = rule.id or "anon"
     local note = rule.note and (" -- " .. rule.note) or ""
+    -- Marcas despues del id: [disabled], [burst], [situacional] (casilla en la barra del editor) y, en las de codigo
+    -- libre, [accion=X] (la habilidad que muestra la regla; sin ella se tomaria el primer return del codigo)
     local enabledFlag = (rule.enabled == false) and " [disabled]" or ""
+    if rule.isBurst == true or rule.burst == true then enabledFlag = enabledFlag .. " [burst]" end
+    if rule.situational == true then enabledFlag = enabledFlag .. " [situacional]" end
+    if rule.type == "customLua" and rule.action then enabledFlag = enabledFlag .. " [accion=" .. rule.action .. "]" end
 
     if rule.type == "customLua" then
-        table.insert(lines, string.format("%s-- [customLua: %s%s]%s", indent, ruleId, enabledFlag, note))
+        table.insert(lines, string.format("%s-- [customLua: %s]%s%s", indent, ruleId, enabledFlag, note))
         local code = rule.code or ""
         -- indent custom code lines
         for line in code:gmatch("[^\r\n]+") do
@@ -127,7 +132,7 @@ function CodeGen:RuleToLua(rule, indent)
         end
     else
         -- Block rule (Level A / B)
-        table.insert(lines, string.format("%s-- [rule: %s%s]%s", indent, ruleId, enabledFlag, note))
+        table.insert(lines, string.format("%s-- [rule: %s]%s%s", indent, ruleId, enabledFlag, note))
         local condStr
         if rule.when then
             condStr = ASTToLua(rule.when)
@@ -240,6 +245,12 @@ function CodeGen:ProfileToLua(ir)
     -- 6. Off-GCD priority list
     table.insert(lines, self:ListToLua((ir.lists and ir.lists.off) or {}, "off"))
     table.insert(lines, "")
+
+    -- 7. Pre-pull (boton Pre-Pull), si la build tiene
+    if ir.lists and ir.lists.prepull and #ir.lists.prepull > 0 then
+        table.insert(lines, self:ListToLua(ir.lists.prepull, "prepull"))
+        table.insert(lines, "")
+    end
 
     return table.concat(lines, "\n")
 end

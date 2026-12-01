@@ -122,12 +122,12 @@ if sha.waterShield <= 0 and sha.lightningShield <= 0 and ready("WS") then return
             R("ele_imbue", "FTW", "Fuera de combate: Flametongue Weapon", [[
 if not combat() and not sha.mainImbue and known("FTW") then return "FTW" end
 ]]),
-            R("ele_em", "EM", "Elemental Mastery", [[
+            RotaCore.Situational(R("ele_em", "EM", "Elemental Mastery", [[
 if combat() and burst() and ready("EM") then return "EM" end
-]]),
-            R("ele_fet", "FET", "Fire Elemental Totem (var fireElemental)", [[
+]])),
+            RotaCore.Situational(R("ele_fet", "FET", "Fire Elemental Totem (var fireElemental)", [[
 if combat() and burst() and var("fireElemental", 1) == 1 and not sha.fireElemental and ready("FET") then return "FET" end
-]]),
+]])),
             GlovesRacial("ele"),
         },
     },
@@ -201,12 +201,12 @@ end
             R("enh_sr", "SR", "Shamanistic Rage (var shamanisticRageMana; 100 = a cooldown)", [[
 if combat() and powerPct() <= var("shamanisticRageMana", 100) and ready("SR") then return "SR" end
 ]]),
-            R("enh_spirit", "FSPIRIT", "Feral Spirit", [[
+            RotaCore.Situational(R("enh_spirit", "FSPIRIT", "Feral Spirit", [[
 if combat() and burst() and ready("FSPIRIT") then return "FSPIRIT" end
-]]),
-            R("enh_fet", "FET", "Fire Elemental Totem (var fireElemental)", [[
+]])),
+            RotaCore.Situational(R("enh_fet", "FET", "Fire Elemental Totem (var fireElemental)", [[
 if combat() and burst() and var("fireElemental", 1) == 1 and not sha.fireElemental and ready("FET") then return "FET" end
-]]),
+]])),
             GlovesRacial("enh"),
         },
     },

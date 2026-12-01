@@ -114,26 +114,26 @@ if not combat() then
     if pri.vampiricEmbrace <= 0 and known("VE") then return "VE" end
 end
 ]]),
-            R("pri_ifocus_opener", "IFOCUS", "Opener: Inner Focus con 3-4 stacks, para el Shadow Word: Pain", [[
+            RotaCore.Situational(R("pri_ifocus_opener", "IFOCUS", "Opener: Inner Focus con 3-4 stacks, para el Shadow Word: Pain", [[
 if combat() and burst() and pri.swp <= 0 and pri.weaving >= 3 and pri.weaving < 5 and ready("IFOCUS") then
     return "IFOCUS"
 end
-]]),
+]])),
             R("pri_disp", "DISP", "Dispersion con poco mana (var dispersionMana)", [[
 if combat() and powerPct() < var("dispersionMana", 10) and ready("DISP") then return "DISP" end
 ]]),
-            R("pri_fiend", "FIEND", "Shadowfiend (Burst, o con poco mana: var shadowfiendMana)", [[
+            RotaCore.Situational(R("pri_fiend", "FIEND", "Shadowfiend (Burst, o con poco mana: var shadowfiendMana)", [[
 if combat() and (burst() or powerPct() < var("shadowfiendMana", 40)) and ready("FIEND") then return "FIEND" end
-]]),
+]])),
             R("pri_gloves", "GLOVES", "Guantes a cooldown", [[
 if combat() and burst() and gloves() then return "GLOVES" end
 ]]),
             R("pri_racial", "RACIAL", "Racial a cooldown", [[
 if combat() and burst() and ready("RACIAL") then return "RACIAL" end
 ]]),
-            R("pri_ifocus", "IFOCUS", "Inner Focus a cooldown con Shadow Word: Pain ya puesto", [[
+            RotaCore.Situational(R("pri_ifocus", "IFOCUS", "Inner Focus a cooldown con Shadow Word: Pain ya puesto", [[
 if combat() and burst() and pri.swp > 0 and ready("IFOCUS") then return "IFOCUS" end
-]]),
+]])),
         },
     },
 }

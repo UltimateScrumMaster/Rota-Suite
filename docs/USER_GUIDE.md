@@ -76,6 +76,13 @@ Se abre con click derecho en el botón del minimapa o con `/rc edit`.
 
 Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación original.
 
+**Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
+burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Sacale la
+tilde a la que no quieras que te sugiera, por ejemplo Army of the Dead si la guardás para defenderte o para pullear.
+Se guarda para ese personaje y esa build, y no cambia la rotación: no la vuelve Custom y "Restaurar" no la toca. En
+Reglas, la regla apagada dice "(apagada en la barra)". Una regla que agregues con "Situacional" tildado (en Edit),
+o marcada `[situacional]` en Código, trae su casilla.
+
 ## Comandos
 
 | Comando | Qué hace |

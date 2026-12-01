@@ -210,6 +210,7 @@ end
             {
                 id = "ret_aw",
                 enabled = true,
+                situational = true,
                 type = "customLua",
                 action = "AW",
                 note = "Avenging Wrath (Burst)",

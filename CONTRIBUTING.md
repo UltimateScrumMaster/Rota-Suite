@@ -25,7 +25,10 @@ Abrí un issue con la plantilla **Rotación**. Lo más útil:
 5. Glifos: si un glifo cambia un poco la rotación, declaralo en `preset.glyphs` (con `ids` si los tenés, medidos en
    el servidor) y usá `glyphOn("clave")`, con un test
    con el glifo puesto y otro sin él (las referencias se graban sin glifos). Si cambia mucho, proponé otra build.
-6. Pre-pull: cada build tiene su lista `prepull`, solo para antes del pull (termina al entrar en combate). Para la
+6. Habilidades de burst o situacionales: una por regla y marcadas con `RotaCore.Situational(R(...))` (o
+   `isBurst`), así el jugador puede apagarlas desde la barra del editor. Si juntás varias en una regla, todas
+   quedan bajo la misma casilla.
+7. Pre-pull: cada build tiene su lista `prepull`, solo para antes del pull (termina al entrar en combate). Para la
    poción usá `RotaCore.PrepullPotion("melee")` o `("caster")`.
 
 ## Reglas para todo PR

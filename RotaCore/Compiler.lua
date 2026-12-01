@@ -101,6 +101,16 @@ local BURST_SPELL_ALIASES = {
     RD = true,
 }
 
+-- Reglas que el jugador puede apagar desde la barra "situacionales" del editor: las marcadas situational, las de
+-- Burst y las que piden uno de estos alias (asi una regla nueva con la Gargola o una pocion ya trae su casilla).
+local SITUATIONAL_ALIASES = { RACIAL = true }
+for alias in pairs(BURST_SPELL_ALIASES) do SITUATIONAL_ALIASES[alias] = true end
+
+function Compiler.IsSituational(rule)
+    return type(rule) == "table" and (rule.situational == true or rule.isBurst == true or rule.burst == true
+        or SITUATIONAL_ALIASES[rule.action] == true)
+end
+
 local function IsActionKnown(state, action)
     if not action or action == "WAIT" then return true end
     if action == "GLOVES" or action == "HYPER" or action == "SPEED_POT" or action == "WILD_POT" or action == "POT"
@@ -175,6 +185,12 @@ function RotaCore.Rule(id, action, note, code)
     return { id = id, enabled = true, type = "customLua", action = action, note = note, code = code }
 end
 
+--- Marca una regla como situacional: el editor le pone una casilla para dejar de sugerirla (ver Compiler.IsSituational)
+function RotaCore.Situational(rule)
+    rule.situational = true
+    return rule
+end
+
 --- Regla de poción para listas prepull: "melee" toma Potion of Speed; "caster", Wild Magic o si no Speed.
 --- Solo si la tenés, no está en cooldown, no tenés el buff y no estás canalizando.
 function RotaCore.PrepullPotion(kind)
@@ -224,28 +240,26 @@ function Compiler:Compile(ir)
         end
     end
 
-    -- 3. Pre-compile rules
-    local mainRules = {}
-    if ir.lists and ir.lists.main then
-        for i, rule in ipairs(ir.lists.main) do
-            mainRules[i] = CompileRule(rule)
+    -- 3. Pre-compile rules. Las situacionales que el jugador apago (Profiles:GetRuleOff) quedan deshabilitadas
+    -- aca, una vez: el tick no paga nada. offAlias = sus habilidades, para saltearlas tambien en el opener.
+    local ruleOff = RotaCore.Profiles and RotaCore.Profiles.GetRuleOff and RotaCore.Profiles:GetRuleOff(ir)
+    local offAlias = {}
+    local function CompileList(list)
+        local out = {}
+        for i, rule in ipairs(list or {}) do
+            out[i] = CompileRule(rule)
+            if ruleOff and rule.id and ruleOff[rule.id] and Compiler.IsSituational(rule) then
+                out[i].enabled = false
+                if rule.action then offAlias[rule.action] = true end
+            end
         end
+        return out
     end
-
-    local offRules = {}
-    if ir.lists and ir.lists.off then
-        for i, rule in ipairs(ir.lists.off) do
-            offRules[i] = CompileRule(rule)
-        end
-    end
+    local mainRules = CompileList(ir.lists and ir.lists.main)
+    local offRules = CompileList(ir.lists and ir.lists.off)
 
     -- Lista de pre-pull (opcional): la usa el boton Pre-Pull una vez (RotaCore/Prepull.lua)
-    local prepullRules = {}
-    if ir.lists and ir.lists.prepull then
-        for i, rule in ipairs(ir.lists.prepull) do
-            prepullRules[i] = CompileRule(rule)
-        end
-    end
+    local prepullRules = CompileList(ir.lists and ir.lists.prepull)
 
     -- Pasos del opener que Burst OFF saltea: los alias de cooldowns largos, mas Unbreakable Armor por nombre
     -- (su alias "UA" es Unstable Affliction en el Brujo)
@@ -296,7 +310,7 @@ function Compiler:Compile(ir)
             -- If Burst mode is disabled, skip long burst cooldowns in opener sequence
             -- Blood Tap (BT) is specifically NOT skipped. Also skip unlearned abilities.
             if (state.burstMode == false and burstStep[stepAction] and stepAction ~= "BT")
-                or not IsActionKnown(state, stepAction) then
+                or offAlias[stepAction] or not IsActionKnown(state, stepAction) then
                 seqIndex = seqIndex + 1
             else
                 return stepAction

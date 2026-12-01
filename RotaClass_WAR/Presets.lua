@@ -786,12 +786,14 @@ end
     R("fury_br", "BR", "Bloodrage con poca ira", [[
 if known("BR") and spellReady("BR") and war.rage < 20 then return "BR" end
 ]]),
-    R("fury_burst", "DW", "Death Wish, guantes, racial", [[
-if burst() then
-    if known("DW") and spellReady("DW") and not war.hasDeathWish then return "DW" end
-    if gloves() then return "GLOVES" end
-    if known("RACIAL") and spellReady("RACIAL") then return "RACIAL" end
-end
+    RotaCore.Situational(R("fury_burst", "DW", "Death Wish", [[
+if burst() and known("DW") and spellReady("DW") and not war.hasDeathWish then return "DW" end
+]])),
+    R("fury_gloves", "GLOVES", "Guantes", [[
+if burst() and gloves() then return "GLOVES" end
+]]),
+    R("fury_racial", "RACIAL", "Racial", [[
+if burst() and known("RACIAL") and spellReady("RACIAL") then return "RACIAL" end
 ]]),
 }
 
@@ -855,11 +857,11 @@ end
     R("arms_br", "BR", "Bloodrage con poca ira", [[
 if known("BR") and spellReady("BR") and war.rage < 20 then return "BR" end
 ]]),
-    R("arms_burst", "GLOVES", "Guantes y racial", [[
-if burst() then
-    if gloves() then return "GLOVES" end
-    if known("RACIAL") and spellReady("RACIAL") then return "RACIAL" end
-end
+    R("arms_burst", "GLOVES", "Guantes", [[
+if burst() and gloves() then return "GLOVES" end
+]]),
+    R("arms_racial", "RACIAL", "Racial", [[
+if burst() and known("RACIAL") and spellReady("RACIAL") then return "RACIAL" end
 ]]),
 }
 

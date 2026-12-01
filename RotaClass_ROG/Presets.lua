@@ -374,12 +374,14 @@ if combat() and rog.cp >= var("envenomMinCP", 4) and ready("COLDBLOOD") and rog.
     return "COLDBLOOD"
 end
 ]]),
-    R("ass_burst", "GLOVES", "Guantes, racial y pocion (var usePotion)", [[
-if combat() and burst() then
-    if gloves() then return "GLOVES" end
-    if ready("RACIAL") then return "RACIAL" end
-    if var("usePotion", 0) == 1 and potion("SPEED_POT") then return "SPEED_POT" end
-end
+    R("ass_burst", "GLOVES", "Guantes", [[
+if combat() and burst() and gloves() then return "GLOVES" end
+]]),
+    R("ass_racial", "RACIAL", "Racial", [[
+if combat() and burst() and ready("RACIAL") then return "RACIAL" end
+]]),
+    R("ass_potion", "SPEED_POT", "Potion of Speed (var usePotion)", [[
+if combat() and burst() and var("usePotion", 0) == 1 and potion("SPEED_POT") then return "SPEED_POT" end
 ]]),
     R("ass_tricks", "TRICKS", "Tricks of the Trade (var tricks)", [[
 if combat() and var("tricks", 0) == 1 and ready("TRICKS") then return "TRICKS" end
@@ -417,19 +419,33 @@ return show("SS")
 ]]),
 }
 local COMBAT_OFF = {
-    R("com_cds", "BF", "Blade Flurry > Killing Spree > Adrenaline Rush; guantes, racial y pocion durante", [[
-if not combat() or not burst() then return nil end
-if ready("BF") and known("BF") and rog.bladeFlurryRemaining <= 0 and (aoe() or var("bladeFlurryST", 1) == 1) then
+    -- Blade Flurry > Killing Spree > Adrenaline Rush; guantes, racial y pocion durante (una regla por habilidad)
+    RotaCore.Situational(R("com_cds", "BF", "Blade Flurry (var bladeFlurryST)", [[
+if combat() and burst() and ready("BF") and known("BF") and rog.bladeFlurryRemaining <= 0
+    and (aoe() or var("bladeFlurryST", 1) == 1) then
     return "BF"
 end
-if known("KS") and ready("KS") and rog.arRemaining <= 0 and rog.energy <= 50 then return "KS" end
-if known("AR") and ready("AR") and rog.arRemaining <= 0 then
+]])),
+    RotaCore.Situational(R("com_ks", "KS", "Killing Spree sin Adrenaline Rush y con 50 de energia o menos", [[
+if combat() and burst() and known("KS") and ready("KS") and rog.arRemaining <= 0 and rog.energy <= 50 then return "KS" end
+]])),
+    RotaCore.Situational(R("com_ar", "AR", "Adrenaline Rush (sin pisar Killing Spree)", [[
+if combat() and burst() and known("AR") and ready("AR") and rog.arRemaining <= 0 then
     if not known("KS") or cd("KS") >= 100 or rog.ksRemaining > 0 or rog.energy <= 40 then return "AR" end
 end
-if rog.arRemaining > 0 or rog.bladeFlurryRemaining > 0 then
-    if gloves() then return "GLOVES" end
-    if ready("RACIAL") then return "RACIAL" end
-    if var("usePotion", 0) == 1 and potion("SPEED_POT") then return "SPEED_POT" end
+]])),
+    R("com_gloves", "GLOVES", "Guantes durante Adrenaline Rush o Blade Flurry", [[
+if combat() and burst() and (rog.arRemaining > 0 or rog.bladeFlurryRemaining > 0) and gloves() then return "GLOVES" end
+]]),
+    R("com_racial", "RACIAL", "Racial durante Adrenaline Rush o Blade Flurry", [[
+if combat() and burst() and (rog.arRemaining > 0 or rog.bladeFlurryRemaining > 0) and ready("RACIAL") then
+    return "RACIAL"
+end
+]]),
+    R("com_potion", "SPEED_POT", "Potion of Speed durante Adrenaline Rush o Blade Flurry (var usePotion)", [[
+if combat() and burst() and (rog.arRemaining > 0 or rog.bladeFlurryRemaining > 0)
+    and var("usePotion", 0) == 1 and potion("SPEED_POT") then
+    return "SPEED_POT"
 end
 ]]),
 }
@@ -473,15 +489,16 @@ if combat() and rog.cp >= 4 and rog.ruptureRemaining <= (var("ruptureMargin", 2.
     return "SHADOWSTEP"
 end
 ]]),
-    R("sub_dance_cds", "PREMED", "En Shadow Dance: Premeditation, guantes y racial", [[
-if combat() and rog.shadowDanceRemaining > 0 then
-    if known("PREMED") and ready("PREMED") and rog.cp <= 3 then return "PREMED" end
-    if burst() then
-        if gloves() then return "GLOVES" end
-        if ready("RACIAL") then return "RACIAL" end
-    end
-    return nil
+    R("sub_dance_cds", "PREMED", "En Shadow Dance: Premeditation", [[
+if combat() and rog.shadowDanceRemaining > 0 and known("PREMED") and ready("PREMED") and rog.cp <= 3 then
+    return "PREMED"
 end
+]]),
+    R("sub_dance_gloves", "GLOVES", "En Shadow Dance: guantes", [[
+if combat() and rog.shadowDanceRemaining > 0 and burst() and gloves() then return "GLOVES" end
+]]),
+    R("sub_dance_racial", "RACIAL", "En Shadow Dance: racial", [[
+if combat() and rog.shadowDanceRemaining > 0 and burst() and ready("RACIAL") then return "RACIAL" end
 ]]),
     R("sub_dance", "SDANCE", "Shadow Dance con energia (var sdMinEnergy); Preparation si Shadow Dance tiene 15+ s de CD", [[
 if combat() and burst() and rog.shadowDanceRemaining <= 0 then
