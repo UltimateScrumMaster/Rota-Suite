@@ -88,8 +88,9 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - **Fuente de rotaciones**: guías de Wowhead WotLK + `docs/REBUFFED.md`.
 - Textos que se ven en el juego (opciones, tooltips, chat, notas de reglas, ayuda del editor): español neutro con
   "tú" (tienes, puedes, desmarca), sin voseo ni modismos rioplatenses ("enemigo", no "bicho"; "aquí", no "acá";
-  "marcar/desmarcar", no "tildar"), y sin jerga técnica. Lo usa gente de toda Latinoamérica y España. Comentarios
-  del código y markdowns siguen en el tono del proyecto. El dueño juega con una variante local (`.textos-locales.tsv`,
+  "marcar/desmarcar", no "tildar"), y sin jerga técnica. Lo usa gente de toda Latinoamérica y España. `README.md` y
+  `docs/USER_GUIDE.md` también van en neutro (los leen los jugadores). Comentarios del código y el resto de los
+  markdowns siguen en el tono del proyecto. El dueño juega con una variante local (`.textos-locales.tsv`,
   la aplica `deploy.sh`): si cambiás un texto del juego que está ahí, avisale que actualice esa línea.
 - Un local por variable: el archivo de tests ya está cerca del límite de 200 locales del chunk principal; meté
   suites nuevas dentro de una función.

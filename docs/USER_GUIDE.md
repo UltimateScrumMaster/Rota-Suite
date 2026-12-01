@@ -2,44 +2,45 @@
 
 ## Instalar
 
-Copiá en `Interface/AddOns` del juego las carpetas `RotaCore`, `RotaEditor`, `RotaProbe` y la `RotaClass_*` de tu
-clase (podés copiar todas: solo se usa la de tu clase). Entrá al juego o hacé `/reload`.
+Copia en `Interface/AddOns` del juego las carpetas `RotaCore`, `RotaEditor`, `RotaProbe` y la `RotaClass_*` de tu
+clase (puedes copiar todas: solo se usa la de tu clase). Entra al juego o escribe `/reload`.
 
 ## Qué ves en pantalla
 
 - **Icono grande:** la próxima habilidad que conviene usar (las que pasan por el GCD).
 - **Icono chico:** cooldowns y habilidades fuera del GCD (Gárgola, Tiger's Fury, guantes, racial...).
-- **Espiral y segundos sobre el icono:** esa habilidad todavía no, pero viene (runas, energía, cooldown).
+- **Espiral y segundos sobre el icono:** esa habilidad todavía no está lista, pero viene (runas, energía, cooldown).
 - **Mini-barra debajo:**
-  - **Build:** la rotación que estás usando. Click para cambiarla (es la misma que en Opciones); con el mouse encima
+  - **Build:** la rotación que estás usando. Clic para cambiarla (es la misma que en Opciones); con el mouse encima
     muestra qué rotación eligió AUTO.
   - **AoE:** AUTO cuenta los enemigos solo; ON lo fuerza; OFF lo apaga.
   - **Burst** (cooldowns largos): ON los usa siempre; AUTO solo contra jefes (naranja = hay jefe, celeste = esperando
-    jefe); OFF los guarda. Cuenta como jefe: un jefe de banda (calavera) o un élite 2 niveles arriba tuyo (jefes de
-    mazmorra). En Opciones > Rotación: "En AUTO: si uso un cooldown a mano contra un enemigo común, sugerir los demás"
-    (apagado por defecto: si tirás uno a mano, el resto sigue guardado). Vale hasta salir de combate.
+    jefe); OFF los guarda. Cuenta como jefe: un jefe de banda (calavera) o un élite 2 niveles por encima del tuyo
+    (jefes de mazmorra). En Opciones > Rotación: "En AUTO: si uso un cooldown a mano contra un enemigo común,
+    sugerir los demás" (apagado por defecto: si usas uno a mano, el resto sigue guardado). Vale hasta salir de
+    combate.
   - **Botón de la derecha:** abre las opciones.
 
-Para mover los iconos: en Opciones > Pantalla, desmarcá "Bloquear los iconos" y arrastralos.
+Para mover los iconos: en Opciones > Pantalla, desmarca "Bloquear los iconos" y arrástralos.
 
 ## Botón Pre-Pull
 
 Aparece fuera de combate. Todas las builds tienen pre-pull: poción (Speed para cuerpo a cuerpo, Wild Magic o Speed
-para casters; solo si la tenés en las bolsas y fuera de cooldown) más lo propio de cada una, por ejemplo Army of the
+para casters; solo si la tienes en las bolsas y fuera de cooldown) más lo propio de cada una, por ejemplo Army of the
 Dead (DK Frost con el glifo), Pyroblast (Mago Fuego), Vampiric Touch (Sombras), Divine Plea (Paladín), Shadow Bolt
 (Brujo) o Feral Spirit (Mejora).
 
-1. Tocalo unos segundos antes del pull. El tooltip dice cuántos y qué se tira.
+1. Púlsalo unos segundos antes del pull. El tooltip dice cuántos y qué se lanza.
 2. El icono grande muestra la rotación de pre-pull, con la etiqueta **PRE** arriba. Pasa una sola vez.
-3. Termina solo al entrar en combate, cuando no queda nada por tirar, o si el pull no llega a tiempo. Funciona aunque
-   Burst esté apagado. Si no hay nada para tirar (por ejemplo, no tenés poción), avisa por chat.
-4. El botón desaparece en combate y vuelve cuando salís de combate. Si tiraste todo y el pull no llegó, vuelve solo
-   a los pocos segundos.
+3. Termina solo al entrar en combate, cuando no queda nada por lanzar o si el pull no llega a tiempo. Funciona
+   aunque Burst esté apagado. Si no hay nada para lanzar (por ejemplo, no tienes poción), avisa por el chat.
+4. El botón desaparece en combate y vuelve cuando sales de combate. Si ya lanzaste todo y el pull no llegó, vuelve
+   solo a los pocos segundos.
 
 **DBM (opcional, apagado por defecto):** con "Armar el pre-pull solo con el temporizador de pull de DBM" marcado
-(Opciones > Pantalla), cuando vos u otro del grupo larga un pull de DBM (`/dbm pull 10`), el addon arma el pre-pull
-solo, a los segundos de anticipación de tu build. Anda jugando solo, en grupo y en banda. Si cortan el pull
-(`/dbm pull 0`), se desarma. Sin marcar, solo funciona el botón.
+(Opciones > Pantalla), cuando tú u otro miembro del grupo inicia un pull de DBM (`/dbm pull 10`), el addon activa el
+pre-pull solo, a los segundos de anticipación de tu build. Funciona jugando solo, en grupo y en banda. Si cancelan
+el pull (`/dbm pull 0`), se desactiva. Sin marcar, solo funciona el botón.
 
 Se mueve arrastrándolo, por separado del resto. "Volver al centro" (Opciones > Pantalla) también lo centra, y ahí
 mismo, con "Mostrar el botón Pre-Pull", se puede ocultar.
@@ -48,54 +49,53 @@ mismo, con "Mostrar el botón Pre-Pull", se puede ocultar.
 
 En Opciones > Rotación aparecen los glifos que cambian un poco la rotación de tu build: Army of the Dead (DK),
 Shattering Throw (Guerrero), Omen of Clarity (Druida Feral) y Life Tap (Brujo). El addon los detecta solo, con el
-cliente en inglés o en español (también un glifo nuevo que quedó sin traducir). Si lo desmarcás, queda apagado para
-todas las builds de ese personaje hasta que cambies de talentos; ahí vuelve a activarse y avisa por chat. Cada
-talento dual guarda lo suyo.
-Un glifo que no tenés puesto aparece en gris.
+cliente en inglés o en español (también un glifo nuevo que quedó sin traducir). Si lo desmarcas, queda apagado para
+todas las builds de ese personaje hasta que cambies de talentos; entonces vuelve a activarse y avisa por el chat.
+Cada talento dual guarda lo suyo. Un glifo que no tienes puesto aparece en gris.
 
 ## Opciones
 
-Se abren con click en el botón del minimapa, con el botón de la mini-barra o desde Interfaz > AddOns > Rota Suite.
+Se abren con clic en el botón del minimapa, con el botón de la mini-barra o desde Interfaz > AddOns > Rota Suite.
 Es el mismo panel en los tres casos.
 
 | Pestaña | Qué tiene |
 |---|---|
-| Rotación | build, modo AoE, cooldowns largos (ON / AUTO / OFF), qué hacer si usás uno a mano en AUTO, pedir pociones / guantes / racial, buffs equivalentes, mostrar el motivo de cada sugerencia, editar rotación, usar la rotación vieja, glifos de la build |
+| Rotación | build, modo AoE, cooldowns largos (ON / AUTO / OFF), qué hacer si usas uno a mano en AUTO, pedir pociones / guantes / racial, buffs equivalentes, mostrar el motivo de cada sugerencia, editar rotación, usar la rotación vieja, glifos de la build |
 | Pantalla | bloquear iconos, botón del minimapa, botón Pre-Pull, dónde va el icono de cooldowns, tamaño, volver al centro |
 | Avanzado | herramientas de diagnóstico, cómo se cuentan los enemigos, grabación para los tests |
 
-Si la build elegida necesita un hechizo de talento que no tenés (por ejemplo UH Morb+SS sin Scourge Strike), el
-addon avisa una vez por chat al entrar en combate.
+Si la build elegida necesita un hechizo de talento que no tienes (por ejemplo UH Morb+SS sin Scourge Strike), el
+addon avisa una vez por el chat al entrar en combate.
 
 **Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
-el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tenés ninguna, no la pide y en el editor dice
+el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tienes ninguna, no la pide y en el editor dice
 "Racial (no tienes)".
 
 **Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
-racial" valen para todas las builds. Desmarcados, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la
-racial antes de la Gárgola).
+racial" valen para todas las builds. Desmarcados, el addon no los sugiere nunca (tampoco dentro de otras reglas, como
+la racial antes de la Gárgola).
 
 **Buffs equivalentes:** en Opciones > Rotación, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
-defecto). Marcada, si tenés puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
+defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
 
 ## Editor de rotaciones
 
-Se abre con click derecho en el botón del minimapa o con `/rc edit`.
+Se abre con clic derecho en el botón del minimapa o con `/rc edit`.
 
 - **Reglas:** la lista de la build. ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
   El botón "Lista" cambia entre la lista principal y la de fuera del GCD.
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
-- **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribí el ID
+- **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
   correcto en su fila.
 - **Ayuda:** cómo se escribe una regla y qué funciones hay (lista completa en `docs/FUNCIONES.md`).
 
 Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación original.
 
 **Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
-burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Desmarcá la
-que no quieras que te sugiera, por ejemplo Army of the Dead si la guardás para defenderte o para pullear.
+burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Desmarca la
+que no quieras que te sugiera, por ejemplo Army of the Dead si la guardas para defenderte o para hacer pull.
 Se guarda para ese personaje y esa build, y no cambia la rotación: no la vuelve Custom y "Restaurar" no la toca. En
 Reglas, la regla apagada dice "(apagada en la barra)". Una regla que agregues con "Situacional" marcado (en Edit),
 o marcada `[situacional]` en Código, trae su casilla.
@@ -114,7 +114,7 @@ o marcada `[situacional]` en Código, trae su casilla.
 | `/rc reset` | vuelve a centrar los iconos |
 | `/rc aprender` | muestra el motivo de cada sugerencia |
 | `/rc status` | rotación activa y estado |
-| `/rc prepull` | arma o cancela el pre-pull (sirve en una macro) |
+| `/rc prepull` | activa o cancela el pre-pull (sirve en una macro) |
 | `/rotaprobe scan` | escanea hechizos, talentos y APIs del servidor |
 
 ## Doble talento
