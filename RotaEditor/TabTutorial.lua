@@ -54,12 +54,14 @@ Cada regla es un pedacito de código. Ejemplo: Consecration solo con 40% de mana
 • Para guardar un valor: |cFF88CCFFlocal m = mana()|r
 
 |cFFFFFFFFPestaña Reglas:|r ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
+El botón "Lista" pasa por la principal, la de fuera del GCD y la de pre-pull.
 |cFFFFFFFFPestaña Código:|r todas las reglas juntas como texto. "Guardar cambios" las aplica.
 Lo que cambies queda como rotación |cFFFFFFFFCustom|r de este personaje; "Restaurar" vuelve a la original.
 
 |cFFFFFFFFHabilidades situacionales:|r la barra de casillas arriba de Reglas y de Código. Desmarcada, esa habilidad
 no se sugiere (ej. Army of the Dead si la guardas para defenderte). No vuelve Custom la rotación. Una regla nueva
-con "Situacional" marcado en Edit, o con [situacional] en su encabezado en Código, trae su casilla.]],
+con "Situacional" marcado en Edit, o con [situacional] en su encabezado en Código, trae su casilla. Clic derecho
+en una casilla te lleva a la lista donde está su regla.]],
     },
     {
         title = "Funciones",

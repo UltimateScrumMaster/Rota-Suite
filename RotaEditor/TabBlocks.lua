@@ -16,6 +16,11 @@ RotaEditor.TabBlocks = TabBlocks
 
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 
+-- Listas de la build que se ven en Reglas: el boton "Lista" pasa por las tres (pre-pull = boton Pre-Pull)
+local LIST_ORDER = { "main", "off", "prepull" }
+local LIST_LABEL = { main = "Lista: principal", off = "Lista: fuera del GCD", prepull = "Lista: pre-pull" }
+RotaEditor.LIST_NAME = { main = "principal", off = "fuera del GCD", prepull = "pre-pull" }
+
 local function GetCreateStyledButton(parent, width, height, text)
     if RotaEditor.CreateStyledButton then
         return RotaEditor.CreateStyledButton(parent, width, height, text)
@@ -212,14 +217,11 @@ function TabBlocks:Init(parent)
     local listToggleBtn = GetCreateStyledButton(container, 130, 24, "Lista: principal")
     listToggleBtn:SetPoint("TOPLEFT", container, "TOPLEFT", 10, -6)
     listToggleBtn:SetScript("OnClick", function()
-        if self.currentList == "main" then
-            self.currentList = "off"
-            listToggleBtn:SetButtonText("Lista: fuera del GCD")
-        else
-            self.currentList = "main"
-            listToggleBtn:SetButtonText("Lista: principal")
+        local nextList = "main"
+        for i, name in ipairs(LIST_ORDER) do
+            if name == self.currentList then nextList = LIST_ORDER[i % #LIST_ORDER + 1] end
         end
-        self:Refresh()
+        self:SetList(nextList)
     end)
     self.listToggleBtn = listToggleBtn
 
@@ -271,6 +273,7 @@ function TabBlocks:Init(parent)
     local toggleBar = RotaEditor.CreateToggleBar(container, 620)
     toggleBar:SetPoint("TOPLEFT", container, "TOPLEFT", 10, -36)
     toggleBar.onChange = function() self:Refresh() end
+    toggleBar.onShowList = function(listName) self:SetList(listName) end
     self.toggleBar = toggleBar
 
     -- 2. Scroll area / Child (arranca debajo de la barra; Refresh la reacomoda segun su alto)
@@ -302,6 +305,13 @@ function TabBlocks:Init(parent)
 end
 
 --- Cycles through available presets in RotaCore.Profiles
+--- Muestra una lista de la build en Reglas ("main", "off" o "prepull")
+function TabBlocks:SetList(name)
+    self.currentList = LIST_LABEL[name] and name or "main"
+    if self.listToggleBtn then self.listToggleBtn:SetButtonText(LIST_LABEL[self.currentList]) end
+    self:Refresh()
+end
+
 function TabBlocks:CyclePreset()
     if not RotaCore or not RotaCore.Profiles or not RotaCore.Profiles.presets then return end
     local presets = RotaCore.Profiles.presets
@@ -397,17 +407,23 @@ function TabBlocks:CreateEditModal(parent)
     listMainBtn:SetPoint("LEFT", listLabel, "RIGHT", 10, 0)
     local listOffBtn = GetCreateStyledButton(modal, 120, 22, "Off (Fuera GCD)")
     listOffBtn:SetPoint("LEFT", listMainBtn, "RIGHT", 6, 0)
-
-    listMainBtn:SetScript("OnClick", function()
-        self.editingList = "main"
-        if listMainBtn.SetBackdropBorderColor then listMainBtn:SetBackdropBorderColor(0, 1, 0, 1) end
-        if listOffBtn.SetBackdropBorderColor then listOffBtn:SetBackdropBorderColor(0.5, 0.5, 0.55, 1) end
-    end)
-    listOffBtn:SetScript("OnClick", function()
-        self.editingList = "off"
-        if listOffBtn.SetBackdropBorderColor then listOffBtn:SetBackdropBorderColor(0, 1, 0, 1) end
-        if listMainBtn.SetBackdropBorderColor then listMainBtn:SetBackdropBorderColor(0.5, 0.5, 0.55, 1) end
-    end)
+    local listPreBtn = GetCreateStyledButton(modal, 80, 22, "Pre-pull")
+    listPreBtn:SetPoint("LEFT", listOffBtn, "RIGHT", 6, 0)
+    modal.listBtns = { main = listMainBtn, off = listOffBtn, prepull = listPreBtn }
+    -- Marca en verde la lista destino elegida
+    function modal.ShowList(name)
+        for key, btn in pairs(modal.listBtns) do
+            if btn.SetBackdropBorderColor then
+                if key == name then btn:SetBackdropBorderColor(0, 1, 0, 1) else btn:SetBackdropBorderColor(0.5, 0.5, 0.55, 1) end
+            end
+        end
+    end
+    for key, btn in pairs(modal.listBtns) do
+        btn:SetScript("OnClick", function()
+            self.editingList = key
+            modal.ShowList(key)
+        end)
+    end
     modal.listMainBtn = listMainBtn
     modal.listOffBtn = listOffBtn
 
@@ -545,13 +561,7 @@ function TabBlocks:OpenEditModal(index, rule)
     modal.title:SetText(string.format("|cFFFFFF00Editar Regla #%d — [%s]|r", index, tostring(rule.action or "WAIT")))
 
     -- Set active list
-    if self.editingList == "main" then
-        if modal.listMainBtn.SetBackdropBorderColor then modal.listMainBtn:SetBackdropBorderColor(0, 1, 0, 1) end
-        if modal.listOffBtn.SetBackdropBorderColor then modal.listOffBtn:SetBackdropBorderColor(0.5, 0.5, 0.55, 1) end
-    else
-        if modal.listOffBtn.SetBackdropBorderColor then modal.listOffBtn:SetBackdropBorderColor(0, 1, 0, 1) end
-        if modal.listMainBtn.SetBackdropBorderColor then modal.listMainBtn:SetBackdropBorderColor(0.5, 0.5, 0.55, 1) end
-    end
+    modal.ShowList(self.editingList)
 
     -- Set action
     modal.actEdit:SetText(rule.action or "WAIT")

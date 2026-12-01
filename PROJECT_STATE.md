@@ -11,8 +11,9 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   OFF) y botón de opciones.
 - **Opciones:** un solo panel, el mismo desde el botón del minimapa y desde Interfaz > AddOns > Rota Suite, con
   tres pestañas: Rotación, Pantalla y Avanzado.
-- **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas, Código, IDs de hechizos y Ayuda. Lo que
-  se cambia queda como rotación custom del personaje; "Restaurar" vuelve a la original.
+- **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas (listas principal, fuera del GCD y
+  pre-pull), Código, IDs de hechizos y Ayuda. Lo que se cambia queda como rotación custom del personaje; "Restaurar"
+  vuelve a la original.
 - **Racial según el libro de hechizos:** el alias `RACIAL` apunta a la racial ofensiva que tengas (en Rebuffed no
   depende de la raza): Blood Fury, Berserking o Arcane Torrent. Sin ninguna, no se pide.
 - **Textos del juego en español neutro** (con "tú"), para jugadores de toda Latinoamérica y España.
@@ -24,7 +25,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
   detector.
 - **Habilidades situacionales:** arriba de Reglas y de Código del editor, una casilla por cada habilidad de burst o
-  situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere. Se
+  situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere. Clic derecho en una casilla
+  lleva a la lista donde está su regla. Se
   guarda por personaje y build, sin volver Custom la rotación.
 - **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad.
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
@@ -81,7 +83,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1098 tests.
+- `lua5.1 tools/test_runner.lua`: 1105 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

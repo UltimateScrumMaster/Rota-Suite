@@ -76,7 +76,14 @@ function RotaEditor.CreateToggleBar(parent, width)
         local label = cb:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
         label:SetPoint("LEFT", cb, "RIGHT", 2, 0)
         cb.label = label
-        cb:SetScript("OnClick", function(b)
+        if cb.RegisterForClicks then cb:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+        cb:SetScript("OnClick", function(b, button)
+            -- Clic derecho: mostrar la regla en su lista (no cambia la casilla)
+            if button == "RightButton" then
+                b:SetChecked(not b:GetChecked())
+                if bar.onShowList and b.list then bar.onShowList(b.list) end
+                return
+            end
             local store = bar.storeIR
             if store and b.ruleId and RotaCore.Profiles and RotaCore.Profiles.SetRuleOff then
                 RotaCore.Profiles:SetRuleOff(store, b.ruleId, not b:GetChecked())
@@ -88,6 +95,11 @@ function RotaEditor.CreateToggleBar(parent, width)
             _G.GameTooltip:SetOwner(b, "ANCHOR_TOP")
             _G.GameTooltip:AddLine(b.label:GetText() or "", 1, 1, 0)
             if b.note then _G.GameTooltip:AddLine(b.note, 1, 1, 1, true) end
+            local listName = RotaEditor.LIST_NAME and RotaEditor.LIST_NAME[b.list]
+            if listName then
+                _G.GameTooltip:AddLine("Está en la lista: " .. listName .. (bar.onShowList and " (clic derecho para verla)" or ""),
+                    0.6, 0.8, 1, true)
+            end
             _G.GameTooltip:AddLine("Marcada: la rotación la sugiere cuando corresponde. Desmarcada: nunca. "
                 .. "Se guarda para este personaje y esta build.", 0.7, 0.7, 0.7, true)
             _G.GameTooltip:Show()
@@ -108,7 +120,7 @@ function RotaEditor.CreateToggleBar(parent, width)
             local row, col = math.floor((i - 1) / PER_ROW), (i - 1) % PER_ROW
             cb:ClearAllPoints()
             cb:SetPoint("TOPLEFT", self, "TOPLEFT", col * CELL_W, -(TITLE_H + row * CELL_H))
-            cb.ruleId, cb.note = e.rule.id, e.rule.note
+            cb.ruleId, cb.note, cb.list = e.rule.id, e.rule.note, e.list
             cb.label:SetText(Label(e, seen))
             cb:SetChecked(not off[e.rule.id])
             cb:Show()

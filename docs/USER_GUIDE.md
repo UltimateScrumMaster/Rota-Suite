@@ -85,7 +85,8 @@ daño sin darte cuenta.
 Se abre con clic derecho en el botón del minimapa o con `/rc edit`.
 
 - **Reglas:** la lista de la build. ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
-  El botón "Lista" cambia entre la lista principal y la de fuera del GCD.
+  El botón "Lista" pasa por la lista principal, la de fuera del GCD y la de pre-pull (lo que muestra el botón
+  Pre-Pull).
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
   correcto en su fila.
@@ -97,7 +98,8 @@ Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vue
 burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Desmarca la
 que no quieras que te sugiera, por ejemplo Army of the Dead si la guardas para defenderte o para hacer pull.
 Se guarda para ese personaje y esa build, y no cambia la rotación: no la vuelve Custom y "Restaurar" no la toca. En
-Reglas, la regla apagada dice "(apagada en la barra)". Una regla que agregues con "Situacional" marcado (en Edit),
+Reglas, la regla apagada dice "(apagada en la barra)". Con el mouse sobre una casilla ves en qué lista está su regla;
+con clic derecho, Reglas te lleva a esa lista. Una regla que agregues con "Situacional" marcado (en Edit),
 o marcada `[situacional]` en Código, trae su casilla.
 
 ## Comandos

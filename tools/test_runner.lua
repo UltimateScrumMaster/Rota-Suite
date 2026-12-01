@@ -5339,6 +5339,50 @@ local function SuiteSituational()
 end
 SuiteSituational()
 
+-- Reglas: la lista pre-pull tambien se ve (cada casilla de la barra tiene su regla a la vista)
+local function SuitePrepullBlocks()
+    print("\n[Suite] Lista pre-pull en Reglas")
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    SetBuild("frost")
+    RotaCore.Profiles:SetActiveProfile("dk_frost_pve")
+    local TB = RotaEditor.TabBlocks
+    TB:SetList("main")
+    TB.listToggleBtn:GetScript("OnClick")(TB.listToggleBtn)
+    Assert(TB.currentList == "off", "Lista: principal -> fuera del GCD")
+    TB.listToggleBtn:GetScript("OnClick")(TB.listToggleBtn)
+    Assert(TB.currentList == "prepull" and TB.listToggleBtn.text:GetText() == "Lista: pre-pull",
+        "Lista: fuera del GCD -> pre-pull")
+    TB.listToggleBtn:GetScript("OnClick")(TB.listToggleBtn)
+    Assert(TB.currentList == "main", "Lista: pre-pull -> principal")
+
+    -- Clic derecho en "Pre-pull: Army of the Dead" lleva a la lista pre-pull, donde esta la regla
+    TB:Refresh()
+    local armyCb
+    for _, cb in ipairs(TB.toggleBar.checks) do if cb.ruleId == "pre_army" then armyCb = cb end end
+    Assert(armyCb and armyCb.list == "prepull", "Barra: la casilla sabe en que lista esta su regla")
+    armyCb:SetChecked(true)
+    armyCb:GetScript("OnClick")(armyCb, "RightButton")
+    Assert(TB.currentList == "prepull" and armyCb:GetChecked(), "Barra: clic derecho muestra la lista y no cambia la casilla")
+    local shown = {}
+    for _, r in ipairs(RotaCore.Profiles:GetActiveProfile().lists.prepull) do shown[r.id] = true end
+    Assert(shown.pre_army and shown.pre_potion, "Lista pre-pull: muestra Army of the Dead y la pocion")
+
+    -- Edit: se puede mover una regla a la lista pre-pull
+    local ir = RotaCore.Profiles:GetActiveProfile()
+    TB:SetList("off")
+    local n = #ir.lists.off
+    TB:OpenEditModal(n, ir.lists.off[n])
+    TB.editModal.listBtns.prepull:GetScript("OnClick")(TB.editModal.listBtns.prepull)
+    TB:SaveModalRule()
+    ir = RotaCore.Profiles:GetActiveProfile()
+    Assert(#ir.lists.off == n - 1 and ir.lists.prepull[#ir.lists.prepull].id == "frost_off_burst_items",
+        "Edit: 'Pre-pull' mueve la regla a la lista pre-pull")
+    RotaCore.Profiles:ResetProfile("dk_frost_pve")
+    TB:SetList("main")
+    SetBuild("auto")
+end
+SuitePrepullBlocks()
+
 -- DK UH (2H): con la Gargola viva pide la pocion (antes la buscaba como hechizo y nunca salia)
 local function SuiteUH2HPotion()
     print("\n[Suite] DK UH (2H): pocion con la Gargola viva")
