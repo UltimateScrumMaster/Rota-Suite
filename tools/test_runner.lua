@@ -5558,6 +5558,41 @@ local function SuiteLocalTexts()
 end
 SuiteLocalTexts()
 
+-- tools/changelog.lua: cambios de clases del changelog de Rebuffed (sin red: pagina de ejemplo)
+local function SuiteChangelog()
+    print("\n[Suite] Changelog de Rebuffed")
+    local CL = dofile("tools/changelog.lua")
+    local j = CL.DecodeJSON('{"a":[1,2.5,"x\\n\\u00e9"],"b":{"c":true,"d":null}}')
+    Assert(j.a[2] == 2.5 and j.a[3] == "x\né" and j.b.c == true and j.b.d == nil, "Changelog: lee JSON (escapes y \\u)")
+    local function V(x) return "[0," .. x .. "]" end
+    local function L(...) return "[1,[" .. table.concat({ ... }, ",") .. "]]" end
+    local function Item(t) return V('{"text":' .. V('"' .. t .. '"') .. '}') end
+    local function Entry(date, realm, sections)
+        return V('{"date":' .. V('"' .. date .. '"') .. ',"realm":' .. V('"' .. realm .. '"') .. ',"sections":' .. sections .. '}')
+    end
+    local classes = V('{"heading":' .. V('"Classes"') .. ',"items":' .. L() .. ',"subSections":' ..
+        L(V('{"heading":' .. V('"Death Knight"') .. ',"items":' .. L(Item("[spell=49206] dura 30 s")) .. '}')) .. '}')
+    local general = V('{"heading":' .. V('"General"') .. ',"items":' ..
+        L(Item("Racials can be swapped"), Item("Druid flights use Paragon speed")) .. ',"subSections":' .. L() .. '}')
+    local props = '{"entries":' .. L(
+        Entry("2026-11-20", "frostmourne", L(classes)),
+        Entry("2026-11-27", "frostmourne", L(classes, general)),
+        Entry("2026-11-28", "gilneas", L(classes))) .. '}'
+    local html = '<x props="' .. props:gsub('"', "&quot;") .. '"></x>'
+    local entries = CL.Entries(html)
+    Assert(entries and #entries == 3, "Changelog: saca las entradas del atributo props de la pagina")
+    local rep, n = CL.Report(entries, "2026-11-24")
+    Assert(n == 1 and rep:find("## 2026%-11%-27") and not rep:find("2026%-11%-20") and not rep:find("2026%-11%-28"),
+        "Changelog: solo Frostmourne y despues de la fecha revisada")
+    Assert(rep:find("### Death Knight") and rep:find("wowhead.com/wotlk/spell=49206", 1, true),
+        "Changelog: cambios de clase con link a Wowhead")
+    Assert(rep:find("Racials can be swapped", 1, true) and not rep:find("Druid flights", 1, true),
+        "Changelog: de General solo lo que toca raciales o a todas las clases")
+    Assert(CL.Report(entries, "2026-11-27") == nil, "Changelog: al dia, sin reporte")
+    Assert(CL.SinceFromDocs():match("^%d%d%d%d%-%d%d%-%d%d$"), "Changelog: lee la fecha 'revisado hasta' de docs/REBUFFED.md")
+end
+SuiteChangelog()
+
 -- ----------------------------------------------------------------------------
 -- Brujo Affliction: proyeccion de casteo, tiempo real con celeridad y lookahead
 -- ----------------------------------------------------------------------------

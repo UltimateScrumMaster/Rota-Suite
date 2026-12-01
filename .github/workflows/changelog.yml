@@ -1,0 +1,41 @@
+# Revisa una vez por semana el changelog de Rebuffed (Frostmourne). Si hay cambios de clases posteriores a la fecha
+# "revisado hasta" de docs/REBUFFED.md, abre (o actualiza) un issue con la etiqueta "changelog". Cuando la fecha se
+# pone al dia, cierra ese issue solo. Tambien se puede correr a mano desde la pestana Actions.
+name: changelog
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"   # lunes 12:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - name: Leer el changelog
+        run: lua5.1 tools/changelog.lua --out reporte.md
+      - name: Abrir, actualizar o cerrar el issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create changelog --color FBCA04 --description "Cambios del servidor sin revisar" 2>/dev/null || true
+          abierto=$(gh issue list --label changelog --state open --json number --jq '.[0].number')
+          if [ -f reporte.md ]; then
+            if [ -n "$abierto" ]; then
+              gh issue edit "$abierto" --body-file reporte.md
+            else
+              gh issue create --title "Changelog de Rebuffed: cambios de clases sin revisar" \
+                --label changelog --body-file reporte.md
+            fi
+          elif [ -n "$abierto" ]; then
+            gh issue close "$abierto" --comment "docs/REBUFFED.md ya está al día con el changelog."
+          fi

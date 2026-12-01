@@ -81,11 +81,15 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1091 tests.
+- `lua5.1 tools/test_runner.lua`: 1098 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
 - `luacheck .`: sin advertencias.
+
+Cambios del servidor: `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog de Rebuffed posteriores a
+la fecha "revisado hasta" de `docs/REBUFFED.md`. El workflow `changelog` de GitHub lo corre cada lunes y abre un issue
+(etiqueta `changelog`) si hay algo sin revisar; se cierra solo cuando la fecha se pone al día.
 
 Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza solo esa referencia con
 `lua5.1 tools/golden.lua update <preset>`: conserva las situaciones y lista los casos que cambiaron.

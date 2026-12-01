@@ -65,6 +65,14 @@ deshabilitadas (y saltea su habilidad en el opener) al compilar.
 - **Rotaciones v1:** cada build conserva su versión anterior como `<id>_v1` (gancho al evaluador del módulo),
   usable con la casilla "Usar la rotación vieja". Se borran en la versión 2.0.0.
 
+## Changelog del servidor
+
+`tools/changelog.lua` baja https://whitemane.gg/en/changelog?type=frostmourne (los datos vienen en el atributo `props`
+del componente de la página, como JSON), se queda con las entradas del reino `frostmourne` posteriores a la fecha
+"revisado hasta" de `docs/REBUFFED.md` y arma un reporte: secciones de clases y lo que habla de raciales o de todas
+las clases. `.github/workflows/changelog.yml` lo corre los lunes y abre, actualiza o cierra un issue con la etiqueta
+`changelog`.
+
 ## Copia local (deploy.sh)
 
 `deploy.sh` copia los addons a la carpeta del juego (ruta en `WOW_ADDONS_DIR` o `.wow-addons-path`). El repo trae los

@@ -16,6 +16,8 @@ Abrí un issue con la plantilla **Rotación**. Lo más útil:
 1. Una rotación está en `RotaClass_<CLASE>/Presets.lua`, como lista de reglas (`RotaCore.Rule`).
    Funciones disponibles: `docs/FUNCIONES.md`.
 2. Fuente: guías de **Wowhead WotLK** + `docs/REBUFFED.md`. No se toman rotaciones de otras fuentes sin acuerdo.
+   Los cambios del servidor sin revisar aparecen en un issue con la etiqueta `changelog` (o con
+   `lua5.1 tools/changelog.lua`).
 3. Si tu cambio hace que la build sugiera otra cosa, `lua5.1 tools/golden.lua check` lo va a marcar. Eso es lo
    esperado: actualizá **solo esa build** con `lua5.1 tools/golden.lua update <preset_id>`. Conserva las 200
    situaciones y lista los casos que cambiaron: pegá esa lista en el PR y explicá por qué cambian (con la fuente).
