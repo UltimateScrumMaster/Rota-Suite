@@ -235,6 +235,9 @@ function Compiler:Compile(ir)
         end
     end
 
+    -- RACIAL = la racial ofensiva que esta en tu libro (en Rebuffed no depende de la raza)
+    if RotaCore.Spells and RotaCore.Spells.ResolveRacial then RotaCore.Spells:ResolveRacial() end
+
     -- Pociones, guantes y racial apagados en Opciones (State.blocked)
     if RotaCore.State and RotaCore.State.RefreshBlocked then RotaCore.State:RefreshBlocked(ir) end
     -- Burst AUTO: nombres de los cooldowns de burst de la build, para notar si el jugador tira uno a mano

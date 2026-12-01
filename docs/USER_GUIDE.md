@@ -79,6 +79,10 @@ Se abre con click derecho en el botón del minimapa o con `/rc edit`.
 
 Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación original.
 
+**Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
+el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tenés ninguna, no la pide y en el editor dice
+"Racial (no tenés)".
+
 **Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
 racial" valen para todas las builds. Sin tilde, el addon no los sugiere nunca (tampoco dentro de otras reglas, como la
 racial antes de la Gárgola).

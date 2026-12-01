@@ -5503,6 +5503,40 @@ local function SuiteEquivBuffs()
 end
 SuiteEquivBuffs()
 
+-- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
+local function SuiteRacialFromBook()
+    print("\n[Suite] Racial desde el libro de hechizos")
+    local Sp = RotaCore.Spells
+    local oldBook = {}
+    for k, v in pairs(wowmock.spellbook.spells) do oldBook[k] = v end
+    local function scan()
+        for k in pairs(Sp.bookSpells) do Sp.bookSpells[k] = nil end
+        for k in pairs(Sp.bookSpellIds) do Sp.bookSpellIds[k] = nil end
+        Sp:ScanSpellBook()
+    end
+    wowmock.setClass("Paladin", "PALADIN")
+    RotaCore.Profiles:SetActiveProfile("pal_retribution_pve")   -- la build dice Blood Fury
+    wowmock.registerSpell(26297, "Berserking")
+    wowmock.spellbook.spells[1] = 26297
+    scan()
+    Assert(Sp.racialName == "Berserking" and Sp.registered.RACIAL.name == "Berserking",
+        "Racial: Paladin undead con Berserking elegido -> RACIAL es Berserking")
+    Assert(Sp:GetInfo("RACIAL") == "Berserking", "Racial: la barra del editor muestra Berserking")
+    RotaCore.Profiles:SetActiveProfile("pal_retribution_pve")   -- recompilar no vuelve a la de la build
+    Assert(Sp.registered.RACIAL.name == "Berserking", "Racial: recompilar la build no la pisa")
+    wowmock.spellbook.spells[1] = nil
+    scan()
+    Assert(Sp.racialName == false and not Sp:HasSpell("RACIAL"), "Racial: sin racial ofensiva en el libro no se pide")
+    local bar = RotaEditor.CreateToggleBar(UIParent, 600)
+    bar:SetRules({ meta = { id = "t_rac" }, lists = { off = { { id = "x", action = "RACIAL" } } } })
+    Assert(bar.checks[1].label:GetText() == "Racial (no tenés)", "Racial: la barra dice que no tenés")
+    for k in pairs(wowmock.spellbook.spells) do wowmock.spellbook.spells[k] = nil end
+    for k, v in pairs(oldBook) do wowmock.spellbook.spells[k] = v end
+    scan()
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+end
+SuiteRacialFromBook()
+
 -- ----------------------------------------------------------------------------
 -- Brujo Affliction: proyeccion de casteo, tiempo real con celeridad y lookahead
 -- ----------------------------------------------------------------------------

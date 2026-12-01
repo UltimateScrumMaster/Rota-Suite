@@ -107,6 +107,33 @@ function Spells:ScanSpellBook()
     for k in pairs(Spells.cache) do
         Spells.cache[k] = nil
     end
+    Spells:ResolveRacial()
+end
+
+-- Racial ofensiva: en Rebuffed se elige (y se cambia cada dos semanas) sin importar la raza, asi que el alias RACIAL
+-- de cada build apunta a la que este en el libro de hechizos. Nombres por ID: anda con el cliente en cualquier idioma.
+local RACIAL_IDS = { 20572, 33702, 33697, 26297, 28730, 25046, 50613 }  -- Blood Fury x3, Berserking, Arcane Torrent x3
+
+--- Apunta RACIAL a la racial ofensiva que tenes. Spells.racialName = su nombre, false si el libro no tiene
+-- ninguna, nil si todavia no se escaneo el libro (entonces queda la de la build).
+function Spells:ResolveRacial()
+    if not next(Spells.bookSpells) then
+        Spells.racialName = nil
+        return
+    end
+    for _, id in ipairs(RACIAL_IDS) do
+        local name = (_G.GetSpellInfo and _G.GetSpellInfo(id)) or nil
+        local bookId = name and Spells.bookSpells[name]
+        if bookId then
+            local reg = Spells.registered.RACIAL
+            if not reg or reg.name ~= name or reg.defaultId ~= bookId then
+                Spells:RegisterSpell("RACIAL", name, bookId, nil, true)
+            end
+            Spells.racialName = name
+            return
+        end
+    end
+    Spells.racialName = false
 end
 
 --- Resolves a spell alias or name into the definitive SpellID to use.
@@ -286,6 +313,7 @@ function Spells:HasSpell(spellNameOrId)
 
     -- 2. String alias or canonical name
     if type(target) == "string" then
+        if target == "RACIAL" and Spells.racialName == false then return false end -- sin racial ofensiva en el libro
         local num = tonumber(target)
         if num then
             return Spells:HasSpell(num)

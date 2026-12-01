@@ -14,6 +14,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   tres pestañas: Rotación, Pantalla y Avanzado.
 - **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas, Código, IDs de hechizos y Ayuda. Lo que
   se cambia queda como rotación custom del personaje; "Restaurar" vuelve a la original.
+- **Racial según el libro de hechizos:** el alias `RACIAL` apunta a la racial ofensiva que tengas (en Rebuffed no
+  depende de la raza): Blood Fury, Berserking o Arcane Torrent.
 - **Pociones, guantes y racial:** casillas en Opciones > Rotación para no pedirlos nunca (todas las builds).
 - **Buffs equivalentes** (Opciones > Rotación, apagado por defecto): con tilde, no pide el buff de daño si tenés
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
@@ -78,7 +80,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1084 tests.
+- `lua5.1 tools/test_runner.lua`: 1089 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

@@ -44,6 +44,8 @@ local function Label(entry, seen)
         local n = Spells:GetInfo(alias)
         if n then name = n end
     end
+    -- La racial es la que tengas en el libro (Rebuffed deja elegirla): si no tenes ninguna ofensiva, decirlo
+    if alias == "RACIAL" and Spells and Spells.racialName == false then name = "Racial (no tenés)" end
     name = (LIST_PREFIX[entry.list] or "") .. name
     seen[name] = (seen[name] or 0) + 1
     if seen[name] > 1 then name = name .. " (" .. seen[name] .. ")" end

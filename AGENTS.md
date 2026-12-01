@@ -62,6 +62,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - Pociones, guantes y racial apagados en Opciones quedan en `State.blocked` (alias): `hasSpell`, `spellReady`,
   `gloves()` y `potion()` los dan por no disponibles. Una regla nueva que pida una racial con alias propio funciona sola
   si el nombre del hechizo está en `RACIAL_NAMES` (`RotaCore/State.lua`).
+- `RACIAL` no depende de la raza (Rebuffed deja elegirla): `Spells:ResolveRacial` lo apunta a la racial ofensiva del
+  libro al compilar y al escanear el libro. El `RACIAL` de `Presets.lua` es solo el valor antes de escanear.
 - Buffs equivalentes: una regla que mantiene un buff de daño acepta el de maná/defensa solo con
   `equivBuffs()` (opción apagada por defecto), p. ej. `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Con la
   opción apagada la regla tiene que dar lo mismo que antes.
