@@ -107,7 +107,12 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    ejemplo la Gárgola con haste o AP de trinkets). Hoy se tira apenas está lista. Referencia: la base de datos de Whitemane
    (https://db.whitemane.gg/en/frostmourne/browse/spell) tiene una API JSON con los hechizos y sus valores del
    servidor, pero las fichas de objetos todavía no traen el efecto "Use:" / "Equip:" de los trinkets: el vínculo
-   trinket → buff hay que sacarlo del cliente (GetItemSpell, buffs con UnitBuff) o de una tabla propia.
+   trinket → buff hay que sacarlo del cliente (GetItemSpell, buffs con UnitBuff) o de una tabla propia. Plan
+   acordado para reconocer los buffs de trinkets, en tres capas: (a) buff con el mismo nombre que el trinket
+   equipado (cubre todas las versiones de Rebuffed, por ejemplo las 4 de Meteorite Whetstone); (b) tabla propia para
+   los de otro nombre (Darkmoon Card: Greatness da "Greatness"), armada con un script que lee la base de Whitemane;
+   (c) ID del buff a mano en Opciones si no se reconoce. Los trinkets con "Use:" se miran por la ranura (13/14), como
+   WeakAuras.
 3. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
    objetivo para revisarlo).
 4. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
