@@ -1,11 +1,11 @@
-# Revisa una vez por semana el changelog de Rebuffed (Frostmourne). Si hay cambios de clases posteriores a la fecha
+# Revisa cada 2 dias el changelog de Rebuffed (Frostmourne). Si hay cambios de clases posteriores a la fecha
 # "revisado hasta" de docs/REBUFFED.md, abre (o actualiza) un issue con la etiqueta "changelog". Cuando la fecha se
 # pone al dia, cierra ese issue solo. Tambien se puede correr a mano desde la pestana Actions.
 name: changelog
 
 on:
   schedule:
-    - cron: "0 12 * * 1"   # lunes 12:00 UTC
+    - cron: "0 12 */2 * *"   # cada 2 dias (dias impares del mes), 12:00 UTC
   workflow_dispatch:
 
 permissions:

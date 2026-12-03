@@ -28,7 +28,7 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `tools/test_runner.lua` | tests (un solo script) |
 | `tools/golden.lua`, `tools/scenario.lua`, `tools/golden/` | referencias: 200 situaciones por build y lo que sugiere |
 | `deploy.sh`, `tools/local_texts.lua` | copia al juego; aplica `.textos-locales.tsv` (fuera de git) solo a esa copia |
-| `tools/changelog.lua`, `.github/workflows/changelog.yml` | cambios de clases del changelog de Rebuffed sin revisar (por pantalla; el workflow abre un issue cada lunes) |
+| `tools/changelog.lua`, `.github/workflows/changelog.yml` | cambios de clases del changelog de Rebuffed sin revisar (por pantalla; el workflow abre un issue cada 2 días) |
 | `docs/FUNCIONES.md` | funciones para escribir reglas |
 | `docs/REBUFFED.md` | cambios de clases del servidor respecto de WotLK original |
 | `PROJECT_STATE.md` | qué hace hoy el addon y qué falta |

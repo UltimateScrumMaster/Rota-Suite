@@ -90,7 +90,7 @@ Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 - `luacheck .`: sin advertencias.
 
 Cambios del servidor: `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog de Rebuffed posteriores a
-la fecha "revisado hasta" de `docs/REBUFFED.md`. El workflow `changelog` de GitHub lo corre cada lunes y abre un issue
+la fecha "revisado hasta" de `docs/REBUFFED.md`. El workflow `changelog` de GitHub lo corre cada 2 días y abre un issue
 (etiqueta `changelog`) si hay algo sin revisar; se cierra solo cuando la fecha se pone al día.
 
 Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza solo esa referencia con

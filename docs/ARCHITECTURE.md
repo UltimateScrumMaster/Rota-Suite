@@ -70,7 +70,7 @@ deshabilitadas (y saltea su habilidad en el opener) al compilar.
 `tools/changelog.lua` baja https://whitemane.gg/en/changelog?type=frostmourne (los datos vienen en el atributo `props`
 del componente de la página, como JSON), se queda con las entradas del reino `frostmourne` posteriores a la fecha
 "revisado hasta" de `docs/REBUFFED.md` y arma un reporte: secciones de clases y lo que habla de raciales o de todas
-las clases. `.github/workflows/changelog.yml` lo corre los lunes y abre, actualiza o cierra un issue con la etiqueta
+las clases. `.github/workflows/changelog.yml` lo corre cada 2 días y abre, actualiza o cierra un issue con la etiqueta
 `changelog`.
 
 ## Copia local (deploy.sh)

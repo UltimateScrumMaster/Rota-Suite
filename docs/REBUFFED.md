@@ -5,7 +5,7 @@ Fuentes:
 - Changelog Frostmourne: https://whitemane.gg/en/changelog?type=frostmourne (revisado hasta 2026-11-27)
 
 `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog posteriores a esa fecha (y el workflow
-`changelog` de GitHub lo corre cada lunes y abre un issue con la etiqueta `changelog` si hay algo). Después de pasar
+`changelog` de GitHub lo corre cada 2 días y abre un issue con la etiqueta `changelog` si hay algo). Después de pasar
 acá lo que cambia la rotación, actualizá la fecha "revisado hasta": el issue se cierra solo en la próxima corrida.
 
 Solo lo que cambia qué apretar o cuándo. Balance puro de números no está.
