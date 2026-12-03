@@ -82,6 +82,8 @@ encuentra.
 
 ## Pruebas
 
-`tools/wowmock.lua` imita la API del juego. `tools/test_runner.lua` corre los tests. `tools/golden.lua` reproduce
+`tools/wowmock.lua` imita la API del juego (runas del DK en el orden del cliente: Blood, Unholy, Frost).
+`tools/dksim.lua` juega una pelea del DK Unholy siguiendo las sugerencias, para ver cambios de opinión y DnD
+atrasado. `tools/test_runner.lua` corre los tests. `tools/golden.lua` reproduce
 200 situaciones por build (`tools/scenario.lua` arma cada una en el mock) y compara con lo grabado en
 `tools/golden/`.

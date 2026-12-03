@@ -58,8 +58,8 @@ wowmock.initRunes()
 
 -- Check default types
 Assert(GetRuneType(1) == 1 and GetRuneType(2) == 1, "Runes 1 & 2 are Blood (type 1)")
-Assert(GetRuneType(3) == 3 and GetRuneType(4) == 3, "Runes 3 & 4 are Frost (type 3)")
-Assert(GetRuneType(5) == 2 and GetRuneType(6) == 2, "Runes 5 & 6 are Unholy (type 2)")
+Assert(GetRuneType(3) == 2 and GetRuneType(4) == 2, "Runes 3 & 4 are Unholy (type 2), como en el cliente")
+Assert(GetRuneType(5) == 3 and GetRuneType(6) == 3, "Runes 5 & 6 are Frost (type 3), como en el cliente")
 
 -- Spend Rune 1 (Blood) with 0 grace
 local ok, cd, grace = wowmock.useRune(1)
@@ -1535,7 +1535,8 @@ morbState = RotaCore.State:Update(5000.0)
 Assert(morbState.aoeMode == true, "Manual AoE mode is true")
 Assert(morbEval.evaluatorMain(morbState) == "BB", "Unholy Morb suggests BB (Blood Boil) when AoE mode is active")
 
--- In Single-Target mode: suggests Blood Strike (BS) when Desolation < 10s, and Blood Boil (BB) when Desolation >= 10s
+-- Un objetivo: las runas Blood van a Blood Boil (Rebuffed: +50% con plagas) mientras Desolation aguante hasta la
+-- proxima runa Blood; Blood Strike solo para no perderla
 _G.RotaCoreDB.settings.aoeMode = false
 wowmock.clearAuras("player")
 wowmock.setAura("player", {
@@ -1546,7 +1547,19 @@ wowmock.setAura("pet", {
 })
 morbState = RotaCore.State:Update(5000.0)
 Assert(morbState.aoeMode == false, "Single-target mode active")
-Assert(morbEval.evaluatorMain(morbState) == "BS", "Unholy Morb suggests BS (Blood Strike) when Desolation < 10s")
+Assert(morbEval.evaluatorMain(morbState) == "BB", "UH Morb: Desolation 8 s y 2 runas Blood -> Blood Boil (la otra runa la refresca)")
+wowmock.clearAuras("player")
+wowmock.setAura("player", { name = "Desolation", duration = 20.0, expirationTime = 5002.0, filter = "HELPFUL" })
+morbState = RotaCore.State:Update(5000.0)
+Assert(morbEval.evaluatorMain(morbState) == "BS", "UH Morb: Desolation por caerse (2 s) -> Blood Strike")
+wowmock.clearAuras("player")
+wowmock.setAura("player", { name = "Desolation", duration = 20.0, expirationTime = 5004.0, filter = "HELPFUL" })
+wowmock.useRune(2)
+morbState = RotaCore.State:Update(5000.0)
+Assert(morbEval.evaluatorMain(morbState) ~= "BB",
+    "UH Morb: Desolation 4 s y una sola runa Blood (la otra tarda 10 s) -> no Blood Boil (esa runa es para Desolation)")
+wowmock.initRunes()
+wowmock.useRune(3); wowmock.useRune(4); wowmock.useRune(5); wowmock.useRune(6)
 
 wowmock.clearAuras("player")
 wowmock.setAura("player", {
@@ -4501,7 +4514,11 @@ st = upd()
 Assert(RotaClass_DK.EvaluateUnholy(st, false) ~= "DC", "Gargola lista y pedible -> guarda RP")
 Assert(st.isWaiting == true and st.reason == "Guardando RP para la Gargola", "Motivo: Guardando RP para la Gargola (ESPERA)")
 
--- HUD: icono de espera siempre; motivo solo en modo aprendizaje
+-- HUD: icono de espera siempre; motivo solo en modo aprendizaje (Gargola en CD: si no, pide Blood Tap y Unholy Presence)
+wowmock.triggerSpellCD(49206, 170)
+wowmock.registerSpell(45529, "Blood Tap")
+wowmock.triggerSpellCD(45529, 30)        -- y Blood Tap en CD, con poco RP: sin nada para hacer, espera
+wowmock.setPower("player", 6, 30, 130)
 RotaCore.Profiles:SetActiveProfile("dk_unholy_morb_pve")
 _G.RotaCoreDB.settings.learningMode = nil
 RotaCore:UpdateAndEvaluate(GetTime())
@@ -5306,7 +5323,7 @@ local function SuiteSituational()
     Assert(pre and pre.action == "AOTD", "Codigo: ida y vuelta conserva la lista de pre-pull")
     local garg = RotaCore.ParserLua:Parse(RotaCore.CodeGen:ProfileToLua(morb))
     local g
-    for _, r in ipairs(garg.lists.off) do if r.id == "uh_off_garg" then g = r end end
+    for _, r in ipairs(garg.lists.main) do if r.id == "uh_garg" then g = r end end
     Assert(g and g.action == "GARG", "Codigo: [accion=X] conserva la habilidad (no el primer return del codigo)")
     local sitRule = RotaCore.ParserLua:ParseRule('-- [customLua: mi_regla] [situacional] -- Mi CD\nreturn "DC"\n', "x")
     Assert(sitRule.situational == true and sitRule.note == "Mi CD", "Codigo: lee [situacional]")

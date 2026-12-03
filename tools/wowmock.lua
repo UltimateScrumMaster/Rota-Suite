@@ -87,7 +87,7 @@ end
 -- ============================================================================
 -- Standard 3.3.5a Rune Types:
 -- 1: Blood, 2: Unholy, 3: Frost, 4: Death
--- Slots: 1, 2 = Blood; 3, 4 = Frost; 5, 6 = Unholy
+-- Slots: 1, 2 = Blood; 3, 4 = Unholy; 5, 6 = Frost (como en el cliente: lo confirman las situaciones grabadas)
 
 local BASE_RUNE_CD = 10.0
 local MAX_GRACE_PERIOD = 2.5
@@ -96,10 +96,10 @@ function wowmock.initRunes()
     wowmock.runes = {
         { id = 1, defaultType = 1, currentType = 1, start = 0, duration = 0, readyAt = 0, ready = true },
         { id = 2, defaultType = 1, currentType = 1, start = 0, duration = 0, readyAt = 0, ready = true },
-        { id = 3, defaultType = 3, currentType = 3, start = 0, duration = 0, readyAt = 0, ready = true },
-        { id = 4, defaultType = 3, currentType = 3, start = 0, duration = 0, readyAt = 0, ready = true },
-        { id = 5, defaultType = 2, currentType = 2, start = 0, duration = 0, readyAt = 0, ready = true },
-        { id = 6, defaultType = 2, currentType = 2, start = 0, duration = 0, readyAt = 0, ready = true },
+        { id = 3, defaultType = 2, currentType = 2, start = 0, duration = 0, readyAt = 0, ready = true },
+        { id = 4, defaultType = 2, currentType = 2, start = 0, duration = 0, readyAt = 0, ready = true },
+        { id = 5, defaultType = 3, currentType = 3, start = 0, duration = 0, readyAt = 0, ready = true },
+        { id = 6, defaultType = 3, currentType = 3, start = 0, duration = 0, readyAt = 0, ready = true },
     }
 end
 

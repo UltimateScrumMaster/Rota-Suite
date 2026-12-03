@@ -28,6 +28,7 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `tools/test_runner.lua` | tests (un solo script) |
 | `tools/golden.lua`, `tools/scenario.lua`, `tools/golden/` | referencias: 200 situaciones por build y lo que sugiere |
 | `deploy.sh`, `tools/local_texts.lua` | copia al juego; aplica `.textos-locales.tsv` (fuera de git) solo a esa copia |
+| `tools/dksim.lua` | simulador de pelea del DK Unholy: sigue las sugerencias y mide uptime, DnD atrasado, cambios de opinión y Gárgola |
 | `tools/changelog.lua`, `.github/workflows/changelog.yml` | cambios de clases del changelog de Rebuffed sin revisar (por pantalla; el workflow abre un issue cada 2 días) |
 | `docs/FUNCIONES.md` | funciones para escribir reglas |
 | `docs/REBUFFED.md` | cambios de clases del servidor respecto de WotLK original |
@@ -72,6 +73,11 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   opción apagada la regla tiene que dar lo mismo que antes.
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
+- Lo que usa GCD va en `main` (icono grande), aunque sea un cooldown: Unholy Presence y la Gárgola en `off`
+  competían con lo que `main` ya gastaba y no salían nunca. En `off` solo lo de fuera del GCD (racial, guantes,
+  Blood Tap, ERW...).
+- Runas del DK en el cliente: slots 1-2 Blood, 3-4 Unholy, 5-6 Frost (`wowmock` y el generador del golden siguen ese
+  orden).
 - La lógica compleja de una clase va en una función del módulo registrada con `Sandbox:AddHelper` y documentada en
   `docs/FUNCIONES.md` (ej. predicción de runas del DK). Una función devuelve datos o el alias a mostrar; la
   prioridad tiene que quedar visible en las reglas.

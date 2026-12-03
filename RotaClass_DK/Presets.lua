@@ -328,7 +328,7 @@ Presets.DK_UNHOLY_PVE = {
                     local gcdRem = state.gcdRemains or 0
                     local dk = state.dk
 
-                    if state.suggestedOff == "BT" then
+                    if state.suggestedOff == "BT" or dk.wantBT then
                         state.suggestedOff = nil
                         return "BT"
                     end
@@ -358,39 +358,21 @@ Presets.DK_UNHOLY_PVE = {
                 enabled = true,
                 isBurst = true,
                 type = "customLua",
-                action = "GARG",
-                note = "Gargola: UP -> racial -> Gargoyle; Blood Presence al desaparecer",
+                action = "BF",
+                note = "Gargola: racial justo antes de invocarla (UP y la Gargola van en el icono grande)",
                 code = [[
                     local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
                     if not gargKnown then return nil end
                     local gargCD = state.spellCooldown("GARG") or 0
-                    local burstOn = state.burstMode ~= false
-
-                    -- La Gargola toma la haste en cada golpe: UP antes de invocarla y mientras vive, BP al desaparecer
+                    -- UP, Gargola y Blood Presence van en el icono grande (usan GCD). Aca: racial justo antes de la
+                    -- Gargola, ya en Unholy Presence
                     local hasUP = state.hasBuff("Unholy Presence", "player") or (state.buffRemaining("Unholy Presence", "player") > 0)
-                    -- 1. Gargoyle listo (rp >= 60, Desolation activa): entrar en UP -> racial -> GARG
-                    if burstOn and gargCD <= 0 and state.power >= 60 and state.dk.hasDesolation then
-                        if not hasUP then
-                            if state.canCastRunes(0, 0, 1) then
-                                return "UP"
-                            end
-                            return nil
-                        end
+                    if state.burstMode ~= false and gargCD <= (state.gcdRemains or 0) + 0.1 and state.power >= 60 and hasUP
+                        and state.inCombat then
                         if state.spellReady("BF") then
                             return "BF"
                         elseif state.spellReady("RACIAL") then
                             return "RACIAL"
-                        end
-                        return "GARG"
-                    end
-
-                    -- 2. Gargoyle ya desaparecio (CD <= 150): volver a Blood Presence
-                    if gargCD > 0 and gargCD <= 150 and hasUP then
-                        if state.canCastRunes(1, 0, 0) then
-                            return "BP"
-                        end
-                        if (state.spellCooldown("BT") or 0) <= 0 then
-                            return "BT"
                         end
                     end
                     return nil
@@ -537,6 +519,36 @@ local function Migrate(p, main, off)
     return v1
 end
 
+-- Gargola en el icono grande: Unholy Presence y Summon Gargoyle usan GCD (y UP una runa Unholy). En el icono chico
+-- competian con lo que el grande ya estaba gastando y la Gargola no salia nunca.
+local GARG_MAIN = {
+    R("uh_garg", "GARG", "Gargola lista (60 RP, plagas firmes): Unholy Presence y Summon Gargoyle", [[
+local u = unholy()
+if burst() and known("GARG") and u.gargCD <= gcd() + 0.1 and not u.gargBlocked and power() >= 60 then
+    if not dk.hasUnholyPresence then
+        say("Gargola lista: cambiar a Unholy Presence")
+        if canCast(0, 0, 1) then return "UP" end
+        if u.btGain and runeDeficit(0, 0, 1) == 1 then return bloodTapFor("UP") end
+        if runeWait("unholy") <= 1.5 then return wait("UP", runeWait("unholy")) end
+        say(nil)
+    else
+        say("Gargola: invocar")
+        return "GARG"
+    end
+end
+]]),
+    R("uh_garg_bp", "BP", "Gargola terminada: volver a Blood Presence (var gargBackToBP)", [[
+local gargCD = known("GARG") and cd("GARG") or 999
+if var("gargBackToBP", 1) ~= 0 and dk.hasUnholyPresence and known("GARG") and gargCD > 0 and gargCD <= 150
+    and combat() then
+    say("La Gargola ya no esta: volver a Blood Presence")
+    if canCast(1, 0, 0) then return "BP" end
+    if bloodTapReady() and runeDeficit(1, 0, 0) == 1 and runeWait("blood") > 0.8 then return bloodTapFor("BP") end
+    say(nil)
+end
+]]),
+}
+
 local UNHOLY_MAIN = {
     R("uh_aoe_dnd", "DND", "AoE: Death and Decay antes que las plagas", [[
 local u = unholy()
@@ -576,6 +588,7 @@ if u.hasBS and u.desOK and u.desRem - gcd() <= 2.0 then
     say(nil)
 end
 ]]),
+    GARG_MAIN,
     R("uh_dnd", "DND", "Death and Decay apenas esta disponible", [[
 local u = unholy()
 if u.hasDND and u.dndCD <= gcd() + 0.1 then
@@ -596,8 +609,8 @@ end
     R("uh_aoe", "PEST", "AoE: Pestilence para esparcir (o refrescar con Glyph of Disease) > Blood Boil > relleno", [[
 if not aoe() then return nil end
 local u = unholy()
-if dk.hasFrostFever and dk.hasBloodPlague and known("PEST") and canCast(1, 0, 0) then
-    local needSpread
+local needSpread = false
+if dk.hasFrostFever and dk.hasBloodPlague and known("PEST") then
     local plates = aoePlateCount or 0
     if plates > 0 then
         needSpread = plates > (dk.aoeDiseasedCount or 0)
@@ -605,9 +618,12 @@ if dk.hasFrostFever and dk.hasBloodPlague and known("PEST") and canCast(1, 0, 0)
         local lastPest = lastPestilence()
         needSpread = lastPest == 0 or (now - lastPest) > 20
     end
-    local refresh = dk.hasGlyphOfDisease == true and u.safeB and (u.ffRem - gcd() < 8.0 or u.bpRem - gcd() < 8.0)
-    if needSpread then say("Esparcir plagas"); return "PEST" end
-    if refresh then say("Refrescar plagas (Glyph of Disease)"); return "PEST" end
+end
+if needSpread and canCast(1, 0, 0) then say("Esparcir plagas"); return "PEST" end
+if dk.hasGlyphOfDisease == true and known("PEST") and u.safeB and canCast(1, 0, 0)
+    and (u.ffRem - gcd() < 8.0 or u.bpRem - gcd() < 8.0) then
+    say("Refrescar plagas (Glyph of Disease)")
+    return "PEST"
 end
 if u.hasBB and u.safeB and canCast(1, 0, 0) then say("Blood Boil (AoE)"); return "BB" end
 if u.isSS then
@@ -619,7 +635,8 @@ if u.safeU and canCast(0, 0, 1) and u.uFree > 0 then
     if u.gfUsable and u.gfRem - gcd() <= 10 and u.keepU then return "GF" end
     if u.hasPS then return "PS" end
 end
-if u.btGain and not u.btReserved and u.hasBB and u.dndCD > 3 then return bloodTapFor("BB") end
+-- Blood Tap para lo que se va a pedir con esa runa: Pestilence si faltan plagas en el grupo, si no Blood Boil
+if u.btGain and not u.btReserved and u.hasBB and u.dndCD > 3 then return bloodTapFor(needSpread and "PEST" or "BB") end
 if u.hasDC and power() >= 40 and power() - 40 >= u.rpFloor and u.dndIn > gcd() + 0.8 then return "DC" end
 if known("HOW") and cd("HOW") <= gcd() and u.dndIn > gcd() + 1.0 then say("Horn of Winter (relleno)"); return "HOW" end
 say("Esperando runas")
@@ -661,12 +678,15 @@ else
     end
 end
 ]]),
-    R("uh_blood", "BS", "Runas Blood: Blood Strike (Desolation < 10 s o sin Unholy Might), si no Blood Boil", [[
+    R("uh_blood", "BB", "Runas Blood: Blood Boil; Blood Strike solo si Desolation se cae antes de la proxima runa Blood", [[
 local u = unholy()
 if u.safeB and canCast(1, 0, 0) then
-    if u.hasBS and (u.desRem - gcd() < 10.0 or (dk.umRemaining or 0) <= 0) then return "BS" end
+    -- Blood Boil pega mas (Rebuffed: +50% con plagas); Desolation se refresca con la runa Blood que viene
+    local desSafe = (not u.hasBS) or (not u.desOK)
+        or (u.desRem - gcd() > 2.5 and keepsRune("blood", u.desRem - gcd() - 2.5))
+    if u.hasBB and desSafe then say("Blood Boil (Desolation firme)"); return "BB" end
+    if u.hasBS then say("Blood Strike para no perder Desolation"); return "BS" end
     if u.hasBB then return "BB" end
-    if u.hasBS then return "BS" end
 end
 ]]),
     R("uh_bt", "GF", "Blood Tap: runa extra para Ghoul Frenzy o Blood Boil / Blood Strike", [[
@@ -674,7 +694,7 @@ local u = unholy()
 if u.btGain and not u.btReserved then
     if u.gfUsable and u.gfRem < 14 and not u.reserveU then return bloodTapFor("GF") end
     if u.dndCD > 3 then
-        if u.hasBS and u.desRem - gcd() < 10.0 then return bloodTapFor("BS") end
+        if u.hasBS and u.desOK and u.desRem - gcd() < 5.0 then return bloodTapFor("BS") end
         if u.hasBB then return bloodTapFor("BB") end
     end
 end
@@ -706,30 +726,10 @@ return wait("IT")
 }
 
 local UNHOLY_OFF = {
-    R("uh_off_bp", "BP", "Gargola terminada: volver a Blood Presence (var gargBackToBP)", [[
-local gargCD = known("GARG") and cd("GARG") or 999
-if var("gargBackToBP", 1) ~= 0 and dk.hasUnholyPresence and known("GARG") and gargCD > 0 and gargCD <= 150
-    and combat() then
-    if canCast(1, 0, 0) then return "BP" end
-    if bloodTapReady() and runeDeficit(1, 0, 0) == 1 and runeWait("blood") > 0.8 then return "BT" end
-end
-]]),
-    R("uh_off_garg", "GARG", "Gargola: Unholy Presence > racial > Gargola (con plagas firmes)", [[
-local gargCD = known("GARG") and cd("GARG") or 999
-local dmin = 0
-if dk.hasFrostFever and dk.hasBloodPlague then dmin = math.min(dk.ffRemaining, dk.bpRemaining) end
-if burst() and known("GARG") and gargCD <= gcd() + 0.1 and power() >= 60 and combat()
-    and (dmin >= 4.5 or dk.hasUnholyPresence or longFight()) then
-    if not dk.hasUnholyPresence then
-        if canCast(0, 0, 1) then return "UP" end
-        if bloodTapReady() and runeDeficit(0, 0, 1) == 1 and runeWait("unholy") > 0.8 and runes.bloodReady == 0 then
-            return "BT"
-        end
-        return false
-    end
+    R("uh_off_garg", "BF", "Gargola: racial justo antes de invocarla (ya en Unholy Presence)", [[
+if burst() and known("GARG") and cd("GARG") <= gcd() + 0.1 and power() >= 60 and dk.hasUnholyPresence and combat() then
     if spellReady("BF") then return "BF" end
     if spellReady("RACIAL") then return "RACIAL" end
-    return "GARG"
 end
 ]]),
     R("uh_off_bt", "BT", "Blood Tap pedido por la lista principal", [[
@@ -804,6 +804,7 @@ if dk.bpRemaining - gcd() <= 2.0 and (runes.unholyReady > 0 or runes.deathReady 
     R("u2h_desolation", "BS", "Desolation: Blood Strike con <= 3 s", [[
 if dk.desolationRemaining - gcd() <= 3.0 and canCastRunes(1, 0, 0) and known("BS") then return "BS" end
 ]]),
+    GARG_MAIN,
     R("u2h_ss", "SS", "Scourge Strike", [[
 if canCastRunes(0, 1, 1) and known("SS") then return "SS" end
 ]]),

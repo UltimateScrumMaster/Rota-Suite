@@ -187,7 +187,7 @@ local function Generate(preset, index)
 
     if meta.class == "DEATHKNIGHT" then
         sc.runes = {}
-        local base = { 1, 1, 3, 3, 2, 2 }
+        local base = { 1, 1, 2, 2, 3, 3 } -- Blood, Unholy, Frost: el orden de los slots en el cliente
         for slot = 1, 6 do
             sc.runes[slot] = { type = Chance(0.25) and 4 or base[slot], rem = Chance(0.5) and 0 or Dec(0.1, 9.9) }
         end

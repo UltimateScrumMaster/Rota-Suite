@@ -83,11 +83,15 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1105 tests.
+- `lua5.1 tools/test_runner.lua`: 1107 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
 - `luacheck .`: sin advertencias.
+
+Simulador del DK Unholy: `lua5.1 tools/dksim.lua dk_unholy_morb_pve 120 st jefe auto` juega una pelea siguiendo las
+sugerencias y mide uptime de plagas / Desolation / Ghoul Frenzy, segundos de DnD atrasado, cambios de opinión sin
+apretar nada y cuándo sale la Gárgola (`aoe` / `normal` / `on|off`, `--log` para ver cada GCD).
 
 Cambios del servidor: `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog de Rebuffed posteriores a
 la fecha "revisado hasta" de `docs/REBUFFED.md`. El workflow `changelog` de GitHub lo corre cada 2 días y abre un issue
@@ -99,19 +103,21 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 ## Pendiente
 
 1. Feedback de las clases que el autor no juega.
-2. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
+2. Sincronizar cooldowns con buffs (idea del dueño): que el burst espere los procs y trinkets que convienen (por
+   ejemplo la Gárgola con haste o AP de trinkets). Hoy se tira apenas está lista.
+3. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
    objetivo para revisarlo).
-3. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
+4. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
    equivalentes (Mage Armor, Demon Armor).
-4. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
+5. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
-5. Ver en el cliente el panel de opciones (casillas nuevas de Rotación), la barra de situacionales del editor y la
+6. Ver en el cliente el panel de opciones (casillas nuevas de Rotación), la barra de situacionales del editor y la
    mini-barra con el botón Burst más ancho, y ajustar lo que haga falta.
-6. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
+7. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
    (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.
-7. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo
+8. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo
    toggle.
-8. Ajustar los pre-pull de las clases que el autor no juega con el feedback de quienes las juegan.
-9. Partes avanzadas de las guías que todavía no están: bearweaving del Druida Feral, renovar Savage Roar antes de
+9. Ajustar los pre-pull de las clases que el autor no juega con el feedback de quienes las juegan.
+10. Partes avanzadas de las guías que todavía no están: bearweaving del Druida Feral, renovar Savage Roar antes de
    tiempo, Lock and Load "434" del Cazador Survival, Shadowflame del Brujo, Corruption en movimiento (Destruction),
    openers por clase.
