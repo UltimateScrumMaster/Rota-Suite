@@ -10,7 +10,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Mini-barra:** build activa, modo AoE (automático / siempre / nunca), Burst (ON / AUTO = solo contra jefes /
   OFF) y botón de opciones.
 - **Opciones:** un solo panel, el mismo desde el botón del minimapa y desde Interfaz > AddOns > Rota Suite, con
-  tres pestañas: Rotación, Pantalla y Avanzado.
+  cuatro pestañas: Rotación, Pantalla, Avanzado y Esperar buffs.
 - **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas (listas principal, fuera del GCD y
   pre-pull), Código, IDs de hechizos y Ayuda. Lo que se cambia queda como rotación custom del personaje; "Restaurar"
   vuelve a la original.
@@ -21,13 +21,16 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Buffs equivalentes** (Opciones > Rotación, apagado por defecto): marcada, no pide el buff de daño si tenés
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
   the Viper (Cazador).
+- **Esperar buffs** (Opciones > Esperar buffs, apagado por defecto): antes de la Gárgola, espera hasta 5 s un buff
+  elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
+  la tira ya. Aprende solo el tiempo mínimo entre procs.
 - **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción: si tirás uno a
   mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
   detector.
 - **Habilidades situacionales:** arriba de Reglas y de Código del editor, una casilla por cada habilidad de burst o
-  situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere. Clic derecho en una casilla
-  lleva a la lista donde está su regla. Se
-  guarda por personaje y build, sin volver Custom la rotación.
+  situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere.
+  Clic derecho en una casilla lleva a la lista donde está su regla. Se guarda por personaje y build, sin volver
+  Custom la rotación.
 - **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad.
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
   vez por chat al entrar en combate.
@@ -83,7 +86,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1107 tests.
+- `lua5.1 tools/test_runner.lua`: 1125 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -91,7 +94,8 @@ Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
 Simulador del DK Unholy: `lua5.1 tools/dksim.lua dk_unholy_morb_pve 120 st jefe auto` juega una pelea siguiendo las
 sugerencias y mide uptime de plagas / Desolation / Ghoul Frenzy, segundos de DnD atrasado, cambios de opinión sin
-apretar nada y cuándo sale la Gárgola (`aoe` / `normal` / `on|off`, `--log` para ver cada GCD).
+apretar nada y cuándo sale la Gárgola (`aoe` / `normal` / `on|off`, `--log` para ver cada GCD, `--esperar` con
+Esperar buffs prendido).
 
 Cambios del servidor: `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog de Rebuffed posteriores a
 la fecha "revisado hasta" de `docs/REBUFFED.md`. El workflow `changelog` de GitHub lo corre cada 2 días y abre un issue
@@ -103,24 +107,18 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 ## Pendiente
 
 1. Feedback de las clases que el autor no juega.
-2. Sincronizar cooldowns con buffs (idea del dueño): que el burst espere los procs y trinkets que convienen (por
-   ejemplo la Gárgola con haste o AP de trinkets). Hoy se tira apenas está lista. Referencia: la base de datos de Whitemane
-   (https://db.whitemane.gg/en/frostmourne/browse/spell) tiene una API JSON con los hechizos y sus valores del
-   servidor, pero las fichas de objetos todavía no traen el efecto "Use:" / "Equip:" de los trinkets: el vínculo
-   trinket → buff hay que sacarlo del cliente (GetItemSpell, buffs con UnitBuff) o de una tabla propia. Plan
-   acordado para reconocer los buffs de trinkets, en tres capas: (a) buff con el mismo nombre que el trinket
-   equipado (cubre todas las versiones de Rebuffed, por ejemplo las 4 de Meteorite Whetstone); (b) tabla propia para
-   los de otro nombre (Darkmoon Card: Greatness da "Greatness"), armada con un script que lee la base de Whitemane;
-   (c) ID del buff a mano en Opciones si no se reconoce. Los trinkets con "Use:" se miran por la ranura (13/14), como
-   WeakAuras.
+2. Esperar buffs, siguientes pasos: usar `alignWait` en los cooldowns de otras clases (Avenging Wrath, Death Wish...),
+   armar la tabla propia con un script que lea la base de datos de Whitemane (API JSON con los hechizos; las fichas de
+   objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
 3. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
    objetivo para revisarlo).
 4. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
    equivalentes (Mage Armor, Demon Armor).
 5. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
-6. Ver en el cliente el panel de opciones (casillas nuevas de Rotación), la barra de situacionales del editor y la
-   mini-barra con el botón Burst más ancho, y ajustar lo que haga falta.
+6. Ver en el cliente el panel de opciones (casillas nuevas de Rotación y la pestaña Esperar buffs), la barra de
+   situacionales del editor, el tercer destino "Pre-pull" de Edit y la mini-barra con el botón Burst más ancho, y
+   ajustar lo que haga falta.
 7. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
    (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.
 8. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo

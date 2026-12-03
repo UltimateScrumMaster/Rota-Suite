@@ -340,6 +340,7 @@ dofile("RotaCore/Profiles.lua")
 dofile("RotaCore/Snapshot.lua")
 dofile("RotaCore/Glyphs.lua")
 dofile("RotaCore/Prepull.lua")
+dofile("RotaCore/BuffWait.lua")
 dofile("RotaCore/UI.lua")
 dofile("RotaCore/RotaCore.lua")
 dofile("RotaClass_DK/RotaClass_DK.lua")
@@ -5563,6 +5564,80 @@ local function SuiteEquivBuffs()
     wowmock.setClass("Death Knight", "DEATHKNIGHT")
 end
 SuiteEquivBuffs()
+
+-- Esperar buffs antes de un cooldown largo (RotaCore/BuffWait.lua)
+local function SuiteBuffWait()
+    print("\n[Suite] Esperar buffs")
+    local BW = RotaCore.BuffWait
+    local list = BW.Parse("Unholy Strength; 71401, 71541 ;  ")
+    Assert(#list == 2 and list[1].name == "Unholy Strength" and list[2].ids[71401] and list[2].ids[71541],
+        "Lista: un nombre, o varios IDs separados por coma ('es uno de estos')")
+
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    wowmock.clearAuras("player")
+    local t = 7000
+    wowmock.setTime(t)
+    _G.RotaCoreDB.charBuffWait = nil
+    BW:SetText("Unholy Strength; 71401, 71541")
+    Assert(BW:Wait("GARG", t) == 0, "Apagado por defecto: no espera")
+    BW:SetEnabled(true)
+    Assert(math.abs(BW:Wait("GARG", t) - 5) < 0.01, "Prendido, sin el buff: espera hasta 5 s")
+    for x = 0.5, 1.5, 0.5 do BW:Wait("GARG", t + x) end   -- la regla pregunta en cada tick
+    Assert(math.abs(BW:Wait("GARG", t + 2) - 3) < 0.01, "La espera baja con el tiempo")
+    for x = 2.5, 4.5, 0.5 do BW:Wait("GARG", t + x) end
+    Assert(BW:Wait("GARG", t + 5.2) == 0, "Al pasar el maximo, usarlo igual")
+    Assert(BW:Wait("GARG", t + 5.4) == 0, "Despues del maximo no vuelve a esperar mientras siga listo")
+    Assert(math.abs(BW:Wait("GARG", t + 200) - 5) < 0.01, "La proxima vez (mas de 1 s sin preguntar) es una espera nueva")
+
+    -- El buff aparece: por nombre o por uno de los IDs
+    wowmock.setTime(t + 201)
+    wowmock.setAura("player", { name = "Unholy Strength", duration = 15 })
+    BW:Scan(t + 201)
+    Assert(BW:Wait("GARG", t + 201) == 0, "Con el buff (por nombre): usarlo ya")
+    wowmock.clearAuras("player")
+    wowmock.setAura("player", { name = "Icy Rage", duration = 15, spellId = 71541 })
+    BW:Scan(t + 202)
+    Assert(BW:Wait("GARG", t + 202) == 0, "Con el buff (uno de los IDs): usarlo ya")
+
+    -- Aprende el tiempo minimo entre procs: si no puede llegar, no espera
+    BW:SetText("Greatness")
+    BW:SetEnabled(true)
+    wowmock.clearAuras("player")
+    wowmock.setAura("player", { name = "Greatness", duration = 15 }); BW:Scan(t + 300)
+    wowmock.clearAuras("player"); BW:Scan(t + 315)
+    wowmock.setAura("player", { name = "Greatness", duration = 15 }); BW:Scan(t + 345)
+    wowmock.clearAuras("player"); BW:Scan(t + 360)
+    Assert(math.abs(BW.entries[1].icd - 45) < 0.01, "Aprende el tiempo minimo entre procs mirando el buff (45 s)")
+    Assert(BW:Wait("GARG", t + 365) == 0, "El trinket todavia no puede procar: no espera")
+    Assert(BW:Wait("GARG", t + 392) > 0, "Ya puede procar: espera")
+
+    -- Regla de la Gargola: con la opcion, espera mostrando la Gargola; con el buff, la pide
+    BW:SetText("Unholy Strength")
+    wowmock.clearAuras("player")
+    local rule
+    for _, r in ipairs(RotaCore.Profiles.presets.dk_unholy_morb_pve.lists.main) do if r.id == "uh_garg" then rule = r end end
+    Assert(rule and rule.code:find("alignWait", 1, true), "La regla de la Gargola pregunta alignWait")
+    BW:SetEnabled(false)
+    _G.RotaCoreDB.charBuffWait = nil
+    -- Opciones: pestana, casilla, agregar de la tabla y de los buffs actuales
+    local opt = RotaCore.Options.panel
+    Assert(opt.waitCb and not opt.waitCb:GetChecked(), "Opciones: casilla 'Esperar un buff' apagada por defecto")
+    opt.waitCb:SetChecked(true); opt.waitCb:GetScript("OnClick")(opt.waitCb)
+    Assert(BW:Config().on == true, "Opciones: la casilla prende la espera")
+    wowmock.setAura("player", { name = "Unholy Strength", duration = 15 })
+    opt.AddCurrentBuff("Unholy Strength")
+    Assert(BW:Config().text == "Unholy Strength" and opt.waitEdit:GetText() == "Unholy Strength",
+        "Opciones: agregar de mis buffs actuales")
+    opt.AddCurrentBuff("Unholy Strength")
+    Assert(BW:Config().text == "Unholy Strength", "Opciones: no repite")
+    opt.waitEdit:SetText("Paragon; 60229")
+    opt.waitEdit:GetScript("OnEnterPressed")(opt.waitEdit)
+    Assert(#BW.entries == 2 and BW.entries[2].ids[60229], "Opciones: escribir la lista a mano (nombre o IDs)")
+    wowmock.clearAuras("player")
+    _G.RotaCoreDB.charBuffWait = nil
+    BW:Reload()
+end
+SuiteBuffWait()
 
 -- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
 local function SuiteRacialFromBook()

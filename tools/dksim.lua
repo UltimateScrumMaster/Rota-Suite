@@ -8,7 +8,7 @@
 --   - uptime de Frost Fever, Blood Plague, Desolation y Ghoul Frenzy; usos de cada habilidad; Gargola.
 -- Modelo simple (sin haste ni procs, GCD 1.5 / 1.0 en Unholy Presence, runas de 10 s con 2.5 s de gracia).
 --
--- Uso: lua5.1 tools/dksim.lua [preset] [segundos] [st|aoe] [jefe|normal] [burst on|auto|off] [--log]
+-- Uso: lua5.1 tools/dksim.lua [preset] [segundos] [st|aoe] [jefe|normal] [burst on|auto|off] [--log] [--esperar]
 --   lua5.1 tools/dksim.lua dk_unholy_morb_pve 120 st jefe auto
 --   lua5.1 tools/dksim.lua dk_unholy_morb_pve 60 aoe normal on --log
 
@@ -25,8 +25,11 @@ local DURATION = tonumber(cli[2]) or 120
 local AOE = cli[3] == "aoe"
 local BOSS = cli[4] ~= "normal"
 local BURST = (cli[5] or "on"):upper()
-local LOG = false
-for _, a in ipairs(cli) do if a == "--log" then LOG = true end end
+local LOG, WAITBUFF = false, false
+for _, a in ipairs(cli) do
+    if a == "--log" then LOG = true end
+    if a == "--esperar" then WAITBUFF = true end -- Esperar buffs prendido con "Unholy Strength" (el sim no tiene procs)
+end
 local BUILD = { dk_unholy_morb_pve = "unholy_morb", dk_unholy_dw_ss_pve = "unholy_dw_ss", dk_unholy_2h_pve = "unholy_2h",
     dk_frost_pve = "frost" }
 
@@ -85,6 +88,7 @@ db.settings.burstMode = (BURST == "AUTO" and "AUTO") or (BURST ~= "OFF")
 SetBuild(BUILD[PRESET] or "auto")
 RC.State:ScanTalentsAndGlyphs()
 RC.Profiles:SetActiveProfile(PRESET)
+if WAITBUFF then RC.BuffWait:SetText("Unholy Strength"); RC.BuffWait:SetEnabled(true) end
 
 local function now() return wm.now end
 local function rp() return wm.power.player[6] or 0 end

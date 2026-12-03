@@ -8,7 +8,8 @@ clase (puedes copiar todas: solo se usa la de tu clase). Entra al juego o escrib
 ## Qué ves en pantalla
 
 - **Icono grande:** la próxima habilidad que conviene usar (las que pasan por el GCD).
-- **Icono chico:** cooldowns y habilidades fuera del GCD (Gárgola, Tiger's Fury, guantes, racial...).
+- **Icono chico:** habilidades fuera del GCD (Tiger's Fury, Blood Tap, guantes, racial...). Los cooldowns largos que
+  usan el GCD, como la Gárgola o Avenging Wrath, salen en el icono grande.
 - **Espiral y segundos sobre el icono:** esa habilidad todavía no está lista, pero viene (runas, energía, cooldown).
 - **Mini-barra debajo:**
   - **Build:** la rotación que estás usando. Clic para cambiarla (es la misma que en Opciones); con el mouse encima
@@ -63,6 +64,7 @@ Es el mismo panel en los tres casos.
 | Rotación | build, modo AoE, cooldowns largos (ON / AUTO / OFF), qué hacer si usas uno a mano en AUTO, pedir pociones / guantes / racial, buffs equivalentes, mostrar el motivo de cada sugerencia, editar rotación, usar la rotación vieja, glifos de la build |
 | Pantalla | bloquear iconos, botón del minimapa, botón Pre-Pull, dónde va el icono de cooldowns, tamaño, volver al centro |
 | Avanzado | herramientas de diagnóstico, cómo se cuentan los enemigos, grabación para los tests |
+| Esperar buffs | esperar un buff antes de un cooldown largo, espera máxima, buffs a esperar |
 
 Si la build elegida necesita un hechizo de talento que no tienes (por ejemplo UH Morb+SS sin Scourge Strike), el
 addon avisa una vez por el chat al entrar en combate.
@@ -79,6 +81,23 @@ la racial antes de la Gárgola).
 defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
+
+## Esperar buffs
+
+En Opciones > Esperar buffs (apagado por defecto). Antes de un cooldown largo que copia tu poder de ataque al
+usarlo (hoy: la Gárgola del DK Unholy), el addon puede esperar unos segundos a que aparezca un buff tuyo, por
+ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
+
+- Si el buff ya está, usa el cooldown ya. Si no puede llegar a tiempo (el trinket todavía no puede volver a
+  activarse) o pasa la espera máxima (5 s recomendado), lo usa igual. Si no reconoce el buff, no espera.
+- Mientras espera, el icono grande muestra el cooldown con la espiral y los segundos.
+- Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
+  es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
+  mis buffs actuales". Los IDs se pueden buscar en https://db.whitemane.gg/en/frostmourne/browse/spell.
+- El tiempo mínimo entre activaciones de cada buff se aprende solo, mirando cuándo aparece.
+
+La ganancia es chica (de 0 a 1% del daño de la Gárgola en una simulación de 2000 peleas) y esperar mucho la
+pierde, porque atrasa la Gárgola siguiente: por eso la espera es corta.
 
 ## Editor de rotaciones
 

@@ -795,8 +795,89 @@ function Options:Init()
     local rotHelp = Help("Build: la rotación que usas (AUTO la elige por tus talentos). AoE AUTO cuenta los enemigos solo. "
         .. "Cooldowns largos AUTO: solo contra jefes. Las reglas de la rotación se cambian en Editar rotación.")
     local screenHelp = Help("Para mover los iconos: desmarca Bloquear y arrástralos. \"Icono de cooldowns\" elige dónde "
-        .. "aparecen Gárgola, guantes, racial y demás.")
+        .. "aparecen guantes, racial, Blood Tap y demás habilidades fuera del GCD.")
     local advHelp = Help("Para diagnosticar problemas. Para jugar no hace falta tocar nada de aquí.")
+
+    -- Esperar buffs (RotaCore/BuffWait.lua): antes de un cooldown largo, unos segundos por un buff elegido
+    local BW = RotaCore.BuffWait
+    local waitHelp = Help("Antes de un cooldown largo que copia tu poder de ataque al usarlo (hoy: la Gárgola del DK "
+        .. "Unholy), el addon puede esperar unos segundos a que aparezca un buff tuyo. Si el buff ya está, lo usa "
+        .. "ya; si no puede llegar a tiempo o pasa el máximo, lo usa igual. Si no reconoce el buff, no espera.")
+    local waitCb = MakeCheck("RotaOptionsBuffWaitCb", "Esperar un buff antes del cooldown largo", waitHelp, -8,
+        function() return BW and BW:Config().on end,
+        function(val) if BW then BW:SetEnabled(val) end end)
+    StyleCheck(waitCb)
+    local waitMaxLabel, waitMaxDropDown = MakeDropDown("RotaOptionsBuffWaitMax", "Espera máxima:", "TOPLEFT", waitCb,
+        "BOTTOMLEFT", 0, -12, {
+            { text = "3 segundos", value = 3 }, { text = "5 segundos (recomendado)", value = 5 },
+            { text = "8 segundos", value = 8 }, { text = "10 segundos", value = 10 },
+        }, function() return BW and BW:Config().max or 5 end,
+        function(val) if BW then BW:SetMax(val) end end)
+    local waitListLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    waitListLabel:SetFontObject(GameFontNormal)
+    waitListLabel:SetText("Buffs a esperar, separados por punto y coma: un nombre, o uno o más IDs separados por coma")
+    local waitEdit = _G.CreateFrame("EditBox", "RotaOptionsBuffWaitEdit", panel)
+    waitEdit:SetSize(520, 22)
+    waitEdit:SetAutoFocus(false)
+    if waitEdit.SetFontObject and _G.GameFontHighlightSmall then waitEdit:SetFontObject(_G.GameFontHighlightSmall) end
+    if waitEdit.SetTextInsets then waitEdit:SetTextInsets(6, 6, 2, 2) end
+    if waitEdit.SetBackdrop then
+        waitEdit:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, tileSize = 8, edgeSize = 8,
+            insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+        waitEdit:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
+    end
+    local function SaveWaitText()
+        if BW then BW:SetText(waitEdit:GetText()) end
+        if panel.RefreshBuffWait then panel.RefreshBuffWait() end
+    end
+    waitEdit:SetScript("OnEnterPressed", function(eb) SaveWaitText(); eb:ClearFocus() end)
+    waitEdit:SetScript("OnEditFocusLost", SaveWaitText)
+    waitEdit:SetScript("OnEscapePressed", function(eb) eb:ClearFocus() end)
+    local waitStatus = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    waitStatus:SetJustifyH("LEFT")
+    waitStatus:SetWidth(560)
+    -- Agregar de la tabla propia
+    local knownOpts = {}
+    for _, k in ipairs((BW and BW.KNOWN) or {}) do knownOpts[#knownOpts + 1] = { text = k.label, value = k.text } end
+    local waitKnownLabel, waitKnownDropDown = MakeDropDown("RotaOptionsBuffWaitKnown", "Agregar de la tabla:",
+        "TOPLEFT", waitStatus, "BOTTOMLEFT", 0, -14, knownOpts, function() return nil end,
+        function(val) if BW then BW:Add(val) end; if panel.RefreshBuffWait then panel.RefreshBuffWait() end end)
+    -- Agregar de los buffs que tenes ahora (la lista se arma al abrir el desplegable)
+    local waitCurLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    waitCurLabel:SetFontObject(GameFontNormal)
+    waitCurLabel:SetText("Agregar de mis buffs actuales:")
+    local waitCurDropDown = _G.CreateFrame("Frame", "RotaOptionsBuffWaitCurrent", panel, "UIDropDownMenuTemplate")
+    waitCurDropDown:SetPoint("LEFT", waitCurLabel, "RIGHT", 4, -2)
+    if _G.UIDropDownMenu_SetWidth then _G.UIDropDownMenu_SetWidth(waitCurDropDown, 200) end
+    if _G.UIDropDownMenu_SetText then _G.UIDropDownMenu_SetText(waitCurDropDown, "elegir...") end
+    local function AddCurrent(name)
+        if BW then BW:Add(name) end
+        if panel.RefreshBuffWait then panel.RefreshBuffWait() end
+    end
+    panel.AddCurrentBuff = AddCurrent
+    if _G.UIDropDownMenu_Initialize then
+        _G.UIDropDownMenu_Initialize(waitCurDropDown, function(_, level)
+            for _, b in ipairs(BW and BW.Current() or {}) do
+                local info = _G.UIDropDownMenu_CreateInfo and _G.UIDropDownMenu_CreateInfo() or {}
+                info.text = b.id and (b.name .. " (" .. b.id .. ")") or b.name
+                info.notCheckable = true
+                info.func = function() AddCurrent(b.name) end
+                if _G.UIDropDownMenu_AddButton then _G.UIDropDownMenu_AddButton(info, level) end
+            end
+        end)
+    end
+    function panel.RefreshBuffWait()
+        if not BW then return end
+        local cfg = BW:Config()
+        waitEdit:SetText(cfg.text or "")
+        local n, active, now = #BW.entries, 0, (_G.GetTime and _G.GetTime()) or 0
+        for _, e in ipairs(BW.entries) do if (e.expires or 0) > now then active = active + 1 end end
+        waitStatus:SetText(n == 0 and "|cFFAAAAAANo hay buffs en la lista: el addon no espera.|r"
+            or string.format("|cFFAAAAAA%d en la lista, %d activos ahora. El tiempo mínimo entre procs de cada uno se "
+                .. "aprende solo, mirando cuándo aparece.|r", n, active))
+    end
+    panel.waitCb, panel.waitEdit, panel.waitMaxDropDown = waitCb, waitEdit, waitMaxDropDown
 
     -- Rotacion
     Anchor(buildLabel, pagesTop, 0)
@@ -820,6 +901,15 @@ function Options:Init()
     Anchor(screenHelp, resetBtn, -14)
     -- Herramientas
     Anchor(advHelp, pagesTop, 0)
+    -- Esperar buffs
+    Anchor(waitHelp, pagesTop, 0)
+    Anchor(waitCb, waitHelp, -8)
+    Anchor(waitMaxLabel, waitCb, -12)
+    Anchor(waitListLabel, waitMaxLabel, -18)
+    Anchor(waitEdit, waitListLabel, -6)
+    Anchor(waitStatus, waitEdit, -6)
+    Anchor(waitKnownLabel, waitStatus, -14)
+    Anchor(waitCurLabel, waitKnownLabel, -18)
     Anchor(traceBtn, advHelp, -10)
     Anchor(scanBtn, traceBtn, -6)
     Anchor(fusionLabel, scanBtn, -16)
@@ -833,6 +923,8 @@ function Options:Init()
             scaleBtnMinus, scaleBtnPlus, resetBtn, screenHelp, prepullCb, dbmCb } },
         { title = "Avanzado", items = { advHelp, traceBtn, debugBtn, apiBtn, platesBtn, scanBtn, probeBtn, fusionLabel,
             fusionDropDown, v2Header, captureCb, compareCb, v2Status, clearBtn, tutorialHeader, tutorialContent } },
+        { title = "Esperar buffs", items = { waitHelp, waitCb, waitMaxLabel, waitMaxDropDown, waitListLabel, waitEdit,
+            waitStatus, waitKnownLabel, waitKnownDropDown, waitCurLabel, waitCurDropDown } },
     }
     local tabButtons = {}
     local function ShowPage(index)
@@ -866,7 +958,9 @@ function Options:Init()
     panel.ShowPage, panel.tabButtons = ShowPage, tabButtons
     ShowPage(Settings().optionsTab or 1)
 
-    panel:SetScript("OnShow", function() RefreshStatus(); RefreshV2(); RefreshGlyphs(); panel.RefreshBuild() end)
+    panel:SetScript("OnShow", function()
+        RefreshStatus(); RefreshV2(); RefreshGlyphs(); panel.RefreshBuild(); panel.RefreshBuffWait()
+    end)
     panel.RefreshGlyphs, panel.glyphChecks, panel.prepullCb, panel.dbmCb = RefreshGlyphs, glyphChecks, prepullCb, dbmCb
 
     self.panel = panel

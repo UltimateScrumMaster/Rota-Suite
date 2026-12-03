@@ -16,6 +16,7 @@ Profiles.lua
 Snapshot.lua
 Glyphs.lua
 Prepull.lua
+BuffWait.lua
 UI.lua
 Minimap.lua
 Options.lua

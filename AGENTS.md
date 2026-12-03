@@ -20,6 +20,7 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel único de opciones, botón del minimapa |
 | `RotaCore/Snapshot.lua` | captura de "situaciones" del juego (para tests) y comparador v1/nueva |
 | `RotaCore/Glyphs.lua` | toggles de glifos por build (`preset.glyphs`, `glyphOn()`), apagado por personaje hasta cambiar de talentos |
+| `RotaCore/BuffWait.lua` | esperar un buff elegido antes de un cooldown largo (`alignWait(alias)`); tabla propia `KNOWN`; buffs leídos en UNIT_AURA |
 | `RotaCore/Prepull.lua` | botón Pre-Pull: lista `prepull` una vez, cortada por combate, fin de lista o tiempo |
 | `RotaClass_<X>/RotaClass_<X>.lua` | datos de la clase: IDs, provider de estado (`state.dk`, `state.rog`...), detección de build, funciones propias para reglas |
 | `RotaClass_<X>/Presets.lua` | las builds: catálogo de hechizos, `vars`, `meta.requires`, listas de reglas |
@@ -71,6 +72,10 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - Buffs equivalentes: una regla que mantiene un buff de daño acepta el de maná/defensa solo con
   `equivBuffs()` (opción apagada por defecto), p. ej. `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Con la
   opción apagada la regla tiene que dar lo mismo que antes.
+- Esperar buffs (opción del jugador, apagada por defecto): una regla de cooldown largo pregunta
+  `alignWait("ALIAS")` y, si da más de 0, devuelve `wait("ALIAS", h)` (hoy solo `uh_garg`). Con la opción apagada
+  devuelve 0 y la regla da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
+  (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`).
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
 - Lo que usa GCD va en `main` (icono grande), aunque sea un cooldown: Unholy Presence y la Gárgola en `off`

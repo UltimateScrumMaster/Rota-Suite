@@ -23,7 +23,8 @@ solo el temporizador de pull de DBM), y casillas para los glifos que cambian la 
 (Opciones > Rotación). En el editor, cada habilidad de burst o situacional (Army of the Dead, Gárgola, pociones...)
 tiene una casilla para que no te la sugiera. Burst AUTO usa los cooldowns largos solo contra jefes, y en Opciones
 puedes apagar pociones, guantes de ingeniería o racial, o aceptar buffs de maná o defensa (Water Shield, Seal of
-Wisdom, Aspect of the Viper) en lugar del de daño. Funciona con el cliente en inglés o en español.
+Wisdom, Aspect of the Viper) en lugar del de daño. Opcional: esperar unos segundos el buff de un trinket antes de la
+Gárgola. Funciona con el cliente en inglés o en español.
 
 Guía completa: `docs/USER_GUIDE.md`.
 

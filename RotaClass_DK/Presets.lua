@@ -525,6 +525,12 @@ local GARG_MAIN = {
     R("uh_garg", "GARG", "Gargola lista (60 RP, plagas firmes): Unholy Presence y Summon Gargoyle", [[
 local u = unholy()
 if burst() and known("GARG") and u.gargCD <= gcd() + 0.1 and not u.gargBlocked and power() >= 60 then
+    -- Opcional (Opciones > Esperar buffs): unos segundos por un buff de AP elegido, que la Gargola copia al invocarla
+    local hold = alignWait("GARG")
+    if hold > 0 then
+        say("Gargola: esperando un buff elegido")
+        return wait("GARG", hold)
+    end
     if not dk.hasUnholyPresence then
         say("Gargola lista: cambiar a Unholy Presence")
         if canCast(0, 0, 1) then return "UP" end
