@@ -104,7 +104,10 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 
 1. Feedback de las clases que el autor no juega.
 2. Sincronizar cooldowns con buffs (idea del dueño): que el burst espere los procs y trinkets que convienen (por
-   ejemplo la Gárgola con haste o AP de trinkets). Hoy se tira apenas está lista.
+   ejemplo la Gárgola con haste o AP de trinkets). Hoy se tira apenas está lista. Referencia: la base de datos de Whitemane
+   (https://db.whitemane.gg/en/frostmourne/browse/spell) tiene una API JSON con los hechizos y sus valores del
+   servidor, pero las fichas de objetos todavía no traen el efecto "Use:" / "Equip:" de los trinkets: el vínculo
+   trinket → buff hay que sacarlo del cliente (GetItemSpell, buffs con UnitBuff) o de una tabla propia.
 3. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
    objetivo para revisarlo).
 4. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
