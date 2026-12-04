@@ -120,6 +120,9 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
   mis buffs actuales". Los IDs se pueden buscar en https://db.whitemane.gg/en/frostmourne/browse/spell.
+- Debajo de la lista, cada buff muestra sus iconos, como en WeakAuras: si pusiste un ID, el icono y el nombre de ese
+  hechizo; si pusiste un nombre, todos los hechizos que se llaman así (los va encontrando en unos segundos, mientras
+  la pestaña está abierta). Con el mouse sobre un icono ves el hechizo y su ID. Si un nombre no existe, lo avisa.
 - El tiempo mínimo entre activaciones de cada buff se aprende solo, mirando cuándo aparece.
 - Cada build guarda lo suyo (la casilla, la espera máxima y la lista): puedes tenerlo prendido en UH Morb+SS y
   apagado en Frost. La pestaña dice qué build estás configurando.

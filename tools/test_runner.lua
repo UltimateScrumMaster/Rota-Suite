@@ -5698,6 +5698,40 @@ local function SuiteBuffWaitPerBuild()
 end
 SuiteBuffWaitPerBuild()
 
+-- Esperar buffs: vista previa con iconos, como WeakAuras (por ID ese hechizo; por nombre, todos los que se llaman asi)
+local function SuiteBuffWaitPreview()
+    print("\n[Suite] Esperar buffs: iconos de la lista")
+    local BW, TB = RotaCore.BuffWait, RotaEditor.TabBuffWait
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    SetBuild("unholy_morb")
+    RotaCore.Profiles:SetActiveProfile("dk_unholy_morb_pve")
+    wowmock.registerSpell(53365, "Unholy Strength", nil, "Interface\\Icons\\Spell_Holy_Blessingofstrength")
+    wowmock.registerSpell(53368, "Unholy Strength")
+    wowmock.registerSpell(71541, "Icy Rage", nil, "Interface\\Icons\\Ability_Rogue_Rupture")
+    local oldRanges = TB.SEARCH_RANGES
+    TB.SEARCH_RANGES = { { 53360, 53370 }, { 9260230, 9260240 } }  -- rangos chicos para el test
+    TB.found = {}
+    BW:SetText("Unholy Strength; 71541; Nada Con Este Nombre")
+    TB:Refresh()
+    Assert(TB.cursor ~= nil and TB.rows[1].more:GetText():find("buscando", 1, true), "Por nombre: busca de a poco y lo dice")
+    Assert(TB.rows[2].label:GetText() == "Icy Rage (71541)" and TB.rows[2].icons[1]:IsShown()
+        and TB.rows[2].icons[1].iconPath == "Interface\\Icons\\Ability_Rogue_Rupture",
+        "Por ID: muestra el nombre y el icono del hechizo")
+    local guard = 0
+    while TB.cursor and guard < 100 do TB.container:GetScript("OnUpdate")(TB.container, 0.02); guard = guard + 1 end
+    Assert(TB.cursor == nil, "La busqueda termina")
+    local row1 = TB.rows[1]
+    Assert(row1.icons[1].spellId == 53365 and row1.icons[2].spellId == 53368 and not row1.icons[3]:IsShown(),
+        "Por nombre: un icono por cada hechizo que se llama asi (53365 y 53368)")
+    Assert(TB.rows[3].more:GetText():find("no hay", 1, true), "Un nombre que no existe lo avisa")
+    TB.SEARCH_RANGES = oldRanges
+    TB.found = {}
+    _G.RotaCoreDB.charBuffWait = nil
+    BW:Reload()
+    SetBuild("auto")
+end
+SuiteBuffWaitPreview()
+
 -- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
 local function SuiteRacialFromBook()
     print("\n[Suite] Racial desde el libro de hechizos")
