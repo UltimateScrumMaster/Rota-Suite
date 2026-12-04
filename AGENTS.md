@@ -75,7 +75,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - Esperar buffs (opción del jugador, apagada por defecto): una regla de cooldown largo pregunta
   `alignWait("ALIAS")` y, si da más de 0, devuelve `wait("ALIAS", h)` (hoy solo `uh_garg`). Con la opción apagada
   devuelve 0 y la regla da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
-  (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`).
+  (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`). Se guarda en
+  `RotaCoreDB.charBuffWait[pj][build]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva.
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
 - Dónde va cada ajuste: lo que cambia lo que sugiere la rotación (pedir pociones, glifos, buffs equivalentes, esperar

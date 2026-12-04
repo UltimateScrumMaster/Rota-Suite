@@ -22,10 +22,14 @@ function TabBuffWait:Init(parent)
         .. "espera. Mientras espera, el icono grande muestra el cooldown con la espiral.", 700)
     help:SetPoint("TOPLEFT", c, "TOPLEFT", 10, -6)
 
-    self.waitCb = RotaEditor.CreateCheck(c, "Esperar un buff antes del cooldown largo",
+    self.buildLabel = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    self.buildLabel:SetFontObject(GameFontNormal)
+    self.buildLabel:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -10)
+
+    self.waitCb = RotaEditor.CreateCheck(c, "Esperar un buff antes del cooldown largo (en esta build)",
         function() return BW() and BW():Config().on end,
         function(v) if BW() then BW():SetEnabled(v) end end)
-    self.waitCb:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -10)
+    self.waitCb:SetPoint("TOPLEFT", self.buildLabel, "BOTTOMLEFT", 0, -6)
 
     local maxLabel, maxDD = RotaEditor.CreateDropDown(c, "RotaEditorBuffWaitMax", "Espera máxima:", {
         { text = "3 segundos", value = 3 }, { text = "5 segundos (recomendado)", value = 5 },
@@ -87,6 +91,9 @@ end
 function TabBuffWait:Refresh()
     local bw = BW()
     if not (self.container and bw) then return end
+    local ir = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
+    self.buildLabel:SetText("|cFFFFFF00Build:|r " .. tostring(ir and ir.meta and ir.meta.name or "ninguna")
+        .. "  |cFFAAAAAA(cada build guarda su propia lista)|r")
     self.waitCb.Refresh()
     self.maxDropDown.Refresh()
     if not (self.edit.HasFocus and self.edit:HasFocus()) then self.edit:SetText(bw:Config().text or "") end

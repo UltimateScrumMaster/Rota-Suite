@@ -746,8 +746,9 @@ function Options:Init()
     panel.prepullCb, panel.dbmCb = prepullCb, dbmCb
     -- Al cambiar de build, la pestana Ajustes del editor (glifos, rotacion vieja) se vuelve a leer si esta abierta
     function panel.RefreshGlyphs()
-        local T = _G.RotaEditor and _G.RotaEditor.TabSettings
-        if T and T.container then T:Refresh() end
+        local E = _G.RotaEditor
+        if E and E.TabSettings and E.TabSettings.container then E.TabSettings:Refresh() end
+        if E and E.TabBuffWait and E.TabBuffWait.container then E.TabBuffWait:Refresh() end
     end
 
     self.panel = panel

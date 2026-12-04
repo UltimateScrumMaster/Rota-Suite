@@ -43,13 +43,31 @@ local function CharKey()
     return (P and P.GetCharKey and P:GetCharKey()) or "?"
 end
 
---- Ajustes de este personaje: { on, max, text }
+-- Build activa (la v1 de un preset migrado cuenta como el preset nuevo)
+local function BuildId()
+    local P = RotaCore.Profiles
+    local ir = P and P.GetActiveProfile and P:GetActiveProfile()
+    local m = ir and ir.meta
+    return m and (m.v1Of or m.id) or "?"
+end
+BuffWait.BuildId = BuildId
+
+--- Ajustes de este personaje para la build activa: { on, max, text }. Cada build tiene los suyos
+-- (RotaCoreDB.charBuffWait[pj][build]): a Frost puede no interesarle y a UH Morb+SS si.
 function BuffWait:Config()
     local db = Settings()
     db.charBuffWait = db.charBuffWait or {}
-    local key = CharKey()
-    db.charBuffWait[key] = db.charBuffWait[key] or { on = false, max = self.DEFAULT_MAX, text = "" }
-    return db.charBuffWait[key]
+    local key, build = CharKey(), BuildId()
+    local perChar = db.charBuffWait[key]
+    -- Migracion: antes habia un solo ajuste por personaje ({ on, max, text }); pasa a la build activa
+    if type(perChar) == "table" and (perChar.text ~= nil or perChar.on ~= nil or perChar.max ~= nil) then
+        perChar = { [build] = { on = perChar.on, max = perChar.max, text = perChar.text } }
+        db.charBuffWait[key] = perChar
+    end
+    perChar = perChar or {}
+    db.charBuffWait[key] = perChar
+    perChar[build] = perChar[build] or { on = false, max = self.DEFAULT_MAX, text = "" }
+    return perChar[build]
 end
 
 --- "Unholy Strength; 71401, 71541" -> lista de entradas (nombre o IDs). Devuelve la lista.
@@ -76,6 +94,7 @@ end
 --- Rearma la lista desde los ajustes (al entrar al juego o al cambiar la opcion)
 function BuffWait:Reload()
     local cfg = self:Config()
+    self.cfg = cfg          -- el de la build activa; Wait() lo lee sin buscar (corre a 20 Hz)
     local old = {}
     for _, e in ipairs(self.entries) do old[e.label] = e end
     self.entries = BuffWait.Parse(cfg.text)
@@ -91,12 +110,16 @@ function BuffWait:SetText(text)
     self:Reload()
 end
 
-function BuffWait:SetEnabled(on) self:Config().on = on and true or false end
+function BuffWait:SetEnabled(on)
+    self.cfg = self:Config()
+    self.cfg.on = on and true or false
+end
 
 function BuffWait:SetMax(secs)
     secs = tonumber(secs) or self.DEFAULT_MAX
     if secs < 1 then secs = 1 elseif secs > self.MAX_LIMIT then secs = self.MAX_LIMIT end
-    self:Config().max = secs
+    self.cfg = self:Config()
+    self.cfg.max = secs
 end
 
 --- Agrega una entrada al final de la lista (de la tabla o de los buffs actuales), sin repetir
@@ -139,7 +162,7 @@ end
 
 --- Segundos que conviene esperar antes de usar `alias` (0 = usarlo ya). Sin crear tablas.
 function BuffWait:Wait(alias, now)
-    local cfg = _G.RotaCoreDB and _G.RotaCoreDB.charBuffWait and _G.RotaCoreDB.charBuffWait[CharKey()]
+    local cfg = self.cfg
     if not cfg or not cfg.on then return 0 end
     local entries = self.entries
     if #entries == 0 then return 0 end

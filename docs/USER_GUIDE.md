@@ -121,6 +121,8 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
   mis buffs actuales". Los IDs se pueden buscar en https://db.whitemane.gg/en/frostmourne/browse/spell.
 - El tiempo mínimo entre activaciones de cada buff se aprende solo, mirando cuándo aparece.
+- Cada build guarda lo suyo (la casilla, la espera máxima y la lista): puedes tenerlo prendido en UH Morb+SS y
+  apagado en Frost. La pestaña dice qué build estás configurando.
 
 La ganancia es chica (de 0 a 1% del daño de la Gárgola en una simulación de 2000 peleas) y esperar mucho la
 pierde, porque atrasa la Gárgola siguiente: por eso la espera es corta.

@@ -23,7 +23,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   the Viper (Cazador).
 - **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): antes de la Gárgola, espera hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
-  la tira ya. Aprende solo el tiempo mínimo entre procs.
+  la tira ya. Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build.
 - **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción (Editar rotación >
   Ajustes): si tirás uno a mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
   detector.
@@ -86,7 +86,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1130 tests.
+- `lua5.1 tools/test_runner.lua`: 1136 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

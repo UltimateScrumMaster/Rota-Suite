@@ -5664,6 +5664,40 @@ local function SuiteEditorSettings()
 end
 SuiteEditorSettings()
 
+-- Esperar buffs se guarda por build (a Frost puede no interesarle y a UH Morb+SS si)
+local function SuiteBuffWaitPerBuild()
+    print("\n[Suite] Esperar buffs por build")
+    local BW, P = RotaCore.BuffWait, RotaCore.Profiles
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    wowmock.clearAuras("player")
+    local ck = RotaCore:GetCharKey()
+    -- Migracion: el formato viejo (un ajuste por personaje) pasa a la build activa
+    _G.RotaCoreDB.charBuffWait = { [ck] = { on = true, max = 8, text = "Unholy Strength" } }
+    SetBuild("unholy_dw_ss")
+    P:SetActiveProfile("dk_unholy_dw_ss_pve")
+    local saved = _G.RotaCoreDB.charBuffWait[ck]
+    Assert(saved.dk_unholy_dw_ss_pve and saved.dk_unholy_dw_ss_pve.text == "Unholy Strength" and saved.text == nil,
+        "Migracion: el ajuste viejo del personaje pasa a la build activa")
+    Assert(BW.cfg.on == true and BW.cfg.max == 8 and #BW.entries == 1, "UH Morb+SS: lista y espera de 8 s")
+    Assert(BW:Wait("GARG", 9000) > 0, "UH Morb+SS: espera el buff")
+    SetBuild("frost")
+    P:SetActiveProfile("dk_frost_pve")
+    Assert(BW.cfg.on == false and #BW.entries == 0 and BW:Wait("GARG", 9100) == 0,
+        "Frost: su propia configuracion (apagada, sin lista): no espera")
+    BW:SetText("Icy Rage")
+    SetBuild("unholy_dw_ss")
+    P:SetActiveProfile("dk_unholy_dw_ss_pve")
+    Assert(BW.entries[1].label == "Unholy Strength", "Volver a UH Morb+SS: vuelve su lista (Frost no la piso)")
+    local TB = RotaEditor.TabBuffWait
+    TB:Refresh()
+    Assert(TB.buildLabel:GetText():find("Morb+SS", 1, true) and TB.edit:GetText() == "Unholy Strength",
+        "Editor > Esperar buffs: dice que build se esta configurando y muestra su lista")
+    _G.RotaCoreDB.charBuffWait = nil
+    BW:Reload()
+    SetBuild("auto")
+end
+SuiteBuffWaitPerBuild()
+
 -- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
 local function SuiteRacialFromBook()
     print("\n[Suite] Racial desde el libro de hechizos")

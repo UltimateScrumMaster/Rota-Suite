@@ -246,6 +246,8 @@ function Profiles:SetActiveProfile(profileIdOrIR)
         Profiles.activeEvaluator = compiled
         RotaCore.activeEvaluator = compiled
     end
+    -- Esperar buffs se guarda por build: tomar la lista de la build nueva
+    if RotaCore.BuffWait and RotaCore.BuffWait.Reload then RotaCore.BuffWait:Reload() end
 
     return true
 end
