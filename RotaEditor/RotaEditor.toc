@@ -10,6 +10,8 @@ FramePool.lua
 ToggleBar.lua
 TabBlocks.lua
 TabCode.lua
+TabSettings.lua
+TabBuffWait.lua
 TabOverrides.lua
 TabTutorial.lua
 RotaEditor.lua

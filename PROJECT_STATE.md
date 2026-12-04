@@ -9,23 +9,23 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Si la habilidad todavía no se puede usar (runas, energía, cooldown), el icono muestra una espiral y los segundos.
 - **Mini-barra:** build activa, modo AoE (automático / siempre / nunca), Burst (ON / AUTO = solo contra jefes /
   OFF) y botón de opciones.
-- **Opciones:** un solo panel, el mismo desde el botón del minimapa y desde Interfaz > AddOns > Rota Suite, con
-  cuatro pestañas: Rotación, Pantalla, Avanzado y Esperar buffs.
-- **Editor de rotaciones** (click derecho en el minimapa): pestañas Reglas (listas principal, fuera del GCD y
-  pre-pull), Código, IDs de hechizos y Ayuda. Lo que se cambia queda como rotación custom del personaje; "Restaurar"
-  vuelve a la original.
+- **Opciones** (lo del addon en sí): un solo panel, el mismo desde el botón del minimapa y desde Interfaz > AddOns >
+  Rota Suite, con tres pestañas: Rotación (build, modo AoE, cooldowns largos, modo aprendizaje), Pantalla y Avanzado.
+- **Editor de rotaciones** (click derecho en el minimapa; todo lo que cambia lo que sugiere): pestañas Reglas (listas
+  principal, fuera del GCD y pre-pull), Código, Ajustes, Esperar buffs, IDs de hechizos y Ayuda. Lo que se cambia en
+  Reglas o Código queda como rotación custom del personaje; "Restaurar" vuelve a la original.
 - **Racial según el libro de hechizos:** el alias `RACIAL` apunta a la racial ofensiva que tengas (en Rebuffed no
   depende de la raza): Blood Fury, Berserking o Arcane Torrent. Sin ninguna, no se pide.
 - **Textos del juego en español neutro** (con "tú"), para jugadores de toda Latinoamérica y España.
-- **Pociones, guantes y racial:** casillas en Opciones > Rotación para no pedirlos nunca (todas las builds).
-- **Buffs equivalentes** (Opciones > Rotación, apagado por defecto): marcada, no pide el buff de daño si tenés
+- **Pociones, guantes y racial:** casillas en Editar rotación > Ajustes para no pedirlos nunca (todas las builds).
+- **Buffs equivalentes** (Editar rotación > Ajustes, apagado por defecto): marcada, no pide el buff de daño si tenés
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
   the Viper (Cazador).
-- **Esperar buffs** (Opciones > Esperar buffs, apagado por defecto): antes de la Gárgola, espera hasta 5 s un buff
+- **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): antes de la Gárgola, espera hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
   la tira ya. Aprende solo el tiempo mínimo entre procs.
-- **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción: si tirás uno a
-  mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
+- **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción (Editar rotación >
+  Ajustes): si tirás uno a mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
   detector.
 - **Habilidades situacionales:** arriba de Reglas y de Código del editor, una casilla por cada habilidad de burst o
   situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere.
@@ -37,7 +37,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Botón Pre-Pull** (movible por separado): todas las builds tienen lista de pre-pull (poción más lo propio de cada
   una). Muestra una vez esa rotación, con la etiqueta PRE, hasta el pull. Se oculta en combate y vuelve al salir.
   También con `/rc prepull` (para macros). Opcional y apagado por defecto: lo arma el temporizador de pull de DBM.
-- **Glifos que cambian la rotación:** toggles en Opciones > Rotación, detectados solos; si se apaga uno, queda
+- **Glifos que cambian la rotación:** toggles en Editar rotación > Ajustes, detectados solos; si se apaga uno, queda
   apagado (para todas las builds del personaje, por talento dual) hasta cambiar de talentos. Se detectan con el
   cliente en inglés o en español. Hoy: Army of the Dead (DK), Shattering Throw (Guerrero), Omen of Clarity
   (Druida Feral), Life Tap (Brujo).
@@ -86,7 +86,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1125 tests.
+- `lua5.1 tools/test_runner.lua`: 1130 tests.
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -116,9 +116,8 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    equivalentes (Mage Armor, Demon Armor).
 5. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
-6. Ver en el cliente el panel de opciones (casillas nuevas de Rotación y la pestaña Esperar buffs), la barra de
-   situacionales del editor, el tercer destino "Pre-pull" de Edit y la mini-barra con el botón Burst más ancho, y
-   ajustar lo que haga falta.
+6. Ver en el cliente el editor más ancho con las pestañas Ajustes y Esperar buffs, la barra de situacionales, el tercer
+   destino "Pre-pull" de Edit y la mini-barra con el botón Burst más ancho, y ajustar lo que haga falta.
 7. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
    (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.
 8. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo

@@ -19,12 +19,12 @@ Rebuffed (`docs/REBUFFED.md`).
 2. En el juego: clic en el botón del minimapa abre las opciones; clic derecho abre el editor de rotaciones.
 
 Además del HUD hay un botón **Pre-Pull** que muestra una vez la rotación de antes del pull (opcional: que lo active
-solo el temporizador de pull de DBM), y casillas para los glifos que cambian la rotación de tu build
-(Opciones > Rotación). En el editor, cada habilidad de burst o situacional (Army of the Dead, Gárgola, pociones...)
-tiene una casilla para que no te la sugiera. Burst AUTO usa los cooldowns largos solo contra jefes, y en Opciones
-puedes apagar pociones, guantes de ingeniería o racial, o aceptar buffs de maná o defensa (Water Shield, Seal of
-Wisdom, Aspect of the Viper) en lugar del de daño. Opcional: esperar unos segundos el buff de un trinket antes de la
-Gárgola. Funciona con el cliente en inglés o en español.
+solo el temporizador de pull de DBM) y Burst AUTO, que usa los cooldowns largos solo contra jefes. Todo lo que cambia
+lo que te sugiere está en el **editor de rotación**: las reglas, una casilla por cada habilidad de burst o situacional
+(Army of the Dead, Gárgola, pociones...), los glifos de tu build, pedir o no pociones, guantes de ingeniería o racial,
+aceptar buffs de maná o defensa (Water Shield, Seal of Wisdom, Aspect of the Viper) en lugar del de daño y esperar
+unos segundos el buff de un trinket antes de la Gárgola. Las Opciones quedan para el addon en sí (pantalla, build,
+modo AoE, Burst). Funciona con el cliente en inglés o en español.
 
 Guía completa: `docs/USER_GUIDE.md`.
 

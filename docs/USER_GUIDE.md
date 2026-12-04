@@ -17,9 +17,9 @@ clase (puedes copiar todas: solo se usa la de tu clase). Entra al juego o escrib
   - **AoE:** AUTO cuenta los enemigos solo; ON lo fuerza; OFF lo apaga.
   - **Burst** (cooldowns largos): ON los usa siempre; AUTO solo contra jefes (naranja = hay jefe, celeste = esperando
     jefe); OFF los guarda. Cuenta como jefe: un jefe de banda (calavera) o un élite 2 niveles por encima del tuyo
-    (jefes de mazmorra). En Opciones > Rotación: "En AUTO: si uso un cooldown a mano contra un enemigo común,
-    sugerir los demás" (apagado por defecto: si usas uno a mano, el resto sigue guardado). Vale hasta salir de
-    combate.
+    (jefes de mazmorra). En el editor de rotación, pestaña Ajustes: "En Burst AUTO: si uso un cooldown a mano contra
+    un enemigo común, sugerir los demás" (apagado por defecto: si usas uno a mano, el resto sigue guardado). Vale
+    hasta salir de combate.
   - **Botón de la derecha:** abre las opciones.
 
 Para mover los iconos: en Opciones > Pantalla, desmarca "Bloquear los iconos" y arrástralos.
@@ -48,7 +48,7 @@ mismo, con "Mostrar el botón Pre-Pull", se puede ocultar.
 
 ## Glifos que cambian la rotación
 
-En Opciones > Rotación aparecen los glifos que cambian un poco la rotación de tu build: Army of the Dead (DK),
+En el editor de rotación, pestaña Ajustes, aparecen los glifos que cambian un poco la rotación de tu build: Army of the Dead (DK),
 Shattering Throw (Guerrero), Omen of Clarity (Druida Feral) y Life Tap (Brujo). El addon los detecta solo, con el
 cliente en inglés o en español (también un glifo nuevo que quedó sin traducir). Si lo desmarcas, queda apagado para
 todas las builds de ese personaje hasta que cambies de talentos; entonces vuelve a activarse y avisa por el chat.
@@ -57,34 +57,60 @@ Cada talento dual guarda lo suyo. Un glifo que no tienes puesto aparece en gris.
 ## Opciones
 
 Se abren con clic en el botón del minimapa, con el botón de la mini-barra o desde Interfaz > AddOns > Rota Suite.
-Es el mismo panel en los tres casos.
+Es el mismo panel en los tres casos. Tienen lo del addon en sí; todo lo que cambia lo que te sugiere está en el
+editor de rotación.
 
 | Pestaña | Qué tiene |
 |---|---|
-| Rotación | build, modo AoE, cooldowns largos (ON / AUTO / OFF), qué hacer si usas uno a mano en AUTO, pedir pociones / guantes / racial, buffs equivalentes, mostrar el motivo de cada sugerencia, editar rotación, usar la rotación vieja, glifos de la build |
+| Rotación | build, modo AoE, cooldowns largos (ON / AUTO / OFF), mostrar el motivo de cada sugerencia, botón para abrir el editor de rotación |
 | Pantalla | bloquear iconos, botón del minimapa, botón Pre-Pull, dónde va el icono de cooldowns, tamaño, volver al centro |
 | Avanzado | herramientas de diagnóstico, cómo se cuentan los enemigos, grabación para los tests |
-| Esperar buffs | esperar un buff antes de un cooldown largo, espera máxima, buffs a esperar |
 
 Si la build elegida necesita un hechizo de talento que no tienes (por ejemplo UH Morb+SS sin Scourge Strike), el
 addon avisa una vez por el chat al entrar en combate.
+
+## Editor de rotaciones
+
+Se abre con clic derecho en el botón del minimapa o con `/rc edit`.
+
+- **Reglas:** la lista de la build. ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
+  El botón "Lista" pasa por la lista principal, la de fuera del GCD y la de pre-pull (lo que muestra el botón
+  Pre-Pull).
+- **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
+- **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
+  guantes / racial, buffs equivalentes, glifos de la build y la rotación vieja (v1).
+- **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
+- **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
+  correcto en su fila.
+- **Ayuda:** cómo se escribe una regla y qué funciones hay (lista completa en `docs/FUNCIONES.md`).
+
+Lo que cambies en Reglas o Código queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación
+original. Ajustes y Esperar buffs no vuelven Custom la rotación.
+
+**Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
+burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Desmarca la
+que no quieras que te sugiera, por ejemplo Army of the Dead si la guardas para defenderte o para hacer pull.
+Se guarda para ese personaje y esa build, y no cambia la rotación: no la vuelve Custom y "Restaurar" no la toca. En
+Reglas, la regla apagada dice "(apagada en la barra)". Con el mouse sobre una casilla ves en qué lista está su regla;
+con clic derecho, Reglas te lleva a esa lista. Una regla que agregues con "Situacional" marcado (en Edit),
+o marcada `[situacional]` en Código, trae su casilla.
 
 **Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
 el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tienes ninguna, no la pide y en el editor dice
 "Racial (no tienes)".
 
-**Pociones, guantes y racial:** en Opciones > Rotación, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
+**Pociones, guantes y racial:** en la pestaña Ajustes, "Pedir pociones", "Pedir guantes de ingeniería" y "Pedir
 racial" valen para todas las builds. Desmarcados, el addon no los sugiere nunca (tampoco dentro de otras reglas, como
 la racial antes de la Gárgola).
 
-**Buffs equivalentes:** en Opciones > Rotación, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
+**Buffs equivalentes:** en la pestaña Ajustes, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
 defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
 
-## Esperar buffs
+### Esperar buffs
 
-En Opciones > Esperar buffs (apagado por defecto). Antes de un cooldown largo que copia tu poder de ataque al
+En la pestaña Esperar buffs del editor (apagado por defecto). Antes de un cooldown largo que copia tu poder de ataque al
 usarlo (hoy: la Gárgola del DK Unholy), el addon puede esperar unos segundos a que aparezca un buff tuyo, por
 ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 
@@ -98,28 +124,6 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 
 La ganancia es chica (de 0 a 1% del daño de la Gárgola en una simulación de 2000 peleas) y esperar mucho la
 pierde, porque atrasa la Gárgola siguiente: por eso la espera es corta.
-
-## Editor de rotaciones
-
-Se abre con clic derecho en el botón del minimapa o con `/rc edit`.
-
-- **Reglas:** la lista de la build. ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
-  El botón "Lista" pasa por la lista principal, la de fuera del GCD y la de pre-pull (lo que muestra el botón
-  Pre-Pull).
-- **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
-- **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
-  correcto en su fila.
-- **Ayuda:** cómo se escribe una regla y qué funciones hay (lista completa en `docs/FUNCIONES.md`).
-
-Lo que cambies queda como rotación **Custom** de ese personaje. "Restaurar" vuelve a la rotación original.
-
-**Habilidades situacionales:** arriba de Reglas y de Código hay una barra con una casilla por cada habilidad de
-burst o situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial, Feral Spirit...). Desmarca la
-que no quieras que te sugiera, por ejemplo Army of the Dead si la guardas para defenderte o para hacer pull.
-Se guarda para ese personaje y esa build, y no cambia la rotación: no la vuelve Custom y "Restaurar" no la toca. En
-Reglas, la regla apagada dice "(apagada en la barra)". Con el mouse sobre una casilla ves en qué lista está su regla;
-con clic derecho, Reglas te lleva a esa lista. Una regla que agregues con "Situacional" marcado (en Edit),
-o marcada `[situacional]` en Código, trae su casilla.
 
 ## Comandos
 

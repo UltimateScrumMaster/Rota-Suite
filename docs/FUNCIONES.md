@@ -45,7 +45,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `debuffStacks("Nombre")` | stacks de un debuff tuyo |
 | `debuffAny("Nombre")` | segundos de un debuff de cualquiera (ej. Faerie Fire de otro druida) |
 | `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
-| `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Opciones > Rotación; apagado por defecto) |
+| `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Editar rotación > Ajustes; apagado por defecto) |
 | `aoe()` | modo AoE activo |
 | `enemies()` | enemigos contados para el AoE |
 | `combat()` | en combate |
@@ -53,7 +53,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `channeling()` | estás canalizando (Army of the Dead, Mind Flay...) |
 | `itemCount(ID)` | cuántos tenés de un objeto en las bolsas, ej. `itemCount(40211)` para Potion of Speed |
 | `potion("SPEED_POT")` / `potion("WILD_POT")` | la poción si está lista (la tenés, sin cooldown y sin su buff), si no `nil`: `local p = potion("SPEED_POT") if p then return p end` |
-| `alignWait("ALIAS")` | segundos que conviene esperar un buff elegido por el jugador antes de usar esa habilidad (0 = usarla ya). Opciones > Esperar buffs, apagado por defecto: `local h = alignWait("GARG") if h > 0 then return wait("GARG", h) end` |
+| `alignWait("ALIAS")` | segundos que conviene esperar un buff elegido por el jugador antes de usar esa habilidad (0 = usarla ya). Editar rotación > Esperar buffs, apagado por defecto: `local h = alignWait("GARG") if h > 0 then return wait("GARG", h) end` |
 | `burst()` | usar cooldowns largos ahora: Burst ON, o AUTO con un jefe en el objetivo (o con un cooldown tirado a mano, si está esa opción) |
 | `gloves()` | guantes de ingeniero listos |
 | `glyph("Nombre")` | tenés el glifo puesto (sin importar los toggles) |

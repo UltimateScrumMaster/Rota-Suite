@@ -584,36 +584,10 @@ function Options:Init()
         captureCb, -4, function() return Settings().compareV1 == true end,
         function(val) Settings().compareV1 = val end)
 
-    -- Id del preset activo como build (la version v1 de un preset migrado cuenta como el preset nuevo)
-    local function ActiveMigratedId()
-        local ir = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
-        local id = ir and ir.meta and (ir.meta.v1Of or ir.meta.id)
-        local p = id and RotaCore.Profiles.presets[id]
-        return (p and p.meta and p.meta.v1) and id or nil
-    end
-    local useV1Cb = MakeCheck("RotaOptionsUseV1Cb", "Usar la rotación vieja en esta build", compareCb, -4,
-        function()
-            local id = ActiveMigratedId()
-            return id ~= nil and Settings().useV1 ~= nil and Settings().useV1[id] == true
-        end,
-        function(val)
-            local id = ActiveMigratedId()
-            if not id then return end
-            Settings().useV1 = Settings().useV1 or {}
-            Settings().useV1[id] = val or nil
-            RotaCore.Profiles:SetActiveProfile(id)
-        end)
-
     local v2Status = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     v2Status:SetFontObject(GameFontNormal)
-    v2Status:SetPoint("TOPLEFT", useV1Cb, "BOTTOMLEFT", 0, -6)
+    v2Status:SetPoint("TOPLEFT", compareCb, "BOTTOMLEFT", 0, -6)
     local function RefreshV2()
-        local id = ActiveMigratedId()
-        useV1Cb:SetChecked(id ~= nil and Settings().useV1 ~= nil and Settings().useV1[id] == true)
-        if useV1Cb.label then
-            useV1Cb.label:SetText(id and "Usar la rotación vieja (v1) en esta build"
-                or "|cFF888888Usar la rotación vieja (esta build no tiene)|r")
-        end
         local c, d = 0, 0
         if RotaCore.Snapshot then c, d = RotaCore.Snapshot:Counts() end
         v2Status:SetText(string.format("Guardado: %d situaciones, %d diferencias", c, d))
@@ -622,8 +596,7 @@ function Options:Init()
         if RotaCore.Snapshot then RotaCore.Snapshot:Clear() end
         RefreshV2()
     end)
-    panel.captureCb, panel.compareCb, panel.useV1Cb, panel.v2Status, panel.RefreshV2 = captureCb, compareCb, useV1Cb,
-        v2Status, RefreshV2
+    panel.captureCb, panel.compareCb, panel.v2Status, panel.RefreshV2 = captureCb, compareCb, v2Status, RefreshV2
     RefreshV2()
 
     -- Guia rapida
@@ -676,60 +649,6 @@ function Options:Init()
             b:SetScript("OnLeave", function(f) f:SetBackdropBorderColor(0.5, 0.5, 0.55, 1) end)
         end
     end
-    -- Glifos de la build activa (RotaCore/Glyphs.lua): una casilla por glifo declarado en el preset
-    local glyphHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    glyphHeader:SetText("Glifos que cambian esta rotación:")
-    local glyphChecks = {}
-    -- shortcut: 3 casillas alcanzan para los glifos de hoy (1 por build); si una build declara mas, agregar casillas
-    for i = 1, 3 do
-        local cb = MakeCheck("RotaOptionsGlyphCb" .. i, "", glyphHeader, -4, function() return false end, function(on)
-            local ir = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
-            if ir and glyphChecks[i].key and RotaCore.Glyphs then
-                RotaCore.Glyphs:SetOff(ir, glyphChecks[i].key, not on)
-            end
-        end)
-        glyphChecks[i] = cb
-    end
-    local function RefreshGlyphs()
-        local ir = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
-        local keys = {}
-        for k in pairs((ir and ir.glyphs) or {}) do keys[#keys + 1] = k end
-        table.sort(keys)
-        if #keys == 0 then glyphHeader:Hide() else glyphHeader:Show() end
-        for i, cb in ipairs(glyphChecks) do
-            local key = keys[i]
-            cb.key = key
-            if key and panel.currentPage == 1 then
-                local def = ir.glyphs[key]
-                local detected = RotaCore.Glyphs and RotaCore.Glyphs:Detected(def)
-                cb:SetChecked(detected and not RotaCore.Glyphs:IsOff(ir, key))
-                cb.label:SetText(detected and def.name or ("|cFF888888" .. def.name .. " (no lo tienes puesto)|r"))
-                cb.tooltipText = def.desc
-                cb.detected = detected
-                if cb.Enable then if detected then cb:Enable() else cb:Disable() end end
-                cb:Show()
-            else
-                cb:Hide()
-            end
-        end
-        if panel.currentPage ~= 1 then glyphHeader:Hide() end
-    end
-    for _, cb in ipairs(glyphChecks) do
-        cb:SetScript("OnEnter", function(f)
-            if f.tooltipText and _G.GameTooltip then
-                _G.GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
-                _G.GameTooltip:AddLine(f.tooltipText, 1, 1, 1, true)
-                if f.detected then
-                    _G.GameTooltip:AddLine("Si lo apagas, queda apagado hasta que cambies de talentos.", 0.7, 0.7, 0.7, true)
-                else
-                    _G.GameTooltip:AddLine("No lo tienes puesto: cuando lo pongas, se activa solo.", 0.7, 0.7, 0.7, true)
-                end
-                _G.GameTooltip:Show()
-            end
-        end)
-        cb:SetScript("OnLeave", function() if _G.GameTooltip then _G.GameTooltip:Hide() end end)
-    end
-
     -- Boton Pre-Pull (RotaCore/Prepull.lua)
     local prepullCb = MakeCheck("RotaOptionsPrepullCb", "Mostrar el botón Pre-Pull (en builds que tienen pre-pull)",
         minimapCb, -6, function() return Settings().showPrepull ~= false end,
@@ -738,47 +657,8 @@ function Options:Init()
         prepullCb, -4, function() return Settings().dbmPull == true end,
         function(val) Settings().dbmPull = val end)
 
-    -- Burst AUTO: que hacer si tiras un cooldown a mano contra un bicho comun
-    local cascadeCb = MakeCheck("RotaOptionsBurstCascadeCb",
-        "En AUTO: si uso un cooldown a mano contra un enemigo común, sugerir los demás",
-        burstLabel, -8, function() return Settings().burstCascade == true end,
-        function(val) Settings().burstCascade = val end)
-    -- Pociones, guantes de ingenieria y racial: si se piden o no (todas las builds; State:RefreshBlocked)
-    local function UseCheck(name, text, key, rel)
-        return MakeCheck(name, text, rel, -4, function() return Settings()[key] ~= false end,
-            function(val)
-                Settings()[key] = val
-                if RotaCore.State and RotaCore.State.RefreshBlocked then
-                    RotaCore.State:RefreshBlocked(RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile())
-                end
-            end)
-    end
-    local potionCb = UseCheck("RotaOptionsUsePotionsCb", "Pedir pociones", "usePotions", cascadeCb)
-    local glovesCb = UseCheck("RotaOptionsUseGlovesCb", "Pedir guantes de ingeniería", "useGloves", potionCb)
-    local racialCb = UseCheck("RotaOptionsUseRacialCb", "Pedir racial (Berserking, Blood Fury...)", "useRacial", glovesCb)
-    panel.cascadeCb, panel.potionCb, panel.glovesCb, panel.racialCb = cascadeCb, potionCb, glovesCb, racialCb
-    -- Buffs equivalentes: no pedir el buff de dano si tenes puesto uno de mana o defensa (apagado: pide siempre el de dano)
-    local equivCb = MakeCheck("RotaOptionsEquivBuffsCb", "Aceptar buffs de maná o defensa en lugar del de daño",
-        racialCb, -4, function() return Settings().acceptEquivBuffs == true end,
-        function(val) Settings().acceptEquivBuffs = val end)
-    equivCb:SetScript("OnEnter", function(b)
-        if not _G.GameTooltip then return end
-        _G.GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
-        _G.GameTooltip:AddLine("Buffs equivalentes", 1, 1, 0)
-        _G.GameTooltip:AddLine("Con la casilla marcada, si tienes puesto uno de estos no te pide el de daño:", 1, 1, 1, true)
-        _G.GameTooltip:AddLine("Chamán: Water Shield o tu Earth Shield en vez de Lightning Shield.", 0.8, 1, 0.8, true)
-        _G.GameTooltip:AddLine("Paladín: Seal of Wisdom o Seal of Light en vez del sello de daño.", 0.8, 1, 0.8, true)
-        _G.GameTooltip:AddLine("Cazador: Aspect of the Viper puesto no se cambia a Dragonhawk.", 0.8, 1, 0.8, true)
-        _G.GameTooltip:AddLine("Sin marcar (recomendado para hacer daño): siempre te pide el de daño, para que no "
-            .. "pierdas daño sin darte cuenta.", 0.7, 0.7, 0.7, true)
-        _G.GameTooltip:Show()
-    end)
-    equivCb:SetScript("OnLeave", function() if _G.GameTooltip then _G.GameTooltip:Hide() end end)
-    panel.equivCb = equivCb
 
-    for _, cb in ipairs({ lockCb, minimapCb, cascadeCb, potionCb, glovesCb, racialCb, equivCb, learningCb, captureCb,
-        compareCb, useV1Cb, prepullCb, dbmCb,
-        glyphChecks[1], glyphChecks[2], glyphChecks[3] }) do StyleCheck(cb) end
+    for _, cb in ipairs({ lockCb, minimapCb, learningCb, captureCb, compareCb, prepullCb, dbmCb }) do StyleCheck(cb) end
     for b, w in pairs({ [editBtn] = 150, [scanBtn] = 150, [probeBtn] = 150, [resetBtn] = 150, [traceBtn] = 150,
         [debugBtn] = 110, [apiBtn] = 110, [platesBtn] = 120, [clearBtn] = 80, [scaleBtnMinus] = 26, [scaleBtnPlus] = 26 }) do
         StyleButton(b, w)
@@ -793,104 +673,18 @@ function Options:Init()
         return fs
     end
     local rotHelp = Help("Build: la rotación que usas (AUTO la elige por tus talentos). AoE AUTO cuenta los enemigos solo. "
-        .. "Cooldowns largos AUTO: solo contra jefes. Las reglas de la rotación se cambian en Editar rotación.")
+        .. "Cooldowns largos AUTO: solo contra jefes. Todo lo que cambia lo que te sugiere (reglas, pociones, glifos, "
+        .. "esperar buffs...) está en Editar rotación.")
     local screenHelp = Help("Para mover los iconos: desmarca Bloquear y arrástralos. \"Icono de cooldowns\" elige dónde "
         .. "aparecen guantes, racial, Blood Tap y demás habilidades fuera del GCD.")
     local advHelp = Help("Para diagnosticar problemas. Para jugar no hace falta tocar nada de aquí.")
 
-    -- Esperar buffs (RotaCore/BuffWait.lua): antes de un cooldown largo, unos segundos por un buff elegido
-    local BW = RotaCore.BuffWait
-    local waitHelp = Help("Antes de un cooldown largo que copia tu poder de ataque al usarlo (hoy: la Gárgola del DK "
-        .. "Unholy), el addon puede esperar unos segundos a que aparezca un buff tuyo. Si el buff ya está, lo usa "
-        .. "ya; si no puede llegar a tiempo o pasa el máximo, lo usa igual. Si no reconoce el buff, no espera.")
-    local waitCb = MakeCheck("RotaOptionsBuffWaitCb", "Esperar un buff antes del cooldown largo", waitHelp, -8,
-        function() return BW and BW:Config().on end,
-        function(val) if BW then BW:SetEnabled(val) end end)
-    StyleCheck(waitCb)
-    local waitMaxLabel, waitMaxDropDown = MakeDropDown("RotaOptionsBuffWaitMax", "Espera máxima:", "TOPLEFT", waitCb,
-        "BOTTOMLEFT", 0, -12, {
-            { text = "3 segundos", value = 3 }, { text = "5 segundos (recomendado)", value = 5 },
-            { text = "8 segundos", value = 8 }, { text = "10 segundos", value = 10 },
-        }, function() return BW and BW:Config().max or 5 end,
-        function(val) if BW then BW:SetMax(val) end end)
-    local waitListLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    waitListLabel:SetFontObject(GameFontNormal)
-    waitListLabel:SetText("Buffs a esperar, separados por punto y coma: un nombre, o uno o más IDs separados por coma")
-    local waitEdit = _G.CreateFrame("EditBox", "RotaOptionsBuffWaitEdit", panel)
-    waitEdit:SetSize(520, 22)
-    waitEdit:SetAutoFocus(false)
-    if waitEdit.SetFontObject and _G.GameFontHighlightSmall then waitEdit:SetFontObject(_G.GameFontHighlightSmall) end
-    if waitEdit.SetTextInsets then waitEdit:SetTextInsets(6, 6, 2, 2) end
-    if waitEdit.SetBackdrop then
-        waitEdit:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, tileSize = 8, edgeSize = 8,
-            insets = { left = 2, right = 2, top = 2, bottom = 2 } })
-        waitEdit:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
-    end
-    local function SaveWaitText()
-        if BW then BW:SetText(waitEdit:GetText()) end
-        if panel.RefreshBuffWait then panel.RefreshBuffWait() end
-    end
-    waitEdit:SetScript("OnEnterPressed", function(eb) SaveWaitText(); eb:ClearFocus() end)
-    waitEdit:SetScript("OnEditFocusLost", SaveWaitText)
-    waitEdit:SetScript("OnEscapePressed", function(eb) eb:ClearFocus() end)
-    local waitStatus = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    waitStatus:SetJustifyH("LEFT")
-    waitStatus:SetWidth(560)
-    -- Agregar de la tabla propia
-    local knownOpts = {}
-    for _, k in ipairs((BW and BW.KNOWN) or {}) do knownOpts[#knownOpts + 1] = { text = k.label, value = k.text } end
-    local waitKnownLabel, waitKnownDropDown = MakeDropDown("RotaOptionsBuffWaitKnown", "Agregar de la tabla:",
-        "TOPLEFT", waitStatus, "BOTTOMLEFT", 0, -14, knownOpts, function() return nil end,
-        function(val) if BW then BW:Add(val) end; if panel.RefreshBuffWait then panel.RefreshBuffWait() end end)
-    -- Agregar de los buffs que tenes ahora (la lista se arma al abrir el desplegable)
-    local waitCurLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    waitCurLabel:SetFontObject(GameFontNormal)
-    waitCurLabel:SetText("Agregar de mis buffs actuales:")
-    local waitCurDropDown = _G.CreateFrame("Frame", "RotaOptionsBuffWaitCurrent", panel, "UIDropDownMenuTemplate")
-    waitCurDropDown:SetPoint("LEFT", waitCurLabel, "RIGHT", 4, -2)
-    if _G.UIDropDownMenu_SetWidth then _G.UIDropDownMenu_SetWidth(waitCurDropDown, 200) end
-    if _G.UIDropDownMenu_SetText then _G.UIDropDownMenu_SetText(waitCurDropDown, "elegir...") end
-    local function AddCurrent(name)
-        if BW then BW:Add(name) end
-        if panel.RefreshBuffWait then panel.RefreshBuffWait() end
-    end
-    panel.AddCurrentBuff = AddCurrent
-    if _G.UIDropDownMenu_Initialize then
-        _G.UIDropDownMenu_Initialize(waitCurDropDown, function(_, level)
-            for _, b in ipairs(BW and BW.Current() or {}) do
-                local info = _G.UIDropDownMenu_CreateInfo and _G.UIDropDownMenu_CreateInfo() or {}
-                info.text = b.id and (b.name .. " (" .. b.id .. ")") or b.name
-                info.notCheckable = true
-                info.func = function() AddCurrent(b.name) end
-                if _G.UIDropDownMenu_AddButton then _G.UIDropDownMenu_AddButton(info, level) end
-            end
-        end)
-    end
-    function panel.RefreshBuffWait()
-        if not BW then return end
-        local cfg = BW:Config()
-        waitEdit:SetText(cfg.text or "")
-        local n, active, now = #BW.entries, 0, (_G.GetTime and _G.GetTime()) or 0
-        for _, e in ipairs(BW.entries) do if (e.expires or 0) > now then active = active + 1 end end
-        waitStatus:SetText(n == 0 and "|cFFAAAAAANo hay buffs en la lista: el addon no espera.|r"
-            or string.format("|cFFAAAAAA%d en la lista, %d activos ahora. El tiempo mínimo entre procs de cada uno se "
-                .. "aprende solo, mirando cuándo aparece.|r", n, active))
-    end
-    panel.waitCb, panel.waitEdit, panel.waitMaxDropDown = waitCb, waitEdit, waitMaxDropDown
 
     -- Rotacion
     Anchor(buildLabel, pagesTop, 0)
-    Anchor(cascadeCb, burstLabel, -10)
-    Anchor(potionCb, cascadeCb, -4)
-    Anchor(glovesCb, potionCb, -4)
-    Anchor(racialCb, glovesCb, -4)
-    Anchor(equivCb, racialCb, -4)
-    Anchor(learningCb, equivCb, -4)
+    Anchor(learningCb, burstLabel, -12)
     Anchor(editBtn, learningCb, -14)
-    Anchor(useV1Cb, editBtn, -8)
-    Anchor(glyphHeader, useV1Cb, -14)
-    Anchor(rotHelp, glyphChecks[3], -14)
+    Anchor(rotHelp, editBtn, -14)
     -- Pantalla
     Anchor(lockCb, pagesTop, 0)
     Anchor(minimapCb, lockCb, -6)
@@ -901,15 +695,6 @@ function Options:Init()
     Anchor(screenHelp, resetBtn, -14)
     -- Herramientas
     Anchor(advHelp, pagesTop, 0)
-    -- Esperar buffs
-    Anchor(waitHelp, pagesTop, 0)
-    Anchor(waitCb, waitHelp, -8)
-    Anchor(waitMaxLabel, waitCb, -12)
-    Anchor(waitListLabel, waitMaxLabel, -18)
-    Anchor(waitEdit, waitListLabel, -6)
-    Anchor(waitStatus, waitEdit, -6)
-    Anchor(waitKnownLabel, waitStatus, -14)
-    Anchor(waitCurLabel, waitKnownLabel, -18)
     Anchor(traceBtn, advHelp, -10)
     Anchor(scanBtn, traceBtn, -6)
     Anchor(fusionLabel, scanBtn, -16)
@@ -917,14 +702,11 @@ function Options:Init()
 
     local PAGES = {
         { title = "Rotación", items = { buildLabel, buildDropDown, aoeLabel, aoeModeDropDown, burstLabel, burstDropDown,
-            cascadeCb, potionCb, glovesCb, racialCb, equivCb, learningCb,
-            editBtn, useV1Cb, glyphHeader, glyphChecks[1], glyphChecks[2], glyphChecks[3], rotHelp } },
+            learningCb, editBtn, rotHelp } },
         { title = "Pantalla", items = { lockCb, minimapCb, burstModeLabel, burstModeDropDown, scaleLabel,
             scaleBtnMinus, scaleBtnPlus, resetBtn, screenHelp, prepullCb, dbmCb } },
         { title = "Avanzado", items = { advHelp, traceBtn, debugBtn, apiBtn, platesBtn, scanBtn, probeBtn, fusionLabel,
             fusionDropDown, v2Header, captureCb, compareCb, v2Status, clearBtn, tutorialHeader, tutorialContent } },
-        { title = "Esperar buffs", items = { waitHelp, waitCb, waitMaxLabel, waitMaxDropDown, waitListLabel, waitEdit,
-            waitStatus, waitKnownLabel, waitKnownDropDown, waitCurLabel, waitCurDropDown } },
     }
     local tabButtons = {}
     local function ShowPage(index)
@@ -937,7 +719,6 @@ function Options:Init()
         end
         Settings().optionsTab = index
         panel.currentPage = index
-        RefreshGlyphs()
         panel.currentPage = index
     end
     local prevTab
@@ -956,12 +737,18 @@ function Options:Init()
         prevTab = b
     end
     panel.ShowPage, panel.tabButtons = ShowPage, tabButtons
-    ShowPage(Settings().optionsTab or 1)
+    local savedTab = Settings().optionsTab or 1
+    ShowPage((savedTab >= 1 and savedTab <= #PAGES) and savedTab or 1)
 
     panel:SetScript("OnShow", function()
-        RefreshStatus(); RefreshV2(); RefreshGlyphs(); panel.RefreshBuild(); panel.RefreshBuffWait()
+        RefreshStatus(); RefreshV2(); panel.RefreshBuild()
     end)
-    panel.RefreshGlyphs, panel.glyphChecks, panel.prepullCb, panel.dbmCb = RefreshGlyphs, glyphChecks, prepullCb, dbmCb
+    panel.prepullCb, panel.dbmCb = prepullCb, dbmCb
+    -- Al cambiar de build, la pestana Ajustes del editor (glifos, rotacion vieja) se vuelve a leer si esta abierta
+    function panel.RefreshGlyphs()
+        local T = _G.RotaEditor and _G.RotaEditor.TabSettings
+        if T and T.container then T:Refresh() end
+    end
 
     self.panel = panel
     self.RefreshStatus = RefreshStatus

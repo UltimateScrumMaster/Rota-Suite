@@ -722,7 +722,7 @@ Assert(RotaEditor.mainFrame:IsMouseEnabled() == true, "RotaEditorMainFrame has m
 Assert(RotaEditor.mainFrame.dragButtons ~= nil, "RotaEditorMainFrame has LeftButton registered for dragging")
 Assert(RotaEditor.mainFrame.scripts["OnDragStart"] ~= nil, "RotaEditorMainFrame has OnDragStart script")
 Assert(RotaEditor.mainFrame.scripts["OnDragStop"] ~= nil, "RotaEditorMainFrame has OnDragStop script")
-Assert(#RotaEditor.tabs == 4, "RotaEditor tiene 4 pestanas (Reglas, Codigo, IDs, Ayuda)")
+Assert(#RotaEditor.tabs == 6, "RotaEditor tiene 6 pestanas (Reglas, Codigo, Ajustes, Esperar buffs, IDs, Ayuda)")
 
 -- Verify CreateStyledButton & CreateStyledEditBox helpers
 local testStyledBtn = RotaEditor.CreateStyledButton(nil, 80, 24, "Test")
@@ -792,9 +792,9 @@ Assert(editorText:find("%-%- @profile: dk_unholy_2h_pve") ~= nil, "TabCode:SyncF
 RotaEditor.TabCode:ApplyToIR()
 Assert(RotaEditor.TabCode.statusText:GetText():find("Guardado") ~= nil, "TabCode: Guardar cambios aplica el codigo")
 
--- Tab 3: Overrides
-RotaEditor:SelectTab(3)
-Assert(RotaEditor.currentTab == 3, "Selected Tab 3: Overrides")
+-- Tab 5: IDs de hechizos (overrides)
+RotaEditor:SelectTab(5)
+Assert(RotaEditor.currentTab == 5, "Selected Tab 5: IDs de hechizos")
 Assert(RotaEditor.TabOverrides.pool:GetActiveCount() > 0, "TabOverrides populated spell rows")
 Assert(RotaEditor.TabOverrides.scrollFrame ~= nil, "TabOverrides has ScrollFrame")
 Assert(RotaEditor.TabOverrides.scrollFrame:IsMouseWheelEnabled() == true, "TabOverrides ScrollFrame has mouse wheel enabled")
@@ -1207,9 +1207,9 @@ dofile("RotaEditor/TabTutorial.lua")
 RotaEditor.mainFrame = nil
 RotaEditor.tabs = {}
 RotaEditor:Init()
-Assert(#RotaEditor.tabs == 4, "RotaEditor tiene 4 pestanas con Ayuda")
-RotaEditor:SelectTab(5)
-Assert(RotaEditor.currentTab == 5, "Selected Tab 5: Tutorial")
+Assert(#RotaEditor.tabs == 6, "RotaEditor tiene 6 pestanas con Ayuda")
+RotaEditor:SelectTab(6)
+Assert(RotaEditor.currentTab == 6, "Selected Tab 6: Ayuda")
 Assert(RotaEditor.TabTutorial.currentTopic == 1, "Ayuda arranca en el tema 1 (Que hace)")
 
 RotaEditor.TabTutorial:SelectTopic(2)
@@ -4877,9 +4877,12 @@ end
 local panel = RotaCore.Options and RotaCore.Options.panel
 if panel and panel.ShowPage then
     panel.ShowPage(1)
-    Assert(panel.useV1Cb:IsShown() and not panel.captureCb:IsShown(), "Pestana Rotacion: casilla v1 visible, grabacion oculta")
+    Assert(panel.learningCb:IsShown() and not panel.captureCb:IsShown(), "Pestana Rotacion: modo aprendizaje visible, grabacion oculta")
     panel.ShowPage(3)
-    Assert(panel.captureCb:IsShown() and not panel.useV1Cb:IsShown(), "Pestana Herramientas: grabacion visible, casilla v1 oculta")
+    Assert(panel.captureCb:IsShown() and not panel.learningCb:IsShown(), "Pestana Avanzado: grabacion visible, aprendizaje oculto")
+    Assert(panel.potionCb == nil and panel.equivCb == nil and panel.waitCb == nil and panel.useV1Cb == nil
+        and panel.glyphChecks == nil and #panel.tabButtons == 3,
+        "Opciones: sin nada que cambie lo que sugiere (eso esta en el editor, pestanas Ajustes y Esperar buffs)")
     Assert(db.settings.optionsTab == 3, "La pestana elegida se recuerda")
     panel.ShowPage(1)
 end
@@ -5098,13 +5101,11 @@ local function SuitePrepullGlyphs()
     local warned = false
     for _, msg in ipairs(said) do if msg:find("Army of the Dead", 1, true) then warned = true end end
     Assert(not Glyphs:IsOff(ir, "army") and warned, "Glifos: al cambiar de talentos el apagado vence y avisa por chat")
-    local panel = RotaCore.Options and RotaCore.Options.panel
-    if panel and panel.RefreshGlyphs then
-        panel.ShowPage(1)
-        Assert(panel.glyphChecks[1].key == "army" and panel.glyphChecks[1]:IsShown() and panel.glyphChecks[1]:GetChecked(),
-            "Opciones: la build DK Frost muestra el toggle de Glyph of Army of the Dead, prendido")
-        Assert(not panel.glyphChecks[2]:IsShown(), "Opciones: casillas de glifos sobrantes ocultas")
-    end
+    local TS = RotaEditor.TabSettings
+    TS:Refresh()
+    Assert(TS.glyphChecks[1].key == "army" and TS.glyphChecks[1]:IsShown() and TS.glyphChecks[1]:GetChecked(),
+        "Editor > Ajustes: la build DK Frost muestra el toggle de Glyph of Army of the Dead, prendido")
+    Assert(not TS.glyphChecks[2]:IsShown(), "Editor > Ajustes: casillas de glifos sobrantes ocultas")
     wowmock.clearGlyphs()
     RotaCore.State:ScanTalentsAndGlyphs()
     Assert(not Glyphs:On(ir, "army"), "Glifos: sin el glifo puesto, glyphOn es falso")
@@ -5472,7 +5473,8 @@ local function SuiteBurstAuto()
     Assert(tick().burstMode == true and set.burstMode == true, "ON")
 
     -- Pociones, guantes y racial apagados en Opciones
-    local opt = RotaCore.Options.panel
+    local opt = RotaEditor.TabSettings          -- Editor > Ajustes
+    opt:Refresh()
     Assert(opt.potionCb:GetChecked() and opt.glovesCb:GetChecked() and opt.racialCb:GetChecked(),
         "Pociones / guantes / racial: prendidos por defecto")
     opt.potionCb:SetChecked(false); opt.potionCb:GetScript("OnClick")(opt.potionCb)
@@ -5504,7 +5506,7 @@ SuiteBurstAuto()
 -- Buffs equivalentes (Opciones: apagado por defecto = siempre pide el buff de dano)
 local function SuiteEquivBuffs()
     print("\n[Suite] Buffs equivalentes")
-    local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaCore.Options.panel
+    local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaEditor.TabSettings
     local function rule(preset, id)
         for _, list in pairs(P.presets[preset].lists) do
             for _, r in ipairs(list) do if r.id == id then return r end end
@@ -5619,25 +5621,48 @@ local function SuiteBuffWait()
     Assert(rule and rule.code:find("alignWait", 1, true), "La regla de la Gargola pregunta alignWait")
     BW:SetEnabled(false)
     _G.RotaCoreDB.charBuffWait = nil
-    -- Opciones: pestana, casilla, agregar de la tabla y de los buffs actuales
-    local opt = RotaCore.Options.panel
-    Assert(opt.waitCb and not opt.waitCb:GetChecked(), "Opciones: casilla 'Esperar un buff' apagada por defecto")
+    -- Editor > Esperar buffs: casilla, agregar de los buffs actuales y escribir la lista
+    local opt = RotaEditor.TabBuffWait
+    opt:Refresh()
+    Assert(opt.waitCb and not opt.waitCb:GetChecked(), "Esperar buffs: casilla 'Esperar un buff' apagada por defecto")
     opt.waitCb:SetChecked(true); opt.waitCb:GetScript("OnClick")(opt.waitCb)
-    Assert(BW:Config().on == true, "Opciones: la casilla prende la espera")
+    Assert(BW:Config().on == true, "Esperar buffs: la casilla prende la espera")
     wowmock.setAura("player", { name = "Unholy Strength", duration = 15 })
-    opt.AddCurrentBuff("Unholy Strength")
-    Assert(BW:Config().text == "Unholy Strength" and opt.waitEdit:GetText() == "Unholy Strength",
-        "Opciones: agregar de mis buffs actuales")
-    opt.AddCurrentBuff("Unholy Strength")
-    Assert(BW:Config().text == "Unholy Strength", "Opciones: no repite")
-    opt.waitEdit:SetText("Paragon; 60229")
-    opt.waitEdit:GetScript("OnEnterPressed")(opt.waitEdit)
-    Assert(#BW.entries == 2 and BW.entries[2].ids[60229], "Opciones: escribir la lista a mano (nombre o IDs)")
+    opt.Add("Unholy Strength")
+    Assert(BW:Config().text == "Unholy Strength" and opt.edit:GetText() == "Unholy Strength",
+        "Esperar buffs: agregar de mis buffs actuales")
+    opt.Add("Unholy Strength")
+    Assert(BW:Config().text == "Unholy Strength", "Esperar buffs: no repite")
+    opt.edit:SetText("Paragon; 60229")
+    opt.edit:GetScript("OnEnterPressed")(opt.edit)
+    Assert(#BW.entries == 2 and BW.entries[2].ids[60229], "Esperar buffs: escribir la lista a mano (nombre o IDs)")
     wowmock.clearAuras("player")
     _G.RotaCoreDB.charBuffWait = nil
     BW:Reload()
 end
 SuiteBuffWait()
+
+-- Editor > Ajustes: lo que cambia lo que sugiere vive en el editor, no en Opciones
+local function SuiteEditorSettings()
+    print("\n[Suite] Editor > Ajustes")
+    local TS, set = RotaEditor.TabSettings, _G.RotaCoreDB.settings
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    SetBuild("unholy_morb")
+    RotaCore.Profiles:SetActiveProfile("dk_unholy_morb_pve")
+    TS:Refresh()
+    set.burstCascade = nil
+    TS.cascadeCb:SetChecked(true); TS.cascadeCb:GetScript("OnClick")(TS.cascadeCb)
+    Assert(set.burstCascade == true, "Ajustes: 'En Burst AUTO: si uso un cooldown a mano...' se guarda")
+    TS.cascadeCb:SetChecked(false); TS.cascadeCb:GetScript("OnClick")(TS.cascadeCb)
+    TS.useV1Cb:SetChecked(true); TS.useV1Cb:GetScript("OnClick")(TS.useV1Cb)
+    Assert(RotaCore.Profiles:GetActiveProfile().meta.id == "dk_unholy_morb_pve_v1", "Ajustes: rotacion vieja (v1) en esta build")
+    TS.useV1Cb:SetChecked(false); TS.useV1Cb:GetScript("OnClick")(TS.useV1Cb)
+    Assert(RotaCore.Profiles:GetActiveProfile().meta.id == "dk_unholy_morb_pve", "Ajustes: vuelve a la rotacion nueva")
+    Assert(RotaEditor.tabs[3].name == "Ajustes" and RotaEditor.tabs[4].name == "Esperar buffs",
+        "Editor: pestanas Ajustes y Esperar buffs")
+    SetBuild("auto")
+end
+SuiteEditorSettings()
 
 -- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
 local function SuiteRacialFromBook()

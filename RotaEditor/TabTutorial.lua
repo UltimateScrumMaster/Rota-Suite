@@ -36,7 +36,8 @@ GCD: sale en el icono grande.
 • |cFFFFFFFFEspiral y segundos sobre el icono:|r esa habilidad todavía no, pero viene (runas, energía, cooldown).
 • |cFFFFFFFFMini-barra debajo:|r Build (qué rotación usas), AoE (automático / siempre / nunca) y Burst
   (ON siempre / AUTO solo contra jefes / OFF nunca). El botón de la derecha abre las opciones.
-• |cFFFFFFFFOpciones > Esperar buffs:|r antes de la Gárgola, espera unos segundos el buff de un trinket o de
+• |cFFFFFFFFPestañas Ajustes y Esperar buffs (en este editor):|r pedir o no pociones / guantes / racial, buffs
+  equivalentes, glifos de la build y rotación vieja; y, antes de la Gárgola,, espera unos segundos el buff de un trinket o de
   Fallen Crusader (apagado por defecto).
 
 La rotación de cada build es una lista de |cFFFFFFFFreglas|r. Se leen de arriba hacia abajo y la primera

@@ -7,9 +7,13 @@ RotaEditor.currentTab = 1
 RotaEditor.mainFrame = nil
 RotaEditor.tabs = {}
 
+-- Lo que cambia lo que se sugiere vive en el editor (Reglas, Codigo, Ajustes, Esperar buffs); Opciones queda para
+-- el addon en si (pantalla, build, AoE, Burst, diagnostico)
 local TAB_NAMES = {
     "Reglas",
     "Código",
+    "Ajustes",
+    "Esperar buffs",
     "IDs de hechizos",
     "Ayuda",
 }
@@ -111,12 +115,80 @@ function RotaEditor.CreateStyledEditBox(parent, width, height, defaultText)
     return eb
 end
 
+--- Casilla con el cuadradito del juego y su texto. getCur() da el estado; apply(marcada) lo guarda.
+-- cb:Refresh() vuelve a leer el estado (las pestanas lo llaman al mostrarse).
+function RotaEditor.CreateCheck(parent, text, getCur, apply)
+    local cb = _G.CreateFrame("CheckButton", nil, parent)
+    cb:SetSize(22, 22)
+    if cb.SetNormalTexture then
+        cb:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up")
+        cb:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down")
+        cb:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD")
+        cb:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    end
+    local label = cb:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetFontObject(GameFontNormal)
+    label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+    label:SetText(text or "")
+    cb.label = label
+    function cb.Refresh() cb:SetChecked(getCur() and true or false) end
+    cb:SetScript("OnClick", function(b) apply(b:GetChecked() and true or false) end)
+    cb.Refresh()
+    return cb
+end
+
+--- Texto de ayuda gris y chico, de varias lineas
+function RotaEditor.CreateHelp(parent, text, width)
+    local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    fs:SetJustifyH("LEFT")
+    fs:SetWidth(width or 600)
+    fs:SetText("|cFFAAAAAA" .. (text or "") .. "|r")
+    return fs
+end
+
+--- Desplegable con su etiqueta. options = { { text, value } }, o una funcion que los devuelve al abrirlo.
+-- getCur() da el valor elegido (nil = solo agregar, sin marca); apply(valor) lo guarda.
+function RotaEditor.CreateDropDown(parent, name, labelText, options, getCur, apply, width)
+    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetFontObject(GameFontNormal)
+    label:SetText(labelText)
+    local dd = _G.CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate")
+    dd:SetPoint("LEFT", label, "RIGHT", 4, -2)
+    if _G.UIDropDownMenu_SetWidth then _G.UIDropDownMenu_SetWidth(dd, width or 160) end
+    local function List() return type(options) == "function" and options() or options end
+    function dd.Refresh()
+        local cur = getCur and getCur()
+        local text = "elegir..."
+        for _, o in ipairs(List()) do if cur ~= nil and o.value == cur then text = o.text end end
+        if _G.UIDropDownMenu_SetText then _G.UIDropDownMenu_SetText(dd, text) end
+    end
+    function dd.Select(val)
+        apply(val)
+        dd.Refresh()
+    end
+    if _G.UIDropDownMenu_Initialize then
+        _G.UIDropDownMenu_Initialize(dd, function(_, level)
+            local cur = getCur and getCur()
+            for _, o in ipairs(List()) do
+                local info = _G.UIDropDownMenu_CreateInfo and _G.UIDropDownMenu_CreateInfo() or {}
+                info.text = o.text
+                info.value = o.value
+                info.checked = (cur ~= nil and o.value == cur)
+                info.func = function() dd.Select(o.value) end
+                if _G.UIDropDownMenu_AddButton then _G.UIDropDownMenu_AddButton(info, level) end
+            end
+        end)
+    end
+    dd.Refresh()
+    return label, dd
+end
+
 function RotaEditor:Init()
     if self.mainFrame then return end
 
     -- 1. Main Window Frame (Draggable, DIALOG strata, Opaque dark backdrop)
     local f = _G.CreateFrame("Frame", "RotaEditorMainFrame", _G.UIParent)
-    f:SetSize(660, 510)
+    f:SetSize(780, 510)
     f:SetPoint("CENTER", _G.UIParent, "CENTER", 0, 0)
     if f.SetFrameStrata then
         f:SetFrameStrata("DIALOG")
@@ -183,26 +255,34 @@ function RotaEditor:Init()
     -- 2. Initialize the 5 Sub-Tabs
     if self.TabBlocks then
         self.TabBlocks:Init(contentArea)
-        self.tabs[1] = { name = "Bloques", module = self.TabBlocks, frame = self.TabBlocks.container }
+        self.tabs[1] = { name = TAB_NAMES[1], module = self.TabBlocks, frame = self.TabBlocks.container }
     end
     if self.TabCode then
         self.TabCode:Init(contentArea)
-        self.tabs[2] = { name = "Código", module = self.TabCode, frame = self.TabCode.container }
+        self.tabs[2] = { name = TAB_NAMES[2], module = self.TabCode, frame = self.TabCode.container }
+    end
+    if self.TabSettings then
+        self.TabSettings:Init(contentArea)
+        self.tabs[3] = { name = TAB_NAMES[3], module = self.TabSettings, frame = self.TabSettings.container }
+    end
+    if self.TabBuffWait then
+        self.TabBuffWait:Init(contentArea)
+        self.tabs[4] = { name = TAB_NAMES[4], module = self.TabBuffWait, frame = self.TabBuffWait.container }
     end
     if self.TabOverrides then
         self.TabOverrides:Init(contentArea)
-        self.tabs[3] = { name = "Overrides", module = self.TabOverrides, frame = self.TabOverrides.container }
+        self.tabs[5] = { name = TAB_NAMES[5], module = self.TabOverrides, frame = self.TabOverrides.container }
     end
     if self.TabTutorial then
         self.TabTutorial:Init(contentArea)
-        self.tabs[4] = { name = "Ayuda", module = self.TabTutorial, frame = self.TabTutorial.container }
+        self.tabs[6] = { name = TAB_NAMES[6], module = self.TabTutorial, frame = self.TabTutorial.container }
     end
 
     -- 3. Tab Buttons Bar using CreateStyledButton
     self.tabButtons = {}
     for i, tabName in ipairs(TAB_NAMES) do
-        local btn = RotaEditor.CreateStyledButton(f, 126, 26, tabName)
-        btn:SetPoint("TOPLEFT", f, "TOPLEFT", 18 + (i - 1) * 132, -38)
+        local btn = RotaEditor.CreateStyledButton(f, 116, 26, tabName)
+        btn:SetPoint("TOPLEFT", f, "TOPLEFT", 18 + (i - 1) * 122, -38)
 
         btn:SetScript("OnClick", function()
             self:SelectTab(i)

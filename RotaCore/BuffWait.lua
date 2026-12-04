@@ -1,6 +1,6 @@
 -- RotaCore/BuffWait.lua — Esperar un buff antes de un cooldown largo (opcional, apagado por defecto)
 --
--- El jugador elige que buffs esperar (Opciones > Esperar buffs): por nombre, por ID o por varios IDs ("es uno de
+-- El jugador elige que buffs esperar (editor de rotacion > Esperar buffs): por nombre, por ID o por varios IDs ("es uno de
 -- estos"), o de la tabla propia de abajo. Una regla de burst pregunta alignWait("GARG"):
 --   - si uno de esos buffs esta activo, 0 (usarlo ya: la Gargola copia el AP al invocarla);
 --   - si ninguno puede llegar (el trinket esta en su tiempo minimo entre procs, aprendido mirando los buffs), 0;

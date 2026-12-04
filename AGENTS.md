@@ -17,14 +17,14 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `RotaCore/Compiler.lua` | compila un preset a evaluadores; `RotaCore.Rule`, `RotaCore.Situational`, `RotaCore.Flatten`, `RotaCore.V1Of`; `Compiler.IsSituational` |
 | `RotaCore/Profiles.lua` | presets registrados, rotaciones custom por personaje, selector v1 |
 | `RotaCore/RotaCore.lua` | carga de clase/build, `UpdateAndEvaluate`, comandos `/rc`, `CheckRequires` |
-| `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel único de opciones, botón del minimapa |
+| `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel de opciones (solo lo del addon en sí: pantalla, build, AoE, Burst, diagnóstico), botón del minimapa |
 | `RotaCore/Snapshot.lua` | captura de "situaciones" del juego (para tests) y comparador v1/nueva |
 | `RotaCore/Glyphs.lua` | toggles de glifos por build (`preset.glyphs`, `glyphOn()`), apagado por personaje hasta cambiar de talentos |
 | `RotaCore/BuffWait.lua` | esperar un buff elegido antes de un cooldown largo (`alignWait(alias)`); tabla propia `KNOWN`; buffs leídos en UNIT_AURA |
 | `RotaCore/Prepull.lua` | botón Pre-Pull: lista `prepull` una vez, cortada por combate, fin de lista o tiempo |
 | `RotaClass_<X>/RotaClass_<X>.lua` | datos de la clase: IDs, provider de estado (`state.dk`, `state.rog`...), detección de build, funciones propias para reglas |
 | `RotaClass_<X>/Presets.lua` | las builds: catálogo de hechizos, `vars`, `meta.requires`, listas de reglas |
-| `RotaEditor/` | editor en el juego (reglas, código, IDs, ayuda); carga bajo demanda. `ToggleBar.lua`: barra de casillas de situacionales |
+| `RotaEditor/` | editor en el juego: todo lo que cambia lo que sugiere (Reglas, Código, Ajustes = `TabSettings.lua`, Esperar buffs = `TabBuffWait.lua`), IDs, Ayuda; carga bajo demanda. `ToggleBar.lua`: barra de casillas de situacionales |
 | `tools/wowmock.lua` | mock de la API de WoW para correr todo offline |
 | `tools/test_runner.lua` | tests (un solo script) |
 | `tools/golden.lua`, `tools/scenario.lua`, `tools/golden/` | referencias: 200 situaciones por build y lo que sugiere |
@@ -78,6 +78,9 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`).
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
+- Dónde va cada ajuste: lo que cambia lo que sugiere la rotación (pedir pociones, glifos, buffs equivalentes, esperar
+  buffs, rotación vieja...) va en el editor (`RotaEditor/TabSettings.lua`, `TabBuffWait.lua`); en Opciones solo lo del
+  addon en sí (pantalla, build, modo AoE, cooldowns largos, modo aprendizaje, diagnóstico). Lo pidió el dueño.
 - Lo que usa GCD va en `main` (icono grande), aunque sea un cooldown: Unholy Presence y la Gárgola en `off`
   competían con lo que `main` ya gastaba y no salían nunca. En `off` solo lo de fuera del GCD (racial, guantes,
   Blood Tap, ERW...).
