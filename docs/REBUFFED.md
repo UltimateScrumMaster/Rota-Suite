@@ -2,7 +2,7 @@
 
 Fuentes:
 - Cambios iniciales: https://whitemane.gg/en/news/getting-started-on-wotlk-rebuffed
-- Changelog Frostmourne: https://whitemane.gg/en/changelog?type=frostmourne (revisado hasta 2026-11-27)
+- Changelog Frostmourne: https://whitemane.gg/en/changelog?type=frostmourne (revisado hasta 2026-12-05)
 
 `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog posteriores a esa fecha (y el workflow
 `changelog` de GitHub lo corre cada 2 días y abre un issue con la etiqueta `changelog` si hay algo). Después de pasar
