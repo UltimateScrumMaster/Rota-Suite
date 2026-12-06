@@ -96,7 +96,10 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - **Lua 5.1 / WoW 3.3.5a**: sin `goto`, sin `//`, sin APIs de retail (`C_Spell`, `UnitAura` con filtros nuevos...).
   Si una API no está en `tools/wowmock.lua`, probablemente no existe en 3.3.5a: verificalo.
 - **Cero asignaciones en el hot path**: nada de `{}`, closures ni concatenación de strings dentro de reglas,
-  providers o evaluadores. Tablas reusables a nivel de módulo. `golden.lua check` falla si una build crea basura.
+  providers, evaluadores ni en lo que la pantalla actualiza cada tick (`UI:UpdateDisplay`, `UI:UpdateButtonStates`):
+  armá el texto solo cuando cambia. Tablas reusables a nivel de módulo. `golden.lua check` falla si una build crea
+  basura y un test mide la de la pantalla. En `tools/wowmock.lua`, que los métodos de frames tampoco creen tablas
+  (en Lua 5.1 una función `function(...) end` crea la tabla `arg` en cada llamada).
 - **No editar** `tools/golden/*.lua` a mano. Si cambiás lo que sugiere una build a propósito:
   `lua5.1 tools/golden.lua update <preset>` (conserva las situaciones y lista los casos que cambiaron). No uses
   `record --force` en builds existentes.

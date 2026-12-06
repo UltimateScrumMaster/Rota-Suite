@@ -484,12 +484,18 @@ function FrameMethods:GetPoint(index)
 end
 function FrameMethods:SetBackdrop(bg) self.backdrop = bg end
 function FrameMethods:GetBackdrop() return self.backdrop end
-function FrameMethods:SetBackdropColor(r, g, b, a) self.backdropColor = { r, g, b, a } end
+-- Colores en una tabla reusada: el cliente real no crea basura Lua al pintar, el mock tampoco (para medir el addon)
+local function SetColor(holder, key, r, g, b, a)
+    local c = holder[key]
+    if not c then c = {}; holder[key] = c end
+    c[1], c[2], c[3], c[4] = r, g, b, a
+end
+function FrameMethods:SetBackdropColor(r, g, b, a) SetColor(self, "backdropColor", r, g, b, a) end
 function FrameMethods:GetBackdropColor()
     local c = self.backdropColor or { 0, 0, 0, 1 }
     return c[1], c[2], c[3], c[4]
 end
-function FrameMethods:SetBackdropBorderColor(r, g, b, a) self.backdropBorderColor = { r, g, b, a } end
+function FrameMethods:SetBackdropBorderColor(r, g, b, a) SetColor(self, "backdropBorderColor", r, g, b, a) end
 function FrameMethods:GetBackdropBorderColor()
     local c = self.backdropBorderColor or { 1, 1, 1, 1 }
     return c[1], c[2], c[3], c[4]
@@ -518,8 +524,8 @@ function FrameMethods:CreateFontString(name, layer, inherits)
         fontObject = inherits,
         font = nil,
         text = "",
-        SetPoint = function(...) end,
-        ClearAllPoints = function(...) end,
+        SetPoint = function() end,
+        ClearAllPoints = function() end,
         SetFontObject = function(s, obj)
             s.fontObject = obj
         end,
@@ -541,16 +547,16 @@ function FrameMethods:CreateFontString(name, layer, inherits)
         GetText = function(s)
             return s.text or ""
         end,
-        SetTextColor = function(...) end,
-        SetJustifyH = function(...) end,
-        SetJustifyV = function(...) end,
-        SetWidth = function(...) end,
-        SetHeight = function(...) end,
+        SetTextColor = function() end,
+        SetJustifyH = function() end,
+        SetJustifyV = function() end,
+        SetWidth = function() end,
+        SetHeight = function() end,
         shown = true,
         Show = function(s) s.shown = true end,
         Hide = function(s) s.shown = false end,
         IsShown = function(s) return s.shown or false end,
-        SetAlpha = function(...) end,
+        SetAlpha = function() end,
     }
     return fs
 end
@@ -580,13 +586,13 @@ function FrameMethods:CreateTexture(...)
         shown = false,
         desaturated = false,
         vertexColor = { 1, 1, 1, 1 },
-        SetPoint = function(...) end,
-        SetTexture = function(...) end,
-        SetTexCoord = function(...) end,
-        SetAllPoints = function(...) end,
-        SetSize = function(...) end,
-        SetBlendMode = function(...) end,
-        SetVertexColor = function(t, r, g, b, a) t.vertexColor = { r, g, b, a } end,
+        SetPoint = function() end,
+        SetTexture = function() end,
+        SetTexCoord = function() end,
+        SetAllPoints = function() end,
+        SetSize = function() end,
+        SetBlendMode = function() end,
+        SetVertexColor = function(t, r, g, b, a) SetColor(t, "vertexColor", r, g, b, a) end,
         GetVertexColor = function(t) if t.vertexColor then return unpack(t.vertexColor) else return 1, 1, 1, 1 end end,
         SetDesaturated = function(t, val) t.desaturated = val and true or false end,
         IsDesaturated = function(t) return t.desaturated or false end,
@@ -1122,11 +1128,11 @@ function wowmock.init()
 
     _G.Minimap = wowmock.createFrame("Frame", "Minimap")
     _G.GameTooltip = {
-        SetOwner = function(...) end,
-        AddLine = function(...) end,
-        Show = function(...) end,
-        Hide = function(...) end,
-        ClearLines = function(...) end,
+        SetOwner = function() end,
+        AddLine = function() end,
+        Show = function() end,
+        Hide = function() end,
+        ClearLines = function() end,
     }
     _G.InterfaceOptions_AddCategory = function(panel)
         table.insert(wowmock.interfaceCategories, panel)

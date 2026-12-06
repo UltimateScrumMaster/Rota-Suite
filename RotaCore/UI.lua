@@ -457,6 +457,8 @@ function UI:CycleBuild()
 end
 
 --- Updates HUD button texts and colored borders based on state and settings
+local AOE_AUTO_TEXT = {} -- [cantidad de enemigos] = texto del boton AoE en AUTO
+
 function UI:UpdateButtonStates()
     local settings = _G.RotaCoreDB and _G.RotaCoreDB.settings
     local state = RotaCore.State and RotaCore.State.data
@@ -476,7 +478,13 @@ function UI:UpdateButtonStates()
             end
         else
             local count = state and state.aoeCount or 1
-            UI.aoeBtn.text:SetText(string.format("|cFF00CCFF[AoE: AUTO (%d)]|r", count))
+            -- texto por cantidad armado una vez (esto corre 20 veces por segundo: sin string.format por tick)
+            local t = AOE_AUTO_TEXT[count]
+            if not t then
+                t = string.format("|cFF00CCFF[AoE: AUTO (%d)]|r", count)
+                AOE_AUTO_TEXT[count] = t
+            end
+            UI.aoeBtn.text:SetText(t)
             if UI.aoeBtn.SetBackdropBorderColor then
                 UI.aoeBtn:SetBackdropBorderColor(0.0, 0.8, 1.0, 0.9)
             end
@@ -520,6 +528,10 @@ function UI:UpdateButtonStates()
         local mod = RotaCore.GetClassModule and RotaCore:GetClassModule(playerClass)
         local builds = (mod and mod.builds) or (RotaCore.GetClassBuilds and RotaCore:GetClassBuilds(playerClass))
         local matchedBuild = nil
+        -- El texto solo cambia con la build elegida: no armarlo de nuevo en cada tick (crea basura a 20 Hz)
+        local unchanged = (sel == UI.lastBuildSel and builds == UI.lastBuildList)
+        UI.lastBuildSel, UI.lastBuildList = sel, builds
+        if unchanged then builds = nil end
 
         if builds then
             for _, b in ipairs(builds) do
@@ -535,7 +547,7 @@ function UI:UpdateButtonStates()
         if not matchedBuild and builds and #builds == 1 then matchedBuild = builds[1] end
 
         -- Legacy DK alias resolution
-        if not matchedBuild and playerClass == "DEATHKNIGHT" then
+        if not unchanged and not matchedBuild and playerClass == "DEATHKNIGHT" then
             if sel == "frost" or sel == "Frost" or sel == "Frost (DW)" then
                 for _, b in ipairs(builds or {}) do if b.key == "frost" then matchedBuild = b break end end
             elseif sel == "unholy_morb" or sel == "morb" or sel == "Unholy Morb (DW)" then
@@ -548,7 +560,7 @@ function UI:UpdateButtonStates()
         end
 
         -- Legacy Warrior alias resolution
-        if not matchedBuild and playerClass == "WARRIOR" then
+        if not unchanged and not matchedBuild and playerClass == "WARRIOR" then
             if sel == "fury" or sel == "Fury" or sel == "18/53" then
                 for _, b in ipairs(builds or {}) do if b.key == "fury" then matchedBuild = b break end end
             elseif sel == "fury_overpower" or sel == "op" or sel == "overpower" or sel == "20/51" or sel == "fury_op" then
@@ -558,7 +570,9 @@ function UI:UpdateButtonStates()
             end
         end
 
-        if matchedBuild and matchedBuild.key ~= "auto" then
+        if unchanged then -- luacheck: ignore 542
+            -- nada: el boton ya muestra esta build
+        elseif matchedBuild and matchedBuild.key ~= "auto" then
             local c = matchedBuild.color or { 1.0, 0.9, 0.0 }
             local rByte = math.floor((c[1] or 1.0) * 255)
             local gByte = math.floor((c[2] or 1.0) * 255)
@@ -1258,9 +1272,12 @@ function UI:UpdateDisplay(mainAction, offAction)
 
         local aoeStr = aoeActive and "|cFFFF2222[AOE]|r" or "|c33666666[AOE]|r"
         local burstStr = burstActive and "|cFFFF8800[BURST]|r" or "|c33666666[BURST]|r"
-        local buildStr = "|cFF00CCFF" .. buildBadge .. "|r"
-
-        UI.badgesText:SetText(aoeStr .. " " .. burstStr .. " " .. buildStr)
+        -- Solo si cambio algo (concatenar en cada tick crea basura a 20 Hz)
+        local badgesSame = aoeStr == UI.lastAoeStr and burstStr == UI.lastBurstStr and buildBadge == UI.lastBuildBadge
+        UI.lastAoeStr, UI.lastBurstStr, UI.lastBuildBadge = aoeStr, burstStr, buildBadge
+        if not badgesSame then
+            UI.badgesText:SetText(aoeStr .. " " .. burstStr .. " |cFF00CCFF" .. buildBadge .. "|r")
+        end
         if UI.badgesText.Hide then UI.badgesText:Hide() end
     end
 

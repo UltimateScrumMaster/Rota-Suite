@@ -8,10 +8,17 @@ RotaCore.activeEvaluator = nil
 RotaCore.classModules = RotaCore.classModules or {}
 
 --- "Nombre - Reino" del PJ, o nil si el cliente todavia no lo sabe (ADDON_LOADED en login frio).
+-- "Nombre - Reino" se arma una sola vez por nombre/reino: se pide en cada tick (build elegida, casillas...) y
+-- concatenar 20 veces por segundo crea basura
+local charKeyName, charKeyRealm, charKeyCached
 function RotaCore:GetCharKey()
     local name = _G.UnitName and _G.UnitName("player")
     if not name or name == "" or name == "Unknown" then return nil end
-    return name .. " - " .. ((_G.GetRealmName and _G.GetRealmName()) or "Unknown")
+    local realm = (_G.GetRealmName and _G.GetRealmName()) or "Unknown"
+    if name ~= charKeyName or realm ~= charKeyRealm then
+        charKeyName, charKeyRealm, charKeyCached = name, realm, name .. " - " .. realm
+    end
+    return charKeyCached
 end
 
 --- Build elegida por este PJ ("auto" si nunca eligio). settings.selectedBuild es de toda la cuenta: no usarla para leer.

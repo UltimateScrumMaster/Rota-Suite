@@ -5732,6 +5732,31 @@ local function SuiteBuffWaitPreview()
 end
 SuiteBuffWaitPreview()
 
+-- La pantalla (HUD y mini-barra) corre 20 veces por segundo: no puede armar textos nuevos en cada tick
+local function SuiteUIGarbage()
+    print("\n[Suite] Basura de la pantalla")
+    wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    SetBuild("unholy_morb")
+    RotaCore.Profiles:SetActiveProfile("dk_unholy_morb_pve")
+    _G.RotaCoreDB.settings.aoeMode = "AUTO"
+    local UI = RotaCore.UI
+    local function measure(fn)
+        for _ = 1, 50 do fn() end
+        collectgarbage("collect"); collectgarbage("stop")
+        local before = collectgarbage("count")
+        for _ = 1, 1000 do fn() end
+        local kb = collectgarbage("count") - before
+        collectgarbage("restart")
+        return kb
+    end
+    local kb = measure(function() UI:UpdateButtonStates() end)
+    Assert(kb < 1, string.format("Mini-barra: sin basura por tick (%.2f KB cada 1000)", kb))
+    kb = measure(function() UI:UpdateDisplay("DND", "GARG") end)
+    Assert(kb < 60, string.format("HUD: casi sin basura por tick (%.2f KB cada 1000; antes ~670)", kb))
+    SetBuild("auto")
+end
+SuiteUIGarbage()
+
 -- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
 local function SuiteRacialFromBook()
     print("\n[Suite] Racial desde el libro de hechizos")

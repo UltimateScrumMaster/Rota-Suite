@@ -110,11 +110,15 @@ local function WorkingCopy(preset)
 end
 
 --- Retrieves current character key ("Name - Realm")
+local keyName, keyRealm, keyCached -- "Nombre - Reino" armado una vez (se pide seguido)
 function Profiles:GetCharKey()
     if _G.UnitName then
         local realm = (_G.GetRealmName and _G.GetRealmName()) or "Unknown"
         local charName = _G.UnitName("player") or "Unknown"
-        return charName .. " - " .. realm
+        if charName ~= keyName or realm ~= keyRealm then
+            keyName, keyRealm, keyCached = charName, realm, charName .. " - " .. realm
+        end
+        return keyCached
     end
     return nil
 end
