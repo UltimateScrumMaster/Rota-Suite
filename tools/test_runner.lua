@@ -5325,7 +5325,7 @@ local function SuiteSituational()
     Assert(pre and pre.action == "AOTD", "Codigo: ida y vuelta conserva la lista de pre-pull")
     local garg = RotaCore.ParserLua:Parse(RotaCore.CodeGen:ProfileToLua(morb))
     local g
-    for _, r in ipairs(garg.lists.main) do if r.id == "uh_garg" then g = r end end
+    for _, r in ipairs(garg.lists.off) do if r.id == "uh_off_garg" then g = r end end
     Assert(g and g.action == "GARG", "Codigo: [accion=X] conserva la habilidad (no el primer return del codigo)")
     local sitRule = RotaCore.ParserLua:ParseRule('-- [customLua: mi_regla] [situacional] -- Mi CD\nreturn "DC"\n', "x")
     Assert(sitRule.situational == true and sitRule.note == "Mi CD", "Codigo: lee [situacional]")
@@ -5435,12 +5435,26 @@ local function SuiteBurstAuto()
 
     target("worldboss", -1)
     Assert(St:IsBossTarget(), "Jefe: worldboss / calavera")
+    -- Mazmorra
+    wowmock.instanceType = "party"
     target("elite", -1)
-    Assert(St:IsBossTarget(), "Jefe: nivel calavera aunque sea elite")
+    Assert(St:IsBossTarget(), "Mazmorra: nivel calavera aunque sea elite")
     target("elite", 82)
-    Assert(St:IsBossTarget(), "Jefe: elite 2 niveles arriba (jefe de mazmorra)")
+    Assert(St:IsBossTarget(), "Mazmorra: elite 2 niveles arriba (jefe de mazmorra)")
     target("elite", 81)
-    Assert(not St:IsBossTarget(), "Jefe: elite 81 es trash de heroica, no jefe")
+    Assert(not St:IsBossTarget(), "Mazmorra: elite 81 es trash de heroica, no jefe")
+    -- Banda: el trash es elite 82-83 o "??"; solo cuenta el jefe que el juego marca como tal
+    wowmock.instanceType = "raid"
+    target("elite", 83)
+    Assert(not St:IsBossTarget(), "Banda: trash elite 83 no es jefe")
+    target("elite", -1)
+    Assert(not St:IsBossTarget(), "Banda: trash '??' no es jefe")
+    target("worldboss", -1)
+    Assert(St:IsBossTarget(), "Banda: el jefe (worldboss) si")
+    -- Afuera
+    wowmock.instanceType = "none"
+    target("elite", 82)
+    Assert(not St:IsBossTarget(), "Afuera: un elite 82 no es jefe")
     target("normal", 80)
     Assert(not St:IsBossTarget(), "Jefe: un bicho comun no")
 
@@ -5617,7 +5631,7 @@ local function SuiteBuffWait()
     BW:SetText("Unholy Strength")
     wowmock.clearAuras("player")
     local rule
-    for _, r in ipairs(RotaCore.Profiles.presets.dk_unholy_morb_pve.lists.main) do if r.id == "uh_garg" then rule = r end end
+    for _, r in ipairs(RotaCore.Profiles.presets.dk_unholy_morb_pve.lists.off) do if r.id == "uh_off_garg" then rule = r end end
     Assert(rule and rule.code:find("alignWait", 1, true), "La regla de la Gargola pregunta alignWait")
     BW:SetEnabled(false)
     _G.RotaCoreDB.charBuffWait = nil

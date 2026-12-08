@@ -73,7 +73,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   `equivBuffs()` (opción apagada por defecto), p. ej. `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Con la
   opción apagada la regla tiene que dar lo mismo que antes.
 - Esperar buffs (opción del jugador, apagada por defecto): una regla de cooldown largo pregunta
-  `alignWait("ALIAS")` y, si da más de 0, devuelve `wait("ALIAS", h)` (hoy solo `uh_garg`). Con la opción apagada
+  `alignWait("ALIAS")` y, si da más de 0, devuelve `wait("ALIAS", h)` (hoy solo `uh_off_garg`). Con la opción apagada
   devuelve 0 y la regla da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
   (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`). Se guarda en
   `RotaCoreDB.charBuffWait[pj][build]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva.
@@ -82,9 +82,10 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 - Dónde va cada ajuste: lo que cambia lo que sugiere la rotación (pedir pociones, glifos, buffs equivalentes, esperar
   buffs, rotación vieja...) va en el editor (`RotaEditor/TabSettings.lua`, `TabBuffWait.lua`); en Opciones solo lo del
   addon en sí (pantalla, build, modo AoE, cooldowns largos, modo aprendizaje, diagnóstico). Lo pidió el dueño.
-- Lo que usa GCD va en `main` (icono grande), aunque sea un cooldown: Unholy Presence y la Gárgola en `off`
-  competían con lo que `main` ya gastaba y no salían nunca. En `off` solo lo de fuera del GCD (racial, guantes,
-  Blood Tap, ERW...).
+- Los cooldowns de burst van en `off` (icono chico) aunque usen GCD (Gárgola, Unholy Presence / Blood Presence de la
+  Gárgola, Avenging Wrath...): el jugador decide cuándo tirarlos y `main` sigue con la rotación normal (lo pidió el
+  dueño; en `main` cortaban la rotación aunque no quisiera tirar burst). Si el burst necesita un recurso, `main`
+  lo reserva (ej. `reserveU`: una runa Unholy para Unholy Presence mientras la Gárgola está lista).
 - Runas del DK en el cliente: slots 1-2 Blood, 3-4 Unholy, 5-6 Frost (`wowmock` y el generador del golden siguen ese
   orden).
 - La lógica compleja de una clase va en una función del módulo registrada con `Sandbox:AddHelper` y documentada en

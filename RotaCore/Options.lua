@@ -676,7 +676,7 @@ function Options:Init()
         .. "Cooldowns largos AUTO: solo contra jefes. Todo lo que cambia lo que te sugiere (reglas, pociones, glifos, "
         .. "esperar buffs...) está en Editar rotación.")
     local screenHelp = Help("Para mover los iconos: desmarca Bloquear y arrástralos. \"Icono de cooldowns\" elige dónde "
-        .. "aparecen guantes, racial, Blood Tap y demás habilidades fuera del GCD.")
+        .. "aparecen la Gárgola, guantes, racial y demás cooldowns.")
     local advHelp = Help("Para diagnosticar problemas. Para jugar no hace falta tocar nada de aquí.")
 
 

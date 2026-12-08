@@ -30,9 +30,9 @@ Abrí un issue con la plantilla **Rotación**. Lo más útil:
 6. Habilidades de burst o situacionales: una por regla y marcadas con `RotaCore.Situational(R(...))` (o
    `isBurst`), así el jugador puede apagarlas desde la barra del editor. Si juntás varias en una regla, todas
    quedan bajo la misma casilla.
-7. Cooldowns largos que usan el GCD (Gárgola, Avenging Wrath...) van en la lista `main`, no en `off`: en `off`
-   compiten con lo que `main` ya gasta. Si conviene alinearlos con un buff, usá `alignWait("ALIAS")` (ver
-   `docs/FUNCIONES.md`); con la opción apagada la build tiene que dar lo mismo.
+7. Cooldowns de burst (Gárgola, Avenging Wrath...) van en la lista `off` (icono chico) aunque usen el GCD: el
+   jugador decide cuándo tirarlos y `main` sigue con la rotación. Si conviene alinearlos con un buff, usá
+   `alignWait("ALIAS")` (ver `docs/FUNCIONES.md`); con la opción apagada la build tiene que dar lo mismo.
 8. Pre-pull: cada build tiene su lista `prepull`, solo para antes del pull (termina al entrar en combate). Para la
    poción usá `RotaCore.PrepullPotion("melee")` o `("caster")`.
 

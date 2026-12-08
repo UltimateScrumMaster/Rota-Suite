@@ -813,14 +813,25 @@ function RotaCore.SetBurst(mode)
     return mode
 end
 
---- El objetivo es un jefe: worldboss o nivel calavera (bandas), o elite 2+ niveles arriba tuyo (jefes de
--- mazmorra: nivel 82 contra un 80; el trash de heroica es 80-81)
+--- El objetivo es un jefe. Depende de donde estes:
+--   - banda: solo lo que el juego marca como jefe ("worldboss"). El trash de banda es elite 82-83 y hasta "??",
+--     asi que nivel y elite no sirven;
+--   - mazmorra: jefe, nivel calavera, o elite 2+ niveles arriba tuyo (jefes de 5: nivel 82 contra un 80; el trash
+--     de heroica es 80-81);
+--   - afuera: jefe o nivel calavera.
 function State:IsBossTarget()
     if not (_G.UnitExists and _G.UnitExists("target")) then return false end
     local c = _G.UnitClassification and _G.UnitClassification("target")
+    if c == "worldboss" then return true end
+    local instanceType
+    if _G.IsInInstance then
+        local _
+        _, instanceType = _G.IsInInstance()
+    end
+    if instanceType == "raid" then return false end
     local lvl = _G.UnitLevel and _G.UnitLevel("target")
-    if c == "worldboss" or lvl == -1 then return true end
-    if (c == "elite" or c == "rareelite") and lvl then
+    if lvl == -1 then return true end
+    if instanceType == "party" and (c == "elite" or c == "rareelite") and lvl then
         local me = (_G.UnitLevel and _G.UnitLevel("player")) or 80
         return lvl >= me + 2
     end

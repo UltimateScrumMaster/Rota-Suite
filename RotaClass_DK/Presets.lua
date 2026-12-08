@@ -351,124 +351,72 @@ Presets.DK_UNHOLY_PVE = {
                     return nil
                 ]]
             },
-            -- Unholy Burst: Gargola (UP -> racial -> GARG, BP al desaparecer) y, con la Gargola viva, haste y ERW.
-            -- Una regla por habilidad para que cada una tenga su casilla en el editor.
+            -- Unholy Burst Module: Snapshot Gargoyle (UP -> Racial -> Garg), Haste (Gloves/Berserk/Pot) + ERW post-garg, BP restore
             {
                 id = "u2h_burst_module",
                 enabled = true,
                 isBurst = true,
                 type = "customLua",
-                action = "BF",
-                note = "Gargola: racial justo antes de invocarla (UP y la Gargola van en el icono grande)",
+                action = "GARG",
+                note = "Unholy Burst: UP -> Racial -> Gargoyle, haste + ERW con Gargoyle activa, BP al desaparecer",
                 code = [[
+                    local now = state.now
                     local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
                     if not gargKnown then return nil end
                     local gargCD = state.spellCooldown("GARG") or 0
-                    -- UP, Gargola y Blood Presence van en el icono grande (usan GCD). Aca: racial justo antes de la
-                    -- Gargola, ya en Unholy Presence
+                    local burstOn = state.burstMode ~= false
+
+                    -- La Gargola toma la haste en cada golpe: UP antes de invocarla y mientras vive, BP al desaparecer
                     local hasUP = state.hasBuff("Unholy Presence", "player") or (state.buffRemaining("Unholy Presence", "player") > 0)
-                    if state.burstMode ~= false and gargCD <= (state.gcdRemains or 0) + 0.1 and state.power >= 60 and hasUP
-                        and state.inCombat then
+                    -- 1. Gargoyle listo (rp >= 60, Desolation activa): entrar en UP -> racial -> GARG
+                    if burstOn and gargCD <= 0 and state.power >= 60 and state.dk.hasDesolation then
+                        if not hasUP then
+                            if state.canCastRunes(0, 0, 1) then
+                                return "UP"
+                            end
+                            return nil
+                        end
                         if state.spellReady("BF") then
                             return "BF"
                         elseif state.spellReady("RACIAL") then
                             return "RACIAL"
                         end
+                        return "GARG"
                     end
-                    return nil
-                ]]
-            },
-            {
-                id = "u2h_haste_gloves",
-                enabled = true,
-                isBurst = true,
-                type = "customLua",
-                action = "HYPER",
-                note = "Gargola viva: guantes de ingenieria",
-                code = [[
-                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
-                    if not gargKnown then return nil end
-                    local gargCD = state.spellCooldown("GARG") or 0
-                    if state.burstMode ~= false and gargCD > 150 then
-                        if state.areGlovesReady and state.areGlovesReady(state.now) then return "HYPER" end
+
+                    -- 2. Gargoyle ya desaparecio (CD <= 150): volver a Blood Presence
+                    if gargCD > 0 and gargCD <= 150 and hasUP then
+                        if state.canCastRunes(1, 0, 0) then
+                            return "BP"
+                        end
+                        if (state.spellCooldown("BT") or 0) <= 0 then
+                            return "BT"
+                        end
                     end
-                    return nil
-                ]]
-            },
-            {
-                id = "u2h_haste_berserking",
-                enabled = true,
-                isBurst = true,
-                type = "customLua",
-                action = "BERSERKING",
-                note = "Gargola viva: Berserking",
-                code = [[
-                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
-                    if not gargKnown then return nil end
-                    local gargCD = state.spellCooldown("GARG") or 0
-                    if state.burstMode ~= false and gargCD > 150 then
-                        if state.spellReady("BERSERKING") then return "BERSERKING" end
-                    end
-                    return nil
-                ]]
-            },
-            {
-                id = "u2h_haste_potion",
-                enabled = true,
-                isBurst = true,
-                type = "customLua",
-                action = "SPEED_POT",
-                note = "Gargola viva: Potion of Speed",
-                code = [[
-                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
-                    if not gargKnown then return nil end
-                    local gargCD = state.spellCooldown("GARG") or 0
-                    if state.burstMode ~= false and gargCD > 150 then
-                        -- La pocion es un objeto: potion() mira si la tenes, su cooldown y el buff
-                        local pot = potion("SPEED_POT")
-                        if pot then return pot end
-                    end
-                    return nil
-                ]]
-            },
-            {
-                id = "u2h_haste_erw",
-                enabled = true,
-                isBurst = true,
-                type = "customLua",
-                action = "ERW",
-                note = "Gargola viva: Empower Rune Weapon",
-                code = [[
-                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
-                    if not gargKnown then return nil end
-                    local gargCD = state.spellCooldown("GARG") or 0
-                    if state.burstMode ~= false and gargCD > 150 then
-                        if (state.spellCooldown("ERW") or 0) <= 0 then return "ERW" end
-                    end
-                    return nil
-                ]]
-            },
-            {
-                id = "u2h_haste_army",
-                enabled = true,
-                isBurst = true,
-                type = "customLua",
-                action = "AOTD",
-                note = "Gargola viva, despues de ERW: Army of the Dead (solo contra jefes)",
-                code = [[
-                    local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
-                    if not gargKnown then return nil end
-                    local gargCD = state.spellCooldown("GARG") or 0
-                    if state.burstMode ~= false and gargCD > 150 then
+
+                    -- 3. Gargoyle activo (cooldown > 150s): haste y ERW
+                    if burstOn and gargCD > 150 then
+                        if state.areGlovesReady and state.areGlovesReady(now) then
+                            return "HYPER"
+                        end
+                        if state.spellReady("BERSERKING") then
+                            return "BERSERKING"
+                        end
+                        if state.spellReady("SPEED_POT") then
+                            return "SPEED_POT"
+                        end
+                        local erwCD = state.spellCooldown("ERW") or 0
+                        if erwCD <= 0 then
+                            return "ERW"
+                        end
                         -- Despues de ERW, Army of the Dead (solo contra jefes: sus ghouls tauntean adds)
-                        if (state.spellCooldown("ERW") or 0) > 0 and state.vars.armyOfTheDead ~= 0
-                            and state.dk.targetIsBoss and state.spellReady("AOTD") then
+                        if state.vars.armyOfTheDead ~= 0 and state.dk.targetIsBoss and state.spellReady("AOTD") then
                             return "AOTD"
                         end
                     end
                     return nil
                 ]]
-            },
+            }
         }
     }
 }
@@ -503,6 +451,102 @@ end
 Presets.DK_UNHOLY_2H_PVE = Presets.DK_UNHOLY_PVE
 Presets.DK_UNHOLY_DW_SS_PVE = BuildDWSS()
 
+-- 2H v2: con la Gargola viva, guantes > Berserking > pocion > ERW > Army of the Dead, una regla por habilidad (la v1
+-- los tiene juntos en u2h_burst_module)
+local U2H_HASTE = {
+    {
+        id = "u2h_haste_gloves",
+        enabled = true,
+        isBurst = true,
+        type = "customLua",
+        action = "HYPER",
+        note = "Gargola viva: guantes de ingenieria",
+        code = [[
+            local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+            if not gargKnown then return nil end
+            local gargCD = state.spellCooldown("GARG") or 0
+            if state.burstMode ~= false and gargCD > 150 then
+                if state.areGlovesReady and state.areGlovesReady(state.now) then return "HYPER" end
+            end
+            return nil
+        ]]
+    },
+    {
+        id = "u2h_haste_berserking",
+        enabled = true,
+        isBurst = true,
+        type = "customLua",
+        action = "BERSERKING",
+        note = "Gargola viva: Berserking",
+        code = [[
+            local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+            if not gargKnown then return nil end
+            local gargCD = state.spellCooldown("GARG") or 0
+            if state.burstMode ~= false and gargCD > 150 then
+                if state.spellReady("BERSERKING") then return "BERSERKING" end
+            end
+            return nil
+        ]]
+    },
+    {
+        id = "u2h_haste_potion",
+        enabled = true,
+        isBurst = true,
+        type = "customLua",
+        action = "SPEED_POT",
+        note = "Gargola viva: Potion of Speed",
+        code = [[
+            local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+            if not gargKnown then return nil end
+            local gargCD = state.spellCooldown("GARG") or 0
+            if state.burstMode ~= false and gargCD > 150 then
+                -- La pocion es un objeto: potion() mira si la tenes, su cooldown y el buff
+                local pot = potion("SPEED_POT")
+                if pot then return pot end
+            end
+            return nil
+        ]]
+    },
+    {
+        id = "u2h_haste_erw",
+        enabled = true,
+        isBurst = true,
+        type = "customLua",
+        action = "ERW",
+        note = "Gargola viva: Empower Rune Weapon",
+        code = [[
+            local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+            if not gargKnown then return nil end
+            local gargCD = state.spellCooldown("GARG") or 0
+            if state.burstMode ~= false and gargCD > 150 then
+                if (state.spellCooldown("ERW") or 0) <= 0 then return "ERW" end
+            end
+            return nil
+        ]]
+    },
+    {
+        id = "u2h_haste_army",
+        enabled = true,
+        isBurst = true,
+        type = "customLua",
+        action = "AOTD",
+        note = "Gargola viva, despues de ERW: Army of the Dead (solo contra jefes)",
+        code = [[
+            local gargKnown = (not state.hasSpell) or state.hasSpell("GARG")
+            if not gargKnown then return nil end
+            local gargCD = state.spellCooldown("GARG") or 0
+            if state.burstMode ~= false and gargCD > 150 then
+                -- Despues de ERW, Army of the Dead (solo contra jefes: sus ghouls tauntean adds)
+                if (state.spellCooldown("ERW") or 0) > 0 and state.vars.armyOfTheDead ~= 0
+                    and state.dk.targetIsBoss and state.spellReady("AOTD") then
+                    return "AOTD"
+                end
+            end
+            return nil
+        ]]
+    }
+}
+
 -- ============================================================================
 -- Rotaciones en reglas legibles (v2). Las listas de arriba quedan como la v1 (<id>_v1).
 -- Funciones del DK: unholy() (contexto calculado una vez por evaluacion: ffRem/bpRem/desRem/gfRem = segundos de
@@ -519,13 +563,14 @@ local function Migrate(p, main, off)
     return v1
 end
 
--- Gargola en el icono grande: Unholy Presence y Summon Gargoyle usan GCD (y UP una runa Unholy). En el icono chico
--- competian con lo que el grande ya estaba gastando y la Gargola no salia nunca.
-local GARG_MAIN = {
-    R("uh_garg", "GARG", "Gargola lista (60 RP, plagas firmes): Unholy Presence y Summon Gargoyle", [[
+-- Gargola en el icono chico: el grande sigue con la rotacion normal y el jugador decide cuando tirar el burst (el
+-- dueño lo prefiere asi: en el grande cortaba la rotacion con UP / Gargola / BP aunque no quisiera tirarlo). Mientras
+-- la Gargola esta lista, la lista principal guarda una runa Unholy para Unholy Presence (reserveU).
+local GARG_OFF = {
+    R("uh_off_garg", "GARG", "Gargola lista (60 RP, plagas firmes): Unholy Presence > racial > Summon Gargoyle", [[
 local u = unholy()
 if burst() and known("GARG") and u.gargCD <= gcd() + 0.1 and not u.gargBlocked and power() >= 60 then
-    -- Opcional (Opciones > Esperar buffs): unos segundos por un buff de AP elegido, que la Gargola copia al invocarla
+    -- Opcional (Editar rotacion > Esperar buffs): unos segundos por un buff de AP elegido, que la Gargola copia
     local hold = alignWait("GARG")
     if hold > 0 then
         say("Gargola: esperando un buff elegido")
@@ -534,23 +579,22 @@ if burst() and known("GARG") and u.gargCD <= gcd() + 0.1 and not u.gargBlocked a
     if not dk.hasUnholyPresence then
         say("Gargola lista: cambiar a Unholy Presence")
         if canCast(0, 0, 1) then return "UP" end
-        if u.btGain and runeDeficit(0, 0, 1) == 1 then return bloodTapFor("UP") end
-        if runeWait("unholy") <= 1.5 then return wait("UP", runeWait("unholy")) end
-        say(nil)
-    else
-        say("Gargola: invocar")
-        return "GARG"
+        if bloodTapReady() and runeDeficit(0, 0, 1) == 1 and runes.bloodReady == 0 then return "BT" end
+        return wait("UP", runeWait("unholy"))
     end
+    if spellReady("BF") then return "BF" end
+    if spellReady("RACIAL") then return "RACIAL" end
+    say("Gargola: invocar")
+    return "GARG"
 end
 ]]),
-    R("uh_garg_bp", "BP", "Gargola terminada: volver a Blood Presence (var gargBackToBP)", [[
+    R("uh_off_bp", "BP", "Gargola terminada: volver a Blood Presence (var gargBackToBP)", [[
 local gargCD = known("GARG") and cd("GARG") or 999
 if var("gargBackToBP", 1) ~= 0 and dk.hasUnholyPresence and known("GARG") and gargCD > 0 and gargCD <= 150
     and combat() then
     say("La Gargola ya no esta: volver a Blood Presence")
     if canCast(1, 0, 0) then return "BP" end
-    if bloodTapReady() and runeDeficit(1, 0, 0) == 1 and runeWait("blood") > 0.8 then return bloodTapFor("BP") end
-    say(nil)
+    if bloodTapReady() and runeDeficit(1, 0, 0) == 1 and runeWait("blood") > 0.8 then return "BT" end
 end
 ]]),
 }
@@ -594,7 +638,6 @@ if u.hasBS and u.desOK and u.desRem - gcd() <= 2.0 then
     say(nil)
 end
 ]]),
-    GARG_MAIN,
     R("uh_dnd", "DND", "Death and Decay apenas esta disponible", [[
 local u = unholy()
 if u.hasDND and u.dndCD <= gcd() + 0.1 then
@@ -732,12 +775,7 @@ return wait("IT")
 }
 
 local UNHOLY_OFF = {
-    R("uh_off_garg", "BF", "Gargola: racial justo antes de invocarla (ya en Unholy Presence)", [[
-if burst() and known("GARG") and cd("GARG") <= gcd() + 0.1 and power() >= 60 and dk.hasUnholyPresence and combat() then
-    if spellReady("BF") then return "BF" end
-    if spellReady("RACIAL") then return "RACIAL" end
-end
-]]),
+    GARG_OFF,
     R("uh_off_bt", "BT", "Blood Tap pedido por la lista principal", [[
 if dk.wantBT and bloodTapReady() and inCombat ~= false then return "BT" end
 ]]),
@@ -810,7 +848,6 @@ if dk.bpRemaining - gcd() <= 2.0 and (runes.unholyReady > 0 or runes.deathReady 
     R("u2h_desolation", "BS", "Desolation: Blood Strike con <= 3 s", [[
 if dk.desolationRemaining - gcd() <= 3.0 and canCastRunes(1, 0, 0) and known("BS") then return "BS" end
 ]]),
-    GARG_MAIN,
     R("u2h_ss", "SS", "Scourge Strike", [[
 if canCastRunes(0, 1, 1) and known("SS") then return "SS" end
 ]]),
@@ -829,7 +866,8 @@ if buff("Horn of Winter") <= 5 and known("HOW") then return "HOW" end
 return wait("SS")
 ]]),
 }
-Presets.DK_UNHOLY_PVE_V1 = Migrate(Presets.DK_UNHOLY_PVE, UNHOLY_2H_MAIN, Presets.DK_UNHOLY_PVE.lists.off)
+Presets.DK_UNHOLY_PVE_V1 = Migrate(Presets.DK_UNHOLY_PVE, UNHOLY_2H_MAIN,
+    { Presets.DK_UNHOLY_PVE.lists.off[1], GARG_OFF, U2H_HASTE })
 
 -- FROST (Wowhead). frost() = contexto: ffRem/bpRem/m (plaga mas corta), km (Killing Machine), fog (Freezing
 -- Fog / Rime), btCD/uaCD/hbCD, canDump/dump (Frost Strike o Death Coil para gastar RP), rpCap, gcdLen.

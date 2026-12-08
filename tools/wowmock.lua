@@ -867,6 +867,8 @@ function wowmock.init()
     wowmock.playerSpeed = 0
     _G.GetUnitSpeed = function(unit) return unit == "player" and wowmock.playerSpeed or 0 end
     wowmock.levels = {}
+    wowmock.instanceType = "none" -- "none" / "party" / "raid" / "pvp" / "arena"
+    _G.IsInInstance = function() return wowmock.instanceType ~= "none", wowmock.instanceType end
     _G.UnitLevel = function(unit) return wowmock.levels[unit] or 80 end
     _G.UnitExists = function(unit)
         if not unit then return false end

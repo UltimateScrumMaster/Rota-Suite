@@ -26,7 +26,9 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   la tira ya. Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
   buff de la lista muestra sus iconos como WeakAuras (por ID ese hechizo; por nombre, todos los que se llaman así,
   buscados de a poco en los IDs 1-90000 y en los propios de Rebuffed 9200000-9300000).
-- **Burst AUTO:** cooldowns largos solo contra jefes (calavera, o élite 2 niveles arriba tuyo). Opción (Editar rotación >
+- **Burst AUTO:** cooldowns largos solo contra jefes (en banda solo lo que el juego marca como jefe; en mazmorra
+  también calavera o élite 2 niveles arriba tuyo; afuera, jefe o calavera). El burst sale en el icono chico: el
+  jugador decide cuándo tirarlo y el grande sigue con la rotación. Opción (Editar rotación >
   Ajustes): si tirás uno a mano contra un enemigo común, sugerir los demás hasta salir de combate. `targetBoss()` en las reglas usa el mismo
   detector.
 - **Habilidades situacionales:** arriba de Reglas y de Código del editor, una casilla por cada habilidad de burst o
@@ -88,7 +90,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1143 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1147 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

@@ -38,7 +38,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `hp()` | % de vida propia |
 | `targetHP()` | % de vida del objetivo |
 | `targetType()` | `"Undead"`, `"Demon"`, `"Beast"`, `"Humanoid"`, `"Elemental"`, `"Dragonkin"`, `"Giant"`, `"Mechanical"`, `"Critter"` (también con el cliente en español) |
-| `targetBoss()` | el objetivo es un jefe: de banda (calavera) o de mazmorra (élite 2 niveles arriba tuyo). El mismo detector que Burst AUTO |
+| `targetBoss()` | el objetivo es un jefe: en banda solo el que el juego marca como jefe; en mazmorra también calavera o élite 2 niveles arriba tuyo; afuera, jefe o calavera. El mismo detector que Burst AUTO |
 | `buff("Nombre")` o `buff(ID)` | segundos que le quedan a un buff tuyo (con el ID funciona en cualquier idioma del cliente) |
 | `buffStacks("Nombre")` | stacks de un buff |
 | `debuff("Nombre")` | segundos de un debuff tuyo en el objetivo |

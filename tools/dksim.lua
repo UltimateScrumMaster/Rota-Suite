@@ -245,7 +245,9 @@ while now() - t0 < DURATION do
     if off and A[off] and A[off].gcd == false and now() - lastOff >= 0.3 and canUse(off) then
         if LOG then print(string.format("%6.1fs  [off] %s", now() - t0, off)) end
         use(off); lastOff = now(); acted = true
-    elseif off and A[off] and A[off].gcd ~= false and now() >= gcdUntil and canUse(off) and not main then
+    elseif off and A[off] and A[off].gcd ~= false and now() >= gcdUntil and canUse(off) then
+        -- burst del icono chico que usa GCD (Unholy Presence, Gargola, Blood Presence): el jugador lo tira apenas sale
+        if LOG then print(string.format("%6.1fs  [chico] %s", now() - t0, off)) end
         use(off); acted = true
     end
     if main and not waiting and now() >= gcdUntil and A[main] and canUse(main) then

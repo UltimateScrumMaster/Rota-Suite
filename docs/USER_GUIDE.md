@@ -8,16 +8,19 @@ clase (puedes copiar todas: solo se usa la de tu clase). Entra al juego o escrib
 ## Qué ves en pantalla
 
 - **Icono grande:** la próxima habilidad que conviene usar (las que pasan por el GCD).
-- **Icono chico:** habilidades fuera del GCD (Tiger's Fury, Blood Tap, guantes, racial...). Los cooldowns largos que
-  usan el GCD, como la Gárgola o Avenging Wrath, salen en el icono grande.
+- **Icono chico:** cooldowns largos y habilidades fuera del GCD (Gárgola, Tiger's Fury, Blood Tap, guantes,
+  racial...). El burst sale acá aunque use el GCD: lo tiras cuando te conviene y el icono grande sigue con la
+  rotación normal. Con la Gárgola del DK Unholy, el icono chico pide primero Unholy Presence, después la racial y
+  después la Gárgola, y al terminar Blood Presence.
 - **Espiral y segundos sobre el icono:** esa habilidad todavía no está lista, pero viene (runas, energía, cooldown).
 - **Mini-barra debajo:**
   - **Build:** la rotación que estás usando. Clic para cambiarla (es la misma que en Opciones); con el mouse encima
     muestra qué rotación eligió AUTO.
   - **AoE:** AUTO cuenta los enemigos solo; ON lo fuerza; OFF lo apaga.
   - **Burst** (cooldowns largos): ON los usa siempre; AUTO solo contra jefes (naranja = hay jefe, celeste = esperando
-    jefe); OFF los guarda. Cuenta como jefe: un jefe de banda (calavera) o un élite 2 niveles por encima del tuyo
-    (jefes de mazmorra). En el editor de rotación, pestaña Ajustes: "En Burst AUTO: si uso un cooldown a mano contra
+    jefe); OFF los guarda. Cuenta como jefe: en banda, solo lo que el juego marca como jefe (el trash de banda es
+    élite de nivel alto y no cuenta); en mazmorra, el jefe, el nivel calavera o un élite 2 niveles por encima del
+    tuyo; afuera, el jefe o el nivel calavera. En el editor de rotación, pestaña Ajustes: "En Burst AUTO: si uso un cooldown a mano contra
     un enemigo común, sugerir los demás" (apagado por defecto: si usas uno a mano, el resto sigue guardado). Vale
     hasta salir de combate.
   - **Botón de la derecha:** abre las opciones.
@@ -116,7 +119,7 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 
 - Si el buff ya está, usa el cooldown ya. Si no puede llegar a tiempo (el trinket todavía no puede volver a
   activarse) o pasa la espera máxima (5 s recomendado), lo usa igual. Si no reconoce el buff, no espera.
-- Mientras espera, el icono grande muestra el cooldown con la espiral y los segundos.
+- Mientras espera, el icono chico muestra el cooldown con la espiral y los segundos.
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
   mis buffs actuales". Los IDs se pueden buscar en https://db.whitemane.gg/en/frostmourne/browse/spell.

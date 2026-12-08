@@ -31,8 +31,8 @@ local TOPICS = {
         text = [[|cFFFFFF00QUÉ HACE ROTA SUITE|r
 
 • |cFFFFFFFFIcono grande:|r la próxima habilidad que conviene usar (las que pasan por el GCD).
-• |cFFFFFFFFIcono chico:|r habilidades fuera del GCD (Tiger's Fury, Blood Tap, guantes...). La Gárgola usa el
-GCD: sale en el icono grande.
+• |cFFFFFFFFIcono chico:|r cooldowns largos y habilidades fuera del GCD (Gárgola, Tiger's Fury, guantes...). El
+burst sale acá: lo tiras cuando te conviene y el icono grande sigue con la rotación.
 • |cFFFFFFFFEspiral y segundos sobre el icono:|r esa habilidad todavía no, pero viene (runas, energía, cooldown).
 • |cFFFFFFFFMini-barra debajo:|r Build (qué rotación usas), AoE (automático / siempre / nunca) y Burst
   (ON siempre / AUTO solo contra jefes / OFF nunca). El botón de la derecha abre las opciones.
