@@ -123,8 +123,11 @@ function Scenario.evaluate(wowmock, RotaCore, sc, now, setBuild)
     -- juego durante el opener (primeros segundos de pelea) no se puede reproducir.
     if b and b.disableSequences then b.disableSequences() end
     local main = b and b.evaluatorMain and b.evaluatorMain(state) or nil
+    -- "espera" es la del icono grande: la del chico (ej. Unholy Presence esperando runa) no cuenta
+    local waiting = state.isWaiting or nil
+    state.isWaiting = false
     local off = b and b.evaluatorOff and b.evaluatorOff(state) or nil
-    return main, off, state.isWaiting or nil
+    return main, off, waiting
 end
 
 -- Serializa una tabla como Lua (claves ordenadas, para que el archivo no cambie de una corrida a otra)

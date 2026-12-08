@@ -5771,6 +5771,35 @@ local function SuiteUIGarbage()
 end
 SuiteUIGarbage()
 
+-- El icono chico tiene su propia espera y motivo: la Gargola esperando un buff no pone la espiral en el grande
+local function SuiteOffWait()
+    print("\n[Suite] Espera del icono chico")
+    local st = RotaCore.State.data
+    local bundle = {
+        evaluatorMain = function(s) s.reason = "Rotacion normal"; return "DND" end,
+        evaluatorOff = function(s)
+            s.isWaiting, s.waitTime, s.reason = true, 3, "Gargola: esperando un buff elegido"
+            return "GARG"
+        end,
+    }
+    local P = RotaCore.Profiles
+    local oldEval = P.activeEvaluator
+    P.activeEvaluator = bundle
+    _G.RotaCoreDB.settings.learningMode = true
+    local main, off = RotaCore:UpdateAndEvaluate(GetTime())
+    Assert(main == "DND" and off == "GARG", "Icono grande DnD, icono chico Gargola")
+    Assert(not st.isWaiting and st.reason == "Rotacion normal", "La espera del chico no marca al grande como esperando")
+    Assert(st.offWaiting and st.offWaitTime == 3 and st.offReason == "Gargola: esperando un buff elegido",
+        "El chico guarda su espera y su motivo")
+    local UI = RotaCore.UI
+    Assert(UI.offIcon.cooldown:IsShown() and not UI.waitCount:IsShown(), "Espiral en el icono chico, no en el grande")
+    Assert(UI.offReasonText:IsShown() and UI.offReasonText:GetText() == "Gargola: esperando un buff elegido",
+        "Modo aprendizaje: el motivo del chico se ve debajo del del grande")
+    P.activeEvaluator = oldEval
+    _G.RotaCoreDB.settings.learningMode = nil
+end
+SuiteOffWait()
+
 -- Racial: en Rebuffed se elige sin importar la raza; RACIAL apunta a la que esta en el libro
 local function SuiteRacialFromBook()
     print("\n[Suite] Racial desde el libro de hechizos")

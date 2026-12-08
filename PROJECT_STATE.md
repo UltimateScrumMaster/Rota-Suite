@@ -35,7 +35,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   situacional de la build (Gárgola, Army of the Dead, pociones, guantes, racial...). Desmarcada, no se sugiere.
   Clic derecho en una casilla lleva a la lista donde está su regla. Se guarda por personaje y build, sin volver
   Custom la rotación.
-- **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad.
+- **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad (y, en celeste, el motivo del icono
+  chico). El icono chico tiene su propia espera: la espiral sale sobre él, no sobre el grande.
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
   vez por chat al entrar en combate.
 - **Botón Pre-Pull** (movible por separado): todas las builds tienen lista de pre-pull (poción más lo propio de cada
@@ -90,7 +91,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1147 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1152 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

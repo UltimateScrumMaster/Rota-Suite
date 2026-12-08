@@ -654,6 +654,15 @@ function UI:Init()
             reasonText:SetText("")
             reasonText:Hide()
             UI.reasonText = reasonText
+            -- Motivo del icono chico (modo aprendizaje), debajo del del grande: ej. "Gargola: esperando un buff"
+            local offReasonText = UI.mainIcon.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            offReasonText:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
+            offReasonText:SetPoint("TOPLEFT", reasonText, "BOTTOMLEFT", 0, -1)
+            offReasonText:SetJustifyH("LEFT")
+            offReasonText:SetTextColor(0.6, 0.85, 1)
+            offReasonText:SetText("")
+            offReasonText:Hide()
+            UI.offReasonText = offReasonText
 
             -- "PRE" arriba del icono mientras el boton Pre-Pull esta armado
             local preText = UI.mainIcon.frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -1218,14 +1227,40 @@ function UI:UpdateDisplay(mainAction, offAction)
             if cdFrame and cdFrame.Hide then cdFrame:Hide() end
         end
     end
+    -- Espera del icono chico (ej. la Gargola esperando un buff elegido): espiral sobre el icono chico
+    local offFrame = UI.offIcon and UI.offIcon.cooldown
+    if offFrame then
+        local osecs = state and state.offWaiting and offAction and state.offWaitTime
+        if osecs and osecs > 0.05 then
+            local now = state.now or (_G.GetTime and _G.GetTime()) or 0
+            local readyAt = now + osecs
+            if offFrame.SetCooldown and (not UI.offWaitReadyAt or math.abs(readyAt - UI.offWaitReadyAt) > 0.25) then
+                offFrame:SetCooldown(now, osecs)
+                UI.offWaitReadyAt = readyAt
+            end
+            if offFrame.Show then offFrame:Show() end
+        elseif UI.offWaitReadyAt then
+            UI.offWaitReadyAt = nil
+            if offFrame.Hide then offFrame:Hide() end
+        end
+    end
+    local showReason = _G.RotaCoreDB and _G.RotaCoreDB.settings and _G.RotaCoreDB.settings.learningMode == true
     if UI.reasonText then
-        local showReason = _G.RotaCoreDB and _G.RotaCoreDB.settings and _G.RotaCoreDB.settings.learningMode == true
         local reason = state and state.reason
         if showReason and reason and isMainActionActive then
             UI.reasonText:SetText(reason)
             UI.reasonText:Show()
         else
             UI.reasonText:Hide()
+        end
+    end
+    if UI.offReasonText then
+        local oreason = state and state.offReason
+        if showReason and oreason and offAction then
+            UI.offReasonText:SetText(oreason)
+            UI.offReasonText:Show()
+        else
+            UI.offReasonText:Hide()
         end
     end
 

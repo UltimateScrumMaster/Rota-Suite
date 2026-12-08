@@ -119,7 +119,9 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 
 - Si el buff ya está, usa el cooldown ya. Si no puede llegar a tiempo (el trinket todavía no puede volver a
   activarse) o pasa la espera máxima (5 s recomendado), lo usa igual. Si no reconoce el buff, no espera.
-- Mientras espera, el icono chico muestra el cooldown con la espiral y los segundos.
+- Mientras espera, el icono chico muestra la Gárgola con la espiral de espera (los segundos los muestra OmniCC, si lo
+  usas); el icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
+  grande aparece en celeste el motivo del icono chico: "Gárgola: esperando un buff elegido".
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
   mis buffs actuales". Los IDs se pueden buscar en https://db.whitemane.gg/en/frostmourne/browse/spell.

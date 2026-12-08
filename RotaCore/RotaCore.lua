@@ -1118,9 +1118,14 @@ function RotaCore:UpdateAndEvaluate(now)
         if not mainAction and evalBundle.evaluatorMain then
             mainAction = evalBundle.evaluatorMain(state)
         end
+        -- El icono chico tiene su propia espera y motivo (ej. la Gargola esperando un buff): no pisan los del grande
+        local mainWaiting, mainWaitTime, mainReason = state.isWaiting, state.waitTime, state.reason
+        state.isWaiting, state.waitTime, state.reason = false, nil, nil
         if evalBundle.evaluatorOff then
             offAction = evalBundle.evaluatorOff(state)
         end
+        state.offWaiting, state.offWaitTime, state.offReason = state.isWaiting, state.waitTime, state.reason
+        state.isWaiting, state.waitTime, state.reason = mainWaiting, mainWaitTime, mainReason
     end
 
     if RotaCore.Prepull then RotaCore.Prepull:Tick(state) end
