@@ -186,6 +186,12 @@ function BuffWait:Wait(alias, now)
     return left > 0 and left or 0
 end
 
+--- Al entrar y al salir de combate cada cooldown vuelve a tener su espera: si la Gargola estaba lista antes del pull,
+-- la ventana no arranca fuera de combate y vence antes de pelear.
+function BuffWait:ResetWindows()
+    for k in pairs(self.starts) do self.starts[k] = nil end
+end
+
 --- Icono de "esperando un buff" (alias WAITBUFF del icono chico): el del primer buff de la lista si se conoce su ID
 -- (escrito o visto alguna vez), si no un reloj. No es un boton para apretar: se espera.
 local WAIT_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
@@ -226,8 +232,11 @@ if _G.CreateFrame then
     local f = _G.CreateFrame("Frame")
     f:RegisterEvent("UNIT_AURA")
     f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:RegisterEvent("PLAYER_REGEN_DISABLED")
+    f:RegisterEvent("PLAYER_REGEN_ENABLED")
     f:SetScript("OnEvent", function(_, event, unit)
         if event == "PLAYER_ENTERING_WORLD" then BuffWait:Reload()
+        elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then BuffWait:ResetWindows()
         elseif unit == "player" then BuffWait:Scan() end
     end)
     BuffWait.frame = f

@@ -119,9 +119,10 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 
 - Si el buff ya está, usa el cooldown ya. Si no puede llegar a tiempo (el trinket todavía no puede volver a
   activarse) o pasa la espera máxima (5 s recomendado), lo usa igual. Si no reconoce el buff, no espera.
-- Mientras espera, el icono chico muestra **el buff que espera** (o un reloj, si todavía no conoce su icono) con la
-  espiral: no es para apretar. Cuando aparece el buff o pasa el máximo, pide Unholy Presence, la racial y la
-  Gárgola. Espera una sola vez cada vez que la Gárgola queda lista. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
+- Mientras espera, el icono chico muestra **el buff que espera** (o un reloj, si todavía no conoce su icono) en
+  gris, con borde ámbar, la espiral y los segundos que faltan: no es para apretar. Cuando aparece el buff o pasa el
+  máximo, vuelve a color con borde verde y pide Unholy Presence, la racial y la Gárgola. Espera una sola vez cada
+  vez que la Gárgola queda lista, y la espera arranca de nuevo al entrar en combate. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
   grande aparece en celeste el motivo del icono chico: "Gárgola: esperando un buff elegido".
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
@@ -144,6 +145,7 @@ pierde, porque atrasa la Gárgola siguiente: por eso la espera es corta.
 | `/rc edit` | abre el editor |
 | `/rc options` | abre las opciones |
 | `/rc burst [on\|auto\|off]` | cooldowns largos: siempre, solo contra jefes o nunca (sin nada, cambia al siguiente) |
+| `/rc burstlog` | qué mostró el icono chico y por qué (últimos 30 cambios); sirve para reportar un burst mal sugerido |
 | `/rc aoe` | cambia el modo AoE (AUTO / OFF / ON) |
 | `/rc build <build>` | elige la build (DK: auto, frost, morb, ums, unholy) |
 | `/rc lock` | bloquea o desbloquea los iconos |

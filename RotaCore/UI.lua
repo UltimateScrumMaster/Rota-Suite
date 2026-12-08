@@ -678,6 +678,16 @@ function UI:Init()
     UI.offIcon = CreateActionIcon("RotaCoreOffIcon", hud, 32)
     if UI.offIcon and UI.offIcon.frame then
         UI.offIcon.frame:SetPoint("LEFT", UI.mainIcon.frame, "RIGHT", 6, -8)
+        -- Segundos de espera del icono chico, propios (no depende de OmniCC)
+        if UI.offIcon.frame.CreateFontString then
+            local offWaitCount = UI.offIcon.frame:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+            offWaitCount:SetFontObject(_G.NumberFontNormal or GameFontNormal)
+            offWaitCount:SetPoint("CENTER", UI.offIcon.frame, "CENTER", 0, 0)
+            if offWaitCount.SetTextColor then offWaitCount:SetTextColor(1, 0.75, 0.2) end
+            offWaitCount:SetText("")
+            offWaitCount:Hide()
+            UI.offWaitCount = offWaitCount
+        end
     end
 
     -- Corner Icon (Mini-icon in BOTTOMRIGHT corner of mainIcon for CORNER mode)
@@ -1227,11 +1237,28 @@ function UI:UpdateDisplay(mainAction, offAction)
             if cdFrame and cdFrame.Hide then cdFrame:Hide() end
         end
     end
-    -- Espera del icono chico (ej. la Gargola esperando un buff elegido): espiral sobre el icono chico
+    -- Espera del icono chico (ej. la Gargola esperando un buff elegido): gris, borde ambar, segundos y espiral = no
+    -- apretar todavia; a color con borde verde = listo para usar cuando quieras
     local offFrame = UI.offIcon and UI.offIcon.cooldown
     if offFrame then
         local osecs = state and state.offWaiting and offAction and state.offWaitTime
-        if osecs and osecs > 0.05 then
+        local offWaitingNow = osecs and osecs > 0.05
+        local of, otex = UI.offIcon.frame, UI.offIcon.texture
+        if of and of.SetBackdropBorderColor then
+            if offWaitingNow then of:SetBackdropBorderColor(1, 0.6, 0, 1)
+            elseif offAction then of:SetBackdropBorderColor(0.2, 1, 0.2, 1)
+            else of:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.9) end
+        end
+        if otex and otex.SetDesaturated then otex:SetDesaturated(offWaitingNow and true or false) end
+        if UI.offWaitCount then
+            if offWaitingNow then
+                UI.offWaitCount:SetText(WaitLabel(osecs))
+                UI.offWaitCount:Show()
+            else
+                UI.offWaitCount:Hide()
+            end
+        end
+        if offWaitingNow then
             local now = state.now or (_G.GetTime and _G.GetTime()) or 0
             local readyAt = now + osecs
             if offFrame.SetCooldown and (not UI.offWaitReadyAt or math.abs(readyAt - UI.offWaitReadyAt) > 0.25) then

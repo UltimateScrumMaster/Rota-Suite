@@ -24,7 +24,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): antes de la Gárgola, espera una vez (por cada
   vez que queda lista; en el icono chico se ve el buff esperado, no la Gárgola) hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
-  la tira ya. Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
+  la tira ya. Mientras espera, el icono chico queda gris con borde ámbar y los segundos encima (no apretar); listo
+  para usar, a color con borde verde. La espera arranca de nuevo al entrar y al salir de combate. Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
   buff de la lista muestra sus iconos como WeakAuras (por ID ese hechizo; por nombre, todos los que se llaman así,
   buscados de a poco en los IDs 1-90000 y en los propios de Rebuffed 9200000-9300000).
 - **Burst AUTO:** cooldowns largos solo contra jefes (en banda solo lo que el juego marca como jefe; en mazmorra
@@ -38,6 +39,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Custom la rotación.
 - **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad (y, en celeste, el motivo del icono
   chico). El icono chico tiene su propia espera: la espiral sale sobre él, no sobre el grande.
+- **`/rc burstlog`:** los últimos 30 cambios del icono chico (qué mostró, si esperaba, modo Burst, si había jefe,
+  tipo de instancia y motivo), para revisar con datos un "recomendó mal el burst".
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
   vez por chat al entrar en combate.
 - **Botón Pre-Pull** (movible por separado): todas las builds tienen lista de pre-pull (poción más lo propio de cada
@@ -92,7 +95,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1155 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1159 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -116,19 +119,21 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 2. Esperar buffs, siguientes pasos: usar `alignWait` en los cooldowns de otras clases (Avenging Wrath, Death Wish...),
    armar la tabla propia con un script que lea la base de datos de Whitemane (API JSON con los hechizos; las fichas de
    objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
-3. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
+3. "Recomienda mal el burst" (reporte del autor con UH Morb): pedirle la salida de `/rc burstlog` justo después de
+   que pase, para ver qué mostró el icono chico y por qué.
+4. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
    objetivo para revisarlo).
-4. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
+5. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs
    equivalentes (Mage Armor, Demon Armor).
-5. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
+6. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
-6. Ver en el cliente el editor más ancho con las pestañas Ajustes y Esperar buffs, la barra de situacionales, el tercer
+7. Ver en el cliente el editor más ancho con las pestañas Ajustes y Esperar buffs, la barra de situacionales, el tercer
    destino "Pre-pull" de Edit y la mini-barra con el botón Burst más ancho, y ajustar lo que haga falta.
-7. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
+8. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
    (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.
-8. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo
+9. Glyph of Quick Pain (Sacerdote Sombras): falta saber qué parte de la rotación cambia con el glifo para hacerlo
    toggle.
-9. Ajustar los pre-pull de las clases que el autor no juega con el feedback de quienes las juegan.
-10. Partes avanzadas de las guías que todavía no están: bearweaving del Druida Feral, renovar Savage Roar antes de
+10. Ajustar los pre-pull de las clases que el autor no juega con el feedback de quienes las juegan.
+11. Partes avanzadas de las guías que todavía no están: bearweaving del Druida Feral, renovar Savage Roar antes de
    tiempo, Lock and Load "434" del Cazador Survival, Shadowflame del Brujo, Corruption en movimiento (Destruction),
    openers por clase.

@@ -26,7 +26,7 @@ OnUpdate (20 veces por segundo)
 | `RotaCore/CodeGen.lua`, `ParserLua.lua` | pasan un preset a texto y de vuelta (pestaña Código del editor) |
 | `RotaCore/Snapshot.lua` | graba situaciones reales del juego para usarlas como tests |
 | `RotaCore/Glyphs.lua` | glifos de cada build (`preset.glyphs`): detección, apagado por personaje hasta cambiar de talentos, `glyphOn()` |
-| `RotaCore/BuffWait.lua` | esperar un buff elegido antes de un cooldown largo: lista del jugador (nombre / IDs), tabla propia, buffs leídos en UNIT_AURA, tiempo mínimo entre procs aprendido, `alignWait()` para las reglas |
+| `RotaCore/BuffWait.lua` | esperar un buff elegido antes de un cooldown largo: lista del jugador (nombre / IDs), tabla propia, buffs leídos en UNIT_AURA, tiempo mínimo entre procs aprendido, `alignWait()` para las reglas; la ventana de espera se reinicia al entrar y salir de combate |
 | `RotaCore/Prepull.lua` | botón Pre-Pull: arma una vez la lista `prepull` y la corta al entrar en combate, al terminarse o por tiempo; opcional, lo arma el temporizador de pull de DBM |
 | `RotaClass_<CLASE>/` | provider de estado, detección de build, funciones propias y `Presets.lua` con las builds |
 | `RotaEditor/` | editor en el juego (se carga al abrirlo): todo lo que cambia lo que sugiere. Reglas, Código, Ajustes (`TabSettings.lua`), Esperar buffs (`TabBuffWait.lua`, con vista previa de iconos y búsqueda por nombre en los IDs, de a poco por frame), IDs de hechizos, Ayuda; `ToggleBar.lua` arma la barra de habilidades situacionales |

@@ -173,6 +173,49 @@ function RotaCore:StartAoETrace(seconds)
     end)
 end
 
+-- Registro del icono chico (/rc burstlog): cada vez que cambia lo que muestra, guarda que mostro, por que, si
+-- esperaba y el modo Burst. Sirve para entender un "recomendo mal el burst" con datos y no de memoria. Las filas se
+-- crean una vez y se reusan (no crea basura por tick); solo anota cuando algo cambia.
+local BurstLog = { size = 30, rows = {}, last = 0, count = 0 }
+for i = 1, BurstLog.size do BurstLog.rows[i] = {} end
+RotaCore.BurstLog = BurstLog
+
+function BurstLog:Note(state, offAction)
+    if not state then return end
+    local waiting = state.offWaiting == true
+    local reason = state.offReason
+    local burst = state.burstMode == true
+    if offAction == self.action and reason == self.reason and waiting == self.waiting and burst == self.burst then
+        return
+    end
+    self.action, self.reason, self.waiting, self.burst = offAction, reason, waiting, burst
+    self.last = self.last % self.size + 1
+    if self.count < self.size then self.count = self.count + 1 end
+    local r = self.rows[self.last]
+    r.t, r.action, r.reason, r.waiting = state.now or 0, offAction, reason, waiting
+    r.wait = state.offWaitTime
+    r.burst, r.auto, r.boss, r.combat = burst, state.burstAuto == true, state.targetBoss == true, state.inCombat == true
+    local _, inst = nil, nil
+    if _G.IsInInstance then _, inst = _G.IsInInstance() end
+    r.inst = inst
+end
+
+function BurstLog:Print()
+    local chat = _G.DEFAULT_CHAT_FRAME
+    if not (chat and chat.AddMessage) then return end
+    if self.count == 0 then chat:AddMessage("|cFFFFFF00[RotaCore]|r El icono chico todavía no mostró nada.") return end
+    chat:AddMessage("|cFFFFFF00[RotaCore]|r Últimos cambios del icono chico (el último abajo):")
+    local now = (_G.GetTime and _G.GetTime()) or 0
+    for k = self.count - 1, 0, -1 do
+        local r = self.rows[(self.last - 1 - k) % self.size + 1]
+        local what = r.action and ((r.action == "WAITBUFF" and "esperando buff") or r.action) or "nada"
+        if r.waiting then what = what .. string.format(" (espera %.1f s)", r.wait or 0) end
+        chat:AddMessage(string.format("  hace %ds: %s | burst %s%s%s | %s%s", math.floor(now - (r.t or now)), what,
+            r.burst and "sí" or "no", r.auto and " (AUTO" .. (r.boss and ", jefe)" or ", sin jefe)") or "",
+            r.combat and "" or " | fuera de combate", r.inst or "?", r.reason and (" | " .. r.reason) or ""))
+    end
+end
+
 -- Slash command handler registered immediately at top of file
 local function HandleSlashCmd(msg)
     local cmd = (msg or ""):lower():match("^%s*(%S+)")
@@ -260,6 +303,8 @@ local function HandleSlashCmd(msg)
         if sub and RotaCore.UI and RotaCore.UI.SetCornerScale then
             RotaCore.UI:SetCornerScale(sub)
         end
+    elseif cmd == "burstlog" then
+        BurstLog:Print()
     elseif cmd == "aoe" then
         if RotaCore.UI and RotaCore.UI.CycleAoEMode then
             RotaCore.UI:CycleAoEMode()
@@ -808,6 +853,7 @@ local function HandleSlashCmd(msg)
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc options|r — Abrir las opciones")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc prepull|r — Armar o cancelar el pre-pull (sirve en una macro)")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burst [on|auto|off]|r — Cooldowns largos: siempre, solo contra jefes o nunca")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstlog|r — Qué mostró el icono chico y por qué (últimos 30 cambios)")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstmode <side|inline|corner>|r — Modo visual de Burst")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstscale <10..50>|r — Tamaño del mini-icono en modo Corner")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc aoe|r — Alternar Modo AoE manual")
@@ -1127,6 +1173,8 @@ function RotaCore:UpdateAndEvaluate(now)
         state.offWaiting, state.offWaitTime, state.offReason = state.isWaiting, state.waitTime, state.reason
         state.isWaiting, state.waitTime, state.reason = mainWaiting, mainWaitTime, mainReason
     end
+
+    RotaCore.BurstLog:Note(state, offAction)
 
     if RotaCore.Prepull then RotaCore.Prepull:Tick(state) end
     RotaCore.lastMainAction = mainAction

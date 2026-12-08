@@ -5605,6 +5605,26 @@ local function SuiteBuffWait()
     Assert(BW:Wait("GARG", t + 5.4) == 0, "Despues del maximo no vuelve a esperar mientras siga listo")
     Assert(BW:Wait("GARG", t + 8) == 0, "Aunque la regla deje de preguntar un rato, no vuelve a esperar en la misma ventana")
     Assert(math.abs(BW:Wait("GARG", t + 200) - 5) < 0.01, "La proxima ventana (mas de 60 s despues) es una espera nueva")
+    BW:Wait("GARG", t + 203)
+    BW.frame:GetScript("OnEvent")(BW.frame, "PLAYER_REGEN_DISABLED")
+    Assert(math.abs(BW:Wait("GARG", t + 204) - 5) < 0.01,
+        "Al entrar en combate la espera arranca de nuevo (si la Gargola estaba lista antes del pull no vence afuera)")
+
+    -- /rc burstlog: anota solo cuando cambia el icono chico y da la vuelta sin crear filas nuevas
+    local BL = RotaCore.BurstLog
+    local st = { now = 1, offWaiting = true, offWaitTime = 4, offReason = "Gargola lista: esperando un buff elegido",
+        burstMode = true, inCombat = true }
+    local before = BL.count
+    BL:Note(st, "WAITBUFF"); st.offWaitTime = 3; BL:Note(st, "WAITBUFF")
+    Assert(BL.count == math.min(before + 1, BL.size) and BL.rows[BL.last].action == "WAITBUFF",
+        "burstlog: la cuenta de la espera no agrega filas; solo un cambio de lo que muestra")
+    st.offWaiting, st.offReason = false, nil
+    BL:Note(st, "UP")
+    Assert(BL.rows[BL.last].action == "UP" and not BL.rows[BL.last].waiting, "burstlog: anota el cambio a Unholy Presence")
+    local firstRow = BL.rows[1]
+    for i = 1, BL.size + 3 do BL:Note(st, (i % 2 == 0) and "GARG" or "UP") end
+    Assert(BL.count == BL.size and BL.rows[1] == firstRow, "burstlog: guarda los ultimos 30 y reusa las filas")
+    BL:Print()
 
     -- El buff aparece: por nombre o por uno de los IDs
     wowmock.setTime(t + 201)
