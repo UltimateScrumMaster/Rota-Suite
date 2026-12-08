@@ -306,6 +306,9 @@ stateData.HasDebuff = stateData.hasDebuff
 function stateData.spellReady(selfOrAlias, maybeAlias)
     local alias = (maybeAlias ~= nil) and maybeAlias or selfOrAlias
     if State.blocked[alias] then return false end
+    -- Un hechizo que no tenes no esta "listo": sin esto, GetCooldown da 0 y la regla devolvia un hechizo que el
+    -- addon despues descarta, y con el se perdia la regla entera (la Gargola no salia si no tenias Blood Fury)
+    if not stateData.hasSpell(alias) then return false end
     if RotaCore.Spells and RotaCore.Spells.IsReady then
         return RotaCore.Spells:IsReady(alias, stateData.now, stateData.gcdRemains)
     end

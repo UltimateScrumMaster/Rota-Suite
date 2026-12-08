@@ -178,7 +178,7 @@ function Options:Init()
         end
     end)
 
-    -- Fila de herramientas: los mismos comandos de /rc
+    -- Fila de herramientas: los mismos comandos de /rota
     local function Cmd(text) return function() if RotaCore.HandleSlashCmd then RotaCore.HandleSlashCmd(text) end end end
     local traceBtn = MakeButton("RotaOptionsTraceBtn", "Ver enemigos (10 s)", 110, "TOPLEFT", editBtn, "BOTTOMLEFT", 0, -6,
         Cmd("aoetrace 10"))
@@ -367,7 +367,7 @@ function Options:Init()
     end
     panel.buildDropDown = buildDropDown
 
-    -- Desplegable = build guardada (la barra del HUD y /rc build tambien la cambian)
+    -- Desplegable = build guardada (la barra del HUD y /rota build tambien la cambian)
     local function RefreshBuild()
         local sel = RotaCore:GetSelectedBuild()
         if _G.UIDropDownMenu_SetSelectedValue then _G.UIDropDownMenu_SetSelectedValue(buildDropDown, sel) end
@@ -380,7 +380,7 @@ function Options:Init()
     RefreshBuild()
     panel.RefreshBuild = RefreshBuild
 
-    -- Modo AoE: AUTO (detecta enemigos) / ON (forzado) / OFF  (= /rc aoe)
+    -- Modo AoE: AUTO (detecta enemigos) / ON (forzado) / OFF  (= /rota aoe)
     local function CurAoE()
         local st = Settings()
         if st.aoeMode == "ON" or (st.aoeMode == true and st.autoAoE == false) then return "ON" end
@@ -402,7 +402,7 @@ function Options:Init()
         end)
     panel.aoeModeDropDown = aoeModeDropDown
 
-    -- Cooldowns largos (Burst): ON / AUTO (solo contra jefes) / OFF  (= boton Burst del HUD y /rc burst)
+    -- Cooldowns largos (Burst): ON / AUTO (solo contra jefes) / OFF  (= boton Burst del HUD y /rota burst)
     local burstLabel, burstDropDown = MakeDropDown("RotaOptionsBurstDropDown", "Cooldowns largos:", "TOPLEFT", aoeLabel,
         "BOTTOMLEFT", 0, -14, {
             { text = "Siempre (ON)", value = "ON" },
@@ -545,7 +545,7 @@ function Options:Init()
         scaleLabel:SetText(string.format("Tamaño de la esquina: %d%%", math.floor(nextScale * 100 + 0.5)))
     end)
 
-    -- Fusion AoE (= /rc aoefusion)
+    -- Fusion AoE (= /rota aoefusion)
     local fusionLabel, fusionDropDown = MakeDropDown("RotaOptionsAoEFusionDropDown", "Contar enemigos con:", "TOPLEFT", burstModeLabel,
         "BOTTOMLEFT", 0, -18, {
             { text = "Placas o combate (recomendado)", value = "union" },
@@ -612,8 +612,8 @@ function Options:Init()
     tutorialContent:SetText([[• Icono grande: próxima habilidad en GCD. Icono chico: cooldowns y fuera de GCD.
 • Espiral + segundos sobre el icono: todavía no, ya viene (runas / cooldown).
 • Mini-barra: Build, AoE y Burst. Click derecho en Burst cambia SIDE / INLINE / CORNER.
-• Editor (/rc edit): tus cambios quedan como rotación custom de este PJ; "Restaurar" vuelve al preset.
-• Todo lo de este panel también está en /rc (escribe /rc para ver la lista).]])
+• Editor (/rota edit): tus cambios quedan como rotación custom de este PJ; "Restaurar" vuelve al preset.
+• Todo lo de este panel también está en /rota (escribe /rota para ver la lista).]])
 
     -- Pestanas: todo en este panel (el minimapa y Interfaz > AddOns abren el mismo). Cada pagina es una lista de
     -- controles que se muestran u ocultan; la primera fila de cada pagina se ancla debajo de las pestanas.
@@ -760,7 +760,7 @@ function Options:Init()
     end
 end
 
---- Abre este panel (lo usan el minimapa y /rc). En 3.3.5 hay que llamarlo dos veces la primera vez.
+--- Abre este panel (lo usan el minimapa y /rota). En 3.3.5 hay que llamarlo dos veces la primera vez.
 function Options:Open()
     if not self.panel then return end
     if _G.InterfaceOptionsFrame_OpenToCategory then

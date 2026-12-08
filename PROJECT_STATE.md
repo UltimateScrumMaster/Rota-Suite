@@ -25,7 +25,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   vez que queda lista; en el icono chico se ve el buff esperado, no la Gárgola) hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
   la tira ya. Mientras espera, el icono chico queda gris con borde ámbar y los segundos encima (no apretar); listo
-  para usar, a color con borde verde. La espera arranca de nuevo al entrar y al salir de combate. Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
+  para usar, a color con borde verde. La espera arranca de nuevo al entrar y al salir de combate y cuando usás la Gárgola (no cada 60 s: si seguía lista sin usarse, volvía a esperar una y otra vez). Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
   buff de la lista muestra sus iconos como WeakAuras (por ID ese hechizo; por nombre, todos los que se llaman así,
   buscados de a poco en los IDs 1-90000 y en los propios de Rebuffed 9200000-9300000).
 - **Burst AUTO:** cooldowns largos solo contra jefes (en banda solo lo que el juego marca como jefe; en mazmorra
@@ -39,13 +39,13 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Custom la rotación.
 - **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad (y, en celeste, el motivo del icono
   chico). El icono chico tiene su propia espera: la espiral sale sobre él, no sobre el grande.
-- **`/rc burstlog`:** los últimos 30 cambios del icono chico (qué mostró, si esperaba, modo Burst, si había jefe,
+- **`/rota burstlog`:** los últimos 30 cambios del icono chico (qué mostró, si esperaba, modo Burst, si había jefe,
   tipo de instancia y motivo), para revisar con datos un "recomendó mal el burst".
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
   vez por chat al entrar en combate.
 - **Botón Pre-Pull** (movible por separado): todas las builds tienen lista de pre-pull (poción más lo propio de cada
   una). Muestra una vez esa rotación, con la etiqueta PRE, hasta el pull. Se oculta en combate y vuelve al salir.
-  También con `/rc prepull` (para macros). Opcional y apagado por defecto: lo arma el temporizador de pull de DBM.
+  También con `/rota prepull` (para macros). Opcional y apagado por defecto: lo arma el temporizador de pull de DBM.
 - **Glifos que cambian la rotación:** toggles en Editar rotación > Ajustes, detectados solos; si se apaga uno, queda
   apagado (para todas las builds del personaje, por talento dual) hasta cambiar de talentos. Se detectan con el
   cliente en inglés o en español. Hoy: Army of the Dead (DK), Shattering Throw (Guerrero), Omen of Clarity
@@ -95,7 +95,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1159 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1163 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -119,8 +119,9 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 2. Esperar buffs, siguientes pasos: usar `alignWait` en los cooldowns de otras clases (Avenging Wrath, Death Wish...),
    armar la tabla propia con un script que lea la base de datos de Whitemane (API JSON con los hechizos; las fichas de
    objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
-3. "Recomienda mal el burst" (reporte del autor con UH Morb): pedirle la salida de `/rc burstlog` justo después de
-   que pase, para ver qué mostró el icono chico y por qué.
+3. "Recomienda mal el burst" (reporte del autor con UH Morb): el `/rota burstlog` mostró el icono chico vacío después
+   de la espera. Causa: `spellReady("BF")` daba true sin tener Blood Fury, la regla devolvía BF y el compilador la
+   descartaba entera. Arreglado en `spellReady` (un hechizo que no tenés no está listo); falta confirmarlo en el juego.
 4. Verificar en el juego el detector de jefe de Burst AUTO (el grabador de situaciones ahora guarda el nivel del
    objetivo para revisarlo).
 5. Armaduras de Mago y Brujo: hoy ninguna build pide Molten / Fel Armor. Si se agregan, sumarlas a los buffs

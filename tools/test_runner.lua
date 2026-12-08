@@ -1219,12 +1219,12 @@ Assert(RotaEditor.TabTutorial.contentFontString:GetText():find("return false") ~
 RotaEditor.TabTutorial:SelectTopic(4)
 Assert(RotaEditor.TabTutorial.currentTopic == 4, "Ayuda: tema 4 (IDs de hechizos)")
 
--- Test Slash Commands (/rc options, /rc lock, /rc reset, /rc status)
+-- Test Slash Commands (/rota options, /rota lock, /rota reset, /rota status)
 local slashHandler = _G.SlashCmdList["ROTACORE"]
 Assert(slashHandler ~= nil, "SlashCmdList['ROTACORE'] registered")
 slashHandler("status")
 slashHandler("lock")
-Assert(_G.RotaCoreDB.settings.locked == false, "/rc lock toggled HUD locked status to false")
+Assert(_G.RotaCoreDB.settings.locked == false, "/rota lock toggled HUD locked status to false")
 Assert(RotaCore.UI.isLocked == false, "RotaCore.UI isLocked is false")
 Assert(RotaCore.UI.dragOverlay ~= nil and RotaCore.UI.dragOverlay:IsShown() == true, "HUD drag overlay is shown when unlocked")
 Assert(RotaCore.UI.mainIcon.frame:IsMouseEnabled() == true, "mainIcon frame has mouse enabled when unlocked")
@@ -1240,14 +1240,14 @@ Assert(RotaCore.UI.hudFrame.isMoving == false, "hudFrame:StopMovingOrSizing call
 Assert(_G.RotaCoreDB.settings.hudPosition ~= nil, "OnDragStop saved HUD position in RotaCoreDB.settings.hudPosition")
 
 slashHandler("lock")
-Assert(_G.RotaCoreDB.settings.locked == true, "/rc lock toggled HUD locked status to true")
+Assert(_G.RotaCoreDB.settings.locked == true, "/rota lock toggled HUD locked status to true")
 Assert(RotaCore.UI.isLocked == true, "RotaCore.UI isLocked is true")
 Assert(RotaCore.UI.dragOverlay:IsShown() == false, "HUD drag overlay is hidden when locked")
 Assert(RotaCore.UI.mainIcon.frame:IsMouseEnabled() == false, "mainIcon frame has mouse disabled when locked")
 Assert(RotaCore.UI.hudFrame:IsMouseEnabled() == false, "hudFrame has mouse disabled when locked")
 slashHandler("reset")
 slashHandler("options")
-Assert(wowmock.lastOpenedCategory == RotaCore.optionsPanel, "/rc options opened InterfaceOptions category")
+Assert(wowmock.lastOpenedCategory == RotaCore.optionsPanel, "/rota options opened InterfaceOptions category")
 
 -- ============================================================================
 -- SUITE 26: 3.3.5a Engine Hotfix & Fault Tolerance Validation
@@ -1266,10 +1266,10 @@ local validFS = dummyFrame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 local okValid = pcall(function() validFS:SetText("Working Text") end)
 Assert(okValid == true, "CreateFontString with 'GameFontNormal' succeeds on SetText()")
 
--- 3. Verify Slash Commands /rc and /rota registration
+-- 3. Verify Slash Commands /rota and /rota registration
 Assert(_G.SlashCmdList["ROTACORE"] ~= nil, "SlashCmdList['ROTACORE'] registered")
 Assert(_G.SlashCmdList["ROTA"] ~= nil, "SlashCmdList['ROTA'] registered")
-Assert(_G.SLASH_ROTACORE2 == "/rc", "SLASH_ROTACORE2 alias is /rc")
+Assert(_G.SLASH_ROTA1 == "/rota" and _G.SLASH_ROTACORE2 == nil, "/rota registrado; /rc no (choca con RCLootCouncil)")
 Assert(_G.SLASH_ROTA1 == "/rota", "SLASH_ROTA1 is /rota")
 
 -- 4. Fault tolerance: RotaCore:Init() succeeds and initializes HUD + class preset even if submodule errors
@@ -1603,11 +1603,11 @@ Assert(optPanel ~= nil, "Options panel exists")
 Assert(optPanel.buildDropDown ~= nil, "Build DropDown exists in Options panel")
 Assert(optPanel.aoeModeDropDown ~= nil, "Modo AoE (AUTO/ON/OFF) existe en el panel de Opciones")
 optPanel.aoeModeDropDown.Select("ON")
-Assert(_G.RotaCoreDB.settings.aoeMode == "ON" and _G.RotaCoreDB.settings.autoAoE == false, "Panel: Modo AoE ON = /rc aoe forzado")
+Assert(_G.RotaCoreDB.settings.aoeMode == "ON" and _G.RotaCoreDB.settings.autoAoE == false, "Panel: Modo AoE ON = /rota aoe forzado")
 optPanel.aoeModeDropDown.Select("AUTO")
 Assert(_G.RotaCoreDB.settings.autoAoE == true, "Panel: Modo AoE AUTO")
 Assert(optPanel.learningCb ~= nil, "Casilla de modo aprendizaje en el panel")
-Assert(type(RotaCore.HandleSlashCmd) == "function", "Los botones del panel usan el mismo handler que /rc")
+Assert(type(RotaCore.HandleSlashCmd) == "function", "Los botones del panel usan el mismo handler que /rota")
 Assert(optPanel.burstDropDown ~= nil, "Desplegable de cooldowns largos (Burst ON/AUTO/OFF) en el panel")
 optPanel.burstDropDown.Select("AUTO")
 Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "Panel: Burst AUTO")
@@ -1623,25 +1623,25 @@ optPanel.buildDropDown.ApplyBuildSelection("unholy_morb")
 Assert(_G.RotaCoreDB.settings.selectedBuild == "unholy_morb", "ApplyBuildSelection persists 'unholy_morb' in settings")
 Assert(RotaCore.Profiles:GetActiveProfile().meta.id == "dk_unholy_morb_pve", "Active profile switched to dk_unholy_morb_pve")
 
--- 3. Test Slash Commands /rc burst and /rc aoe (Tri-State: AUTO -> OFF -> ON -> AUTO)
+-- 3. Test Slash Commands /rota burst and /rota aoe (Tri-State: AUTO -> OFF -> ON -> AUTO)
 _G.SlashCmdList["ROTACORE"]("burst")
-Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "/rc burst: ON -> AUTO")
+Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "/rota burst: ON -> AUTO")
 _G.SlashCmdList["ROTACORE"]("burst")
-Assert(_G.RotaCoreDB.settings.burstMode == false, "/rc burst: AUTO -> OFF")
+Assert(_G.RotaCoreDB.settings.burstMode == false, "/rota burst: AUTO -> OFF")
 _G.SlashCmdList["ROTACORE"]("burst")
-Assert(_G.RotaCoreDB.settings.burstMode == true, "/rc burst: OFF -> ON")
+Assert(_G.RotaCoreDB.settings.burstMode == true, "/rota burst: OFF -> ON")
 _G.SlashCmdList["ROTACORE"]("burst auto")
-Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "/rc burst auto")
+Assert(_G.RotaCoreDB.settings.burstMode == "AUTO", "/rota burst auto")
 _G.SlashCmdList["ROTACORE"]("burst on")
-Assert(_G.RotaCoreDB.settings.burstMode == true, "/rc burst on")
+Assert(_G.RotaCoreDB.settings.burstMode == true, "/rota burst on")
 
 _G.RotaCoreDB.settings.aoeMode = "AUTO"
 _G.SlashCmdList["ROTACORE"]("aoe")
-Assert(_G.RotaCoreDB.settings.aoeMode == "OFF", "/rc aoe transitions from AUTO to OFF")
+Assert(_G.RotaCoreDB.settings.aoeMode == "OFF", "/rota aoe transitions from AUTO to OFF")
 _G.SlashCmdList["ROTACORE"]("aoe")
-Assert(_G.RotaCoreDB.settings.aoeMode == "ON", "/rc aoe transitions from OFF to ON")
+Assert(_G.RotaCoreDB.settings.aoeMode == "ON", "/rota aoe transitions from OFF to ON")
 _G.SlashCmdList["ROTACORE"]("aoe")
-Assert(_G.RotaCoreDB.settings.aoeMode == "AUTO", "/rc aoe transitions from ON to AUTO")
+Assert(_G.RotaCoreDB.settings.aoeMode == "AUTO", "/rota aoe transitions from ON to AUTO")
 
 -- Test HUD Interactive Buttons exist & Click Cycles
 Assert(RotaCore.UI.aoeBtn ~= nil, "AoE Tri-State button exists in HUD")
@@ -2075,11 +2075,11 @@ Assert(_G.RotaCoreDB.settings.burstDisplayMode == "CORNER", "CycleBurstDisplayMo
 RotaCore.UI:CycleBurstDisplayMode()
 Assert(_G.RotaCoreDB.settings.burstDisplayMode == "SIDE", "CycleBurstDisplayMode moves CORNER -> SIDE")
 
--- 4. Slash Commands /rc burstmode and /rc burstscale
+-- 4. Slash Commands /rota burstmode and /rota burstscale
 _G.SlashCmdList["ROTACORE"]("burstmode corner")
-Assert(_G.RotaCoreDB.settings.burstDisplayMode == "CORNER", "/rc burstmode corner sets CORNER")
+Assert(_G.RotaCoreDB.settings.burstDisplayMode == "CORNER", "/rota burstmode corner sets CORNER")
 _G.SlashCmdList["ROTACORE"]("burstscale 45")
-Assert(math.abs(_G.RotaCoreDB.settings.cornerScale - 0.45) < 0.001, "/rc burstscale 45 sets 0.45")
+Assert(math.abs(_G.RotaCoreDB.settings.cornerScale - 0.45) < 0.001, "/rota burstscale 45 sets 0.45")
 
 -- 5. Strict Spells:HasSpell validation (Never suggest unlearned spells)
 wowmock.unknownSpells = wowmock.unknownSpells or {}
@@ -2819,18 +2819,18 @@ do
     Assert(morbSTAction == "IT" or morbSTAction == "PS", "Unholy Morb ST refreshes diseases using IT or PS")
 end
 
--- Sub-suite 6: Diagnostic Commands & Helpers (/rc dump, /rc apitest, BaseCD normalization)
+-- Sub-suite 6: Diagnostic Commands & Helpers (/rota dump, /rota apitest, BaseCD normalization)
 do
     local handleSlash = _G.SlashCmdList["ROTACORE"]
     wowmock.clipboard = nil
     handleSlash("dump")
     Assert(wowmock.clipboard ~= nil and wowmock.clipboard:find("%[RotaCore Dump") ~= nil,
-        "/rc dump copied diagnostic string to clipboard")
+        "/rota dump copied diagnostic string to clipboard")
 
     wowmock.clipboard = nil
     handleSlash("apitest")
     Assert(wowmock.clipboard ~= nil and wowmock.clipboard:find("ROTACORE REBUFFED API TEST") ~= nil,
-        "/rc apitest copied API report to clipboard")
+        "/rota apitest copied API report to clipboard")
 
     -- BaseCD normalization check (> 1000 ms -> s)
     wowmock.spellBaseCD[49938] = 30000 -- DnD 30,000 ms
@@ -5604,13 +5604,17 @@ local function SuiteBuffWait()
     Assert(BW:Wait("GARG", t + 5.2) == 0, "Al pasar el maximo, usarlo igual")
     Assert(BW:Wait("GARG", t + 5.4) == 0, "Despues del maximo no vuelve a esperar mientras siga listo")
     Assert(BW:Wait("GARG", t + 8) == 0, "Aunque la regla deje de preguntar un rato, no vuelve a esperar en la misma ventana")
-    Assert(math.abs(BW:Wait("GARG", t + 200) - 5) < 0.01, "La proxima ventana (mas de 60 s despues) es una espera nueva")
+    Assert(BW:Wait("GARG", t + 200) == 0, "Si la Gargola sigue lista sin usarse, no vuelve a esperar (antes: cada 60 s)")
+    BW.frame:GetScript("OnEvent")(BW.frame, "UNIT_SPELLCAST_SUCCEEDED", "player", "Blood Strike")
+    Assert(BW:Wait("GARG", t + 200.5) == 0, "Otro hechizo no abre una espera nueva")
+    BW.frame:GetScript("OnEvent")(BW.frame, "UNIT_SPELLCAST_SUCCEEDED", "player", RotaCore.Spells:GetInfo("GARG"))
+    Assert(math.abs(BW:Wait("GARG", t + 200) - 5) < 0.01, "Despues de usar la Gargola, la proxima vez que este lista espera de nuevo")
     BW:Wait("GARG", t + 203)
     BW.frame:GetScript("OnEvent")(BW.frame, "PLAYER_REGEN_DISABLED")
     Assert(math.abs(BW:Wait("GARG", t + 204) - 5) < 0.01,
         "Al entrar en combate la espera arranca de nuevo (si la Gargola estaba lista antes del pull no vence afuera)")
 
-    -- /rc burstlog: anota solo cuando cambia el icono chico y da la vuelta sin crear filas nuevas
+    -- /rota burstlog: anota solo cuando cambia el icono chico y da la vuelta sin crear filas nuevas
     local BL = RotaCore.BurstLog
     local st = { now = 1, offWaiting = true, offWaitTime = 4, offReason = "Gargola lista: esperando un buff elegido",
         burstMode = true, inCombat = true }
@@ -5655,7 +5659,17 @@ local function SuiteBuffWait()
     wowmock.clearAuras("player"); BW:Scan(t + 360)
     Assert(math.abs(BW.entries[1].icd - 45) < 0.01, "Aprende el tiempo minimo entre procs mirando el buff (45 s)")
     Assert(BW:Wait("GARG", t + 365) == 0, "El trinket todavia no puede procar: no espera")
+    BW:ResetWindows() -- otra pelea
     Assert(BW:Wait("GARG", t + 392) > 0, "Ya puede procar: espera")
+
+    -- Bug del juego: sin Blood Fury, spellReady("BF") daba true, la regla de la Gargola devolvia BF, el addon lo
+    -- descartaba y con el la regla entera (el icono chico quedaba vacio despues de la espera)
+    local st0 = RotaCore.State.data
+    Assert(st0.spellReady("BF") == true, "spellReady: Blood Fury que tienes y sin cooldown, lista")
+    local realHas = RotaCore.Spells.HasSpell
+    RotaCore.Spells.HasSpell = function(sp, x) if x == "BF" then return false end return realHas(sp, x) end
+    Assert(st0.spellReady("BF") == false, "spellReady: un hechizo que no tienes no esta listo")
+    RotaCore.Spells.HasSpell = realHas
 
     -- Regla de la Gargola: con la opcion, espera mostrando la Gargola; con el buff, la pide
     BW:SetText("Unholy Strength")
@@ -5724,6 +5738,7 @@ local function SuiteBuffWaitPerBuild()
     Assert(saved.dk_unholy_dw_ss_pve and saved.dk_unholy_dw_ss_pve.text == "Unholy Strength" and saved.text == nil,
         "Migracion: el ajuste viejo del personaje pasa a la build activa")
     Assert(BW.cfg.on == true and BW.cfg.max == 8 and #BW.entries == 1, "UH Morb+SS: lista y espera de 8 s")
+    BW:ResetWindows()
     Assert(BW:Wait("GARG", 9000) > 0, "UH Morb+SS: espera el buff")
     SetBuild("frost")
     P:SetActiveProfile("dk_frost_pve")

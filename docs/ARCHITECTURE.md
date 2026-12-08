@@ -21,7 +21,7 @@ OnUpdate (20 veces por segundo)
 | `RotaCore/Compiler.lua` | convierte un preset en las funciones que evalúan sus listas |
 | `RotaCore/Spells.lua` | catálogo alias -> hechizo, IDs del servidor y cambios manuales de ID; `ResolveRacial` apunta `RACIAL` a la racial del libro |
 | `RotaCore/Profiles.lua` | builds registradas, rotaciones custom por personaje, guardado en `RotaCoreDB` |
-| `RotaCore/RotaCore.lua` | carga del módulo de clase, elección de build, ciclo de evaluación, comandos `/rc` |
+| `RotaCore/RotaCore.lua` | carga del módulo de clase, elección de build, ciclo de evaluación, comandos `/rota` |
 | `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel de opciones, botón del minimapa |
 | `RotaCore/CodeGen.lua`, `ParserLua.lua` | pasan un preset a texto y de vuelta (pestaña Código del editor) |
 | `RotaCore/Snapshot.lua` | graba situaciones reales del juego para usarlas como tests |

@@ -646,7 +646,7 @@ function UI:Init()
             waitCount:Hide()
             UI.waitCount = waitCount
 
-            -- Motivo de la sugerencia (state.reason), debajo del icono. Solo en modo aprendizaje (/rc aprender).
+            -- Motivo de la sugerencia (state.reason), debajo del icono. Solo en modo aprendizaje (/rota aprender).
             local reasonText = UI.mainIcon.frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             reasonText:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
             reasonText:SetPoint("TOPLEFT", UI.mainIcon.frame, "BOTTOMLEFT", 0, -2)

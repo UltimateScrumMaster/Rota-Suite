@@ -175,10 +175,11 @@ function BuffWait:Wait(alias, now)
     end
     if not canCome then return 0 end -- ninguno puede llegar a tiempo: no tiene sentido esperar
     -- Una sola espera por cada vez que el cooldown queda listo: no se reinicia aunque la regla deje de preguntar un
-    -- rato (antes se reiniciaba cada vez que una plaga bajaba de 4.5 s y la espera volvia cada ~20 s). Una ventana
-    -- nueva recien despues de 60 s (el cooldown largo ya se uso y volvio, o el jugador lo dejo pasar).
+    -- rato (antes se reiniciaba cada vez que una plaga bajaba de 4.5 s). Una ventana nueva recien cuando el jugador
+    -- usa ese hechizo o al entrar / salir de combate (antes tambien cada 60 s: si la Gargola seguia lista sin
+    -- usarse, la espera volvia una y otra vez).
     local start = self.starts[alias]
-    if not start or now - start > 60 then
+    if not start then
         start = now
         self.starts[alias] = now
     end
@@ -190,6 +191,15 @@ end
 -- la ventana no arranca fuera de combate y vence antes de pelear.
 function BuffWait:ResetWindows()
     for k in pairs(self.starts) do self.starts[k] = nil end
+end
+
+--- El jugador uso un hechizo: si es uno que esperaba (la Gargola), la proxima vez que quede listo espera de nuevo
+function BuffWait:OnCast(spellName)
+    local Spells = RotaCore.Spells
+    if not (spellName and Spells and Spells.GetInfo) then return end
+    for alias in pairs(self.starts) do
+        if Spells:GetInfo(alias) == spellName then self.starts[alias] = nil end
+    end
 end
 
 --- Icono de "esperando un buff" (alias WAITBUFF del icono chico): el del primer buff de la lista si se conoce su ID
@@ -234,9 +244,12 @@ if _G.CreateFrame then
     f:RegisterEvent("PLAYER_ENTERING_WORLD")
     f:RegisterEvent("PLAYER_REGEN_DISABLED")
     f:RegisterEvent("PLAYER_REGEN_ENABLED")
-    f:SetScript("OnEvent", function(_, event, unit)
+    f:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+    f:SetScript("OnEvent", function(_, event, unit, spellName)
         if event == "PLAYER_ENTERING_WORLD" then BuffWait:Reload()
         elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then BuffWait:ResetWindows()
+        elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+            if unit == "player" then BuffWait:OnCast(spellName) end
         elseif unit == "player" then BuffWait:Scan() end
     end)
     BuffWait.frame = f

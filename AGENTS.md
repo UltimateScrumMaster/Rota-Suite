@@ -16,7 +16,7 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `RotaCore/Sandbox.lua` | entorno de las reglas: funciones generales (`ready`, `mana`, `targetType`, ...) y `Sandbox:AddHelper` |
 | `RotaCore/Compiler.lua` | compila un preset a evaluadores; `RotaCore.Rule`, `RotaCore.Situational`, `RotaCore.Flatten`, `RotaCore.V1Of`; `Compiler.IsSituational` |
 | `RotaCore/Profiles.lua` | presets registrados, rotaciones custom por personaje, selector v1 |
-| `RotaCore/RotaCore.lua` | carga de clase/build, `UpdateAndEvaluate`, comandos `/rc`, `CheckRequires` |
+| `RotaCore/RotaCore.lua` | carga de clase/build, `UpdateAndEvaluate`, comandos `/rota`, `CheckRequires` |
 | `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel de opciones (solo lo del addon en sí: pantalla, build, AoE, Burst, diagnóstico), botón del minimapa |
 | `RotaCore/Snapshot.lua` | captura de "situaciones" del juego (para tests) y comparador v1/nueva |
 | `RotaCore/Glyphs.lua` | toggles de glifos por build (`preset.glyphs`, `glyphOn()`), apagado por personaje hasta cambiar de talentos |
@@ -77,8 +77,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   devuelve 0 y la regla da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
   (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`). Se guarda en
   `RotaCoreDB.charBuffWait[pj][build]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva. La ventana
-  de espera se reinicia al entrar y al salir de combate (`BuffWait:ResetWindows`). La espera del icono chico se ve
-  aparte (`state.offWaiting`): gris, borde ámbar y segundos; `RotaCore.BurstLog` (`/rc burstlog`) anota cada cambio
+  de espera se reinicia al entrar y al salir de combate (`BuffWait:ResetWindows`) y al usar ese hechizo (`OnCast`). La espera del icono chico se ve
+  aparte (`state.offWaiting`): gris, borde ámbar y segundos; `RotaCore.BurstLog` (`/rota burstlog`) anota cada cambio
   del icono chico en filas reusadas.
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.

@@ -74,7 +74,7 @@ addon avisa una vez por el chat al entrar en combate.
 
 ## Editor de rotaciones
 
-Se abre con clic derecho en el botón del minimapa o con `/rc edit`.
+Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
 
 - **Reglas:** la lista de la build. ON/OFF apaga una regla sin borrarla; ^ y v cambian el orden; Edit la abre.
   El botón "Lista" pasa por la lista principal, la de fuera del GCD y la de pre-pull (lo que muestra el botón
@@ -122,7 +122,7 @@ ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
 - Mientras espera, el icono chico muestra **el buff que espera** (o un reloj, si todavía no conoce su icono) en
   gris, con borde ámbar, la espiral y los segundos que faltan: no es para apretar. Cuando aparece el buff o pasa el
   máximo, vuelve a color con borde verde y pide Unholy Presence, la racial y la Gárgola. Espera una sola vez cada
-  vez que la Gárgola queda lista, y la espera arranca de nuevo al entrar en combate. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
+  vez que la Gárgola queda lista: si no la usas, no vuelve a esperar hasta que la uses o empiece otra pelea. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
   grande aparece en celeste el motivo del icono chico: "Gárgola: esperando un buff elegido".
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
@@ -139,20 +139,22 @@ pierde, porque atrasa la Gárgola siguiente: por eso la espera es corta.
 
 ## Comandos
 
+Todos empiezan con `/rota` (o `/rotacore`). No se usa `/rc` porque lo usa RCLootCouncil.
+
 | Comando | Qué hace |
 |---|---|
-| `/rc` | lista de comandos |
-| `/rc edit` | abre el editor |
-| `/rc options` | abre las opciones |
-| `/rc burst [on\|auto\|off]` | cooldowns largos: siempre, solo contra jefes o nunca (sin nada, cambia al siguiente) |
-| `/rc burstlog` | qué mostró el icono chico y por qué (últimos 30 cambios); sirve para reportar un burst mal sugerido |
-| `/rc aoe` | cambia el modo AoE (AUTO / OFF / ON) |
-| `/rc build <build>` | elige la build (DK: auto, frost, morb, ums, unholy) |
-| `/rc lock` | bloquea o desbloquea los iconos |
-| `/rc reset` | vuelve a centrar los iconos |
-| `/rc aprender` | muestra el motivo de cada sugerencia |
-| `/rc status` | rotación activa y estado |
-| `/rc prepull` | activa o cancela el pre-pull (sirve en una macro) |
+| `/rota` | lista de comandos |
+| `/rota edit` | abre el editor |
+| `/rota options` | abre las opciones |
+| `/rota burst [on\|auto\|off]` | cooldowns largos: siempre, solo contra jefes o nunca (sin nada, cambia al siguiente) |
+| `/rota burstlog` | qué mostró el icono chico y por qué (últimos 30 cambios); sirve para reportar un burst mal sugerido |
+| `/rota aoe` | cambia el modo AoE (AUTO / OFF / ON) |
+| `/rota build <build>` | elige la build (DK: auto, frost, morb, ums, unholy) |
+| `/rota lock` | bloquea o desbloquea los iconos |
+| `/rota reset` | vuelve a centrar los iconos |
+| `/rota aprender` | muestra el motivo de cada sugerencia |
+| `/rota status` | rotación activa y estado |
+| `/rota prepull` | activa o cancela el pre-pull (sirve en una macro) |
 | `/rotaprobe scan` | escanea hechizos, talentos y APIs del servidor |
 
 ## Doble talento

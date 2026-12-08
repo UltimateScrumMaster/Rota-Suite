@@ -173,7 +173,7 @@ function RotaCore:StartAoETrace(seconds)
     end)
 end
 
--- Registro del icono chico (/rc burstlog): cada vez que cambia lo que muestra, guarda que mostro, por que, si
+-- Registro del icono chico (/rota burstlog): cada vez que cambia lo que muestra, guarda que mostro, por que, si
 -- esperaba y el modo Burst. Sirve para entender un "recomendo mal el burst" con datos y no de memoria. Las filas se
 -- crean una vez y se reusan (no crea basura por tick); solo anota cuando algo cambia.
 local BurstLog = { size = 30, rows = {}, last = 0, count = 0 }
@@ -283,7 +283,7 @@ local function HandleSlashCmd(msg)
             end
         end
     elseif cmd == "burst" then
-        -- /rc burst cicla ON -> AUTO -> OFF; /rc burst on|auto|off lo pone
+        -- /rota burst cicla ON -> AUTO -> OFF; /rota burst on|auto|off lo pone
         local sub = ((msg or ""):match("^%s*%S+%s+(%S+)") or ""):upper()
         local mode = (sub == "ON" or sub == "AUTO" or sub == "OFF") and sub or nil
         if RotaCore.UI and RotaCore.UI.ToggleBurstMode then
@@ -849,33 +849,32 @@ local function HandleSlashCmd(msg)
     else
         if _G.DEFAULT_CHAT_FRAME and _G.DEFAULT_CHAT_FRAME.AddMessage then
             _G.DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00[Rota Suite — Comandos]|r")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc edit|r — Abrir el editor de rotaciones")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc options|r — Abrir las opciones")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc prepull|r — Armar o cancelar el pre-pull (sirve en una macro)")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burst [on|auto|off]|r — Cooldowns largos: siempre, solo contra jefes o nunca")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstlog|r — Qué mostró el icono chico y por qué (últimos 30 cambios)")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstmode <side|inline|corner>|r — Modo visual de Burst")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc burstscale <10..50>|r — Tamaño del mini-icono en modo Corner")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc aoe|r — Alternar Modo AoE manual")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc aoefusion <union|confirm|plates|classic>|r — Modo de fusión AoE")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc aoetrace [segundos]|r — Muestreo en tiempo real de señales AoE")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc build <auto|frost|morb|ums|unholy>|r — Forzar build")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc lock|r — Bloquear / Desbloquear movimiento del HUD")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc aprender|r — Modo aprendizaje: motivo de cada sugerencia")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc reset|r — Centrar iconos en pantalla")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc status|r — Ver perfil activo y estado general")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc dump|r — Copiar volcado de diagnóstico al portapapeles")
-            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rc apitest [plates]|r — Diagnóstico y test de API Rebuffed")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota edit|r — Abrir el editor de rotaciones")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota options|r — Abrir las opciones")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota prepull|r — Armar o cancelar el pre-pull (sirve en una macro)")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burst [on|auto|off]|r — Cooldowns largos: siempre, contra jefes o nunca")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burstlog|r — Qué mostró el icono chico y por qué (últimos 30 cambios)")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burstmode <side|inline|corner>|r — Modo visual de Burst")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burstscale <10..50>|r — Tamaño del mini-icono en modo Corner")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota aoe|r — Alternar Modo AoE manual")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota aoefusion <union|confirm|plates|classic>|r — Modo de fusión AoE")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota aoetrace [segundos]|r — Muestreo en tiempo real de señales AoE")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota build <auto|frost|morb|ums|unholy>|r — Forzar build")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota lock|r — Bloquear / Desbloquear movimiento del HUD")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota aprender|r — Modo aprendizaje: motivo de cada sugerencia")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota reset|r — Centrar iconos en pantalla")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota status|r — Ver perfil activo y estado general")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota dump|r — Copiar volcado de diagnóstico al portapapeles")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota apitest [plates]|r — Diagnóstico y test de API Rebuffed")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rotaprobe scan / show|r — Diagnóstico y escáner de servidor custom")
         end
     end
 end
--- Los botones del panel de Opciones llaman a los mismos comandos que /rc
+-- Los botones del panel de Opciones llaman a los mismos comandos que /rota
 RotaCore.HandleSlashCmd = HandleSlashCmd
 
 if _G.SlashCmdList then
     _G.SLASH_ROTACORE1 = "/rotacore"
-    _G.SLASH_ROTACORE2 = "/rc"
     _G.SLASH_ROTA1 = "/rota"
     _G.SlashCmdList["ROTACORE"] = HandleSlashCmd
     _G.SlashCmdList["ROTA"] = HandleSlashCmd
