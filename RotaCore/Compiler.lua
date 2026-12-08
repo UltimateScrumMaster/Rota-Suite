@@ -115,6 +115,7 @@ local function IsActionKnown(state, action)
     if not action or action == "WAIT" then return true end
     local blocked = RotaCore.State and RotaCore.State.blocked
     if blocked and blocked[action] then return false end -- pociones / guantes / racial apagados en Opciones
+    if action == "WAITBUFF" then return true end -- icono de "esperando un buff" (RotaCore/BuffWait.lua)
     if action == "GLOVES" or action == "HYPER" or action == "SPEED_POT" or action == "WILD_POT" or action == "POT"
         or action == "ENG" or action == "POTION" then
         return true

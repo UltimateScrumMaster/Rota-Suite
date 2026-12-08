@@ -14,7 +14,6 @@ _G.RotaCore = RotaCore
 local BuffWait = {
     entries = {},   -- { label, name, ids = { [id] = true }, expires, lastGain, icd }
     starts = {},    -- [alias] = cuando empezo a esperar
-    calls = {},     -- [alias] = ultima vez que una regla pregunto (si pasa mas de 1 s, la espera es nueva)
     DEFAULT_MAX = 5,
     MAX_LIMIT = 10,
 }
@@ -143,6 +142,7 @@ function BuffWait:Scan(now)
         for _, e in ipairs(entries) do
             if (e.name and e.name == name) or (e.ids and sid and e.ids[sid]) then
                 e.seen = true
+                if sid and sid > 0 then e.lastSid = sid end
                 local expires = (exp and exp > 0) and exp or math.huge
                 if (e.expires or 0) <= now then
                     -- buff nuevo: el tiempo desde el anterior es una cota del tiempo minimo entre procs
@@ -170,22 +170,37 @@ function BuffWait:Wait(alias, now)
     local canCome = false
     for i = 1, #entries do
         local e = entries[i]
-        if (e.expires or 0) > now + 0.5 then
-            self.starts[alias] = nil
-            return 0 -- ya esta: usarlo ahora
-        end
+        if (e.expires or 0) > now + 0.5 then return 0 end -- ya esta: usarlo ahora
         if (e.icd or 0) == 0 or not e.lastGain or now - e.lastGain >= e.icd then canCome = true end
     end
     if not canCome then return 0 end -- ninguno puede llegar a tiempo: no tiene sentido esperar
-    local last = self.calls[alias]
-    self.calls[alias] = now
+    -- Una sola espera por cada vez que el cooldown queda listo: no se reinicia aunque la regla deje de preguntar un
+    -- rato (antes se reiniciaba cada vez que una plaga bajaba de 4.5 s y la espera volvia cada ~20 s). Una ventana
+    -- nueva recien despues de 60 s (el cooldown largo ya se uso y volvio, o el jugador lo dejo pasar).
     local start = self.starts[alias]
-    if not start or not last or now - last > 1 then
+    if not start or now - start > 60 then
         start = now
         self.starts[alias] = now
     end
     local left = (cfg.max or self.DEFAULT_MAX) - (now - start)
     return left > 0 and left or 0
+end
+
+--- Icono de "esperando un buff" (alias WAITBUFF del icono chico): el del primer buff de la lista si se conoce su ID
+-- (escrito o visto alguna vez), si no un reloj. No es un boton para apretar: se espera.
+local WAIT_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
+function BuffWait:Info()
+    local e = self.entries[1]
+    if not e then return "Esperando un buff", "", WAIT_ICON end
+    local id = e.lastSid
+    if e.ids then
+        for i in pairs(e.ids) do if not id or i < id then id = i end end
+    end
+    if id and _G.GetSpellInfo then
+        local name, rank, icon = _G.GetSpellInfo(id)
+        if name and icon then return name, rank or "", icon end
+    end
+    return e.label, "", WAIT_ICON
 end
 
 --- Buffs que tenes ahora (para elegir en Opciones): lista de { name, id }

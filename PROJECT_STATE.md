@@ -21,7 +21,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Buffs equivalentes** (Editar rotación > Ajustes, apagado por defecto): marcada, no pide el buff de daño si tenés
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
   the Viper (Cazador).
-- **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): antes de la Gárgola, espera hasta 5 s un buff
+- **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): antes de la Gárgola, espera una vez (por cada
+  vez que queda lista; en el icono chico se ve el buff esperado, no la Gárgola) hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
   la tira ya. Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
   buff de la lista muestra sus iconos como WeakAuras (por ID ese hechizo; por nombre, todos los que se llaman así,
@@ -91,7 +92,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1152 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1155 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

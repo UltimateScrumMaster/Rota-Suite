@@ -203,8 +203,19 @@ local prevMain, prevSig, acted = nil, nil, true
 local t0 = now()
 local DT = 0.1
 local lastOff = 0
+local nextSwing, rng = 0, 12345
+local function rand() rng = (rng * 1103515245 + 12345) % 2147483648; return rng / 2147483648 end
 while now() - t0 < DURATION do
     wm.advanceTime(DT)
+    -- Fallen Crusader: golpes melee cada 0.4 s (dos armas), 8% de proc, "Unholy Strength" 15 s (con --esperar)
+    if WAITBUFF and now() >= nextSwing then
+        nextSwing = now() + 0.4
+        if rand() < 0.08 then
+            setAura("player", "Unholy Strength", 15)
+            if LOG then print(string.format("%6.1fs  ** proc Unholy Strength", now() - t0)) end
+        end
+        RC.BuffWait:Scan(now())
+    end
     -- en AoE se reaplican las plagas a los demas con Pestilence; aca solo cuenta el objetivo
     local st = RC.State:Update(now())
     st.inCombat = true
@@ -216,7 +227,9 @@ while now() - t0 < DURATION do
     local main = b.evaluatorMain(st)
     local waiting = st.isWaiting
     local reason = st.reason
+    st.isWaiting = false
     local off = b.evaluatorOff(st)
+    local offWaiting = st.isWaiting
     if LOG and off ~= stats.lastOffShown then
         print(string.format("%6.1fs  (icono chico: %s)", now() - t0, tostring(off)))
         stats.lastOffShown = off
@@ -242,7 +255,9 @@ while now() - t0 < DURATION do
     if cdRem("DND") <= 0 and now() >= gcdUntil and not canUse("DND") then stats.dndLate = stats.dndLate + DT end
 
     -- off-GCD: una cada 0.3 s como maximo
-    if off and A[off] and A[off].gcd == false and now() - lastOff >= 0.3 and canUse(off) then
+    if offWaiting then -- luacheck: ignore 542
+        -- el icono chico esta esperando (por ejemplo un buff para la Gargola): no se aprieta nada
+    elseif off and A[off] and A[off].gcd == false and now() - lastOff >= 0.3 and canUse(off) then
         if LOG then print(string.format("%6.1fs  [off] %s", now() - t0, off)) end
         use(off); lastOff = now(); acted = true
     elseif off and A[off] and A[off].gcd ~= false and now() >= gcdUntil and canUse(off) then

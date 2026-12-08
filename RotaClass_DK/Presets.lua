@@ -573,8 +573,9 @@ if burst() and known("GARG") and u.gargCD <= gcd() + 0.1 and not u.gargBlocked a
     -- Opcional (Editar rotacion > Esperar buffs): unos segundos por un buff de AP elegido, que la Gargola copia
     local hold = alignWait("GARG")
     if hold > 0 then
-        say("Gargola: esperando un buff elegido")
-        return wait("GARG", hold)
+        -- el icono chico muestra el buff que se espera (no la Gargola: parecia "tirala ya")
+        say("Gargola lista: esperando un buff elegido")
+        return wait("WAITBUFF", hold)
     end
     if not dk.hasUnholyPresence then
         say("Gargola lista: cambiar a Unholy Presence")

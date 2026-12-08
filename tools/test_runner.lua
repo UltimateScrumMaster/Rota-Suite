@@ -5603,7 +5603,8 @@ local function SuiteBuffWait()
     for x = 2.5, 4.5, 0.5 do BW:Wait("GARG", t + x) end
     Assert(BW:Wait("GARG", t + 5.2) == 0, "Al pasar el maximo, usarlo igual")
     Assert(BW:Wait("GARG", t + 5.4) == 0, "Despues del maximo no vuelve a esperar mientras siga listo")
-    Assert(math.abs(BW:Wait("GARG", t + 200) - 5) < 0.01, "La proxima vez (mas de 1 s sin preguntar) es una espera nueva")
+    Assert(BW:Wait("GARG", t + 8) == 0, "Aunque la regla deje de preguntar un rato, no vuelve a esperar en la misma ventana")
+    Assert(math.abs(BW:Wait("GARG", t + 200) - 5) < 0.01, "La proxima ventana (mas de 60 s despues) es una espera nueva")
 
     -- El buff aparece: por nombre o por uno de los IDs
     wowmock.setTime(t + 201)
@@ -5614,6 +5615,15 @@ local function SuiteBuffWait()
     wowmock.setAura("player", { name = "Icy Rage", duration = 15, spellId = 71541 })
     BW:Scan(t + 202)
     Assert(BW:Wait("GARG", t + 202) == 0, "Con el buff (uno de los IDs): usarlo ya")
+    local wbName, _, wbIcon = RotaCore.Spells:GetInfo("WAITBUFF")
+    Assert(wbName == "Unholy Strength" and wbIcon == "Interface\\Icons\\INV_Misc_PocketWatch_01",
+        "WAITBUFF: el icono chico muestra el buff que se espera (sin ID conocido: un reloj), no la Gargola")
+    wowmock.registerSpell(71541, "Icy Rage", nil, "Interface\\Icons\\Ability_Rogue_Rupture")
+    BW:SetText("71541")
+    wbName, _, wbIcon = RotaCore.Spells:GetInfo("WAITBUFF")
+    Assert(wbName == "Icy Rage" and wbIcon == "Interface\\Icons\\Ability_Rogue_Rupture",
+        "WAITBUFF: con el ID del buff, su nombre e icono")
+    BW:SetText("Unholy Strength; 71401, 71541")
 
     -- Aprende el tiempo minimo entre procs: si no puede llegar, no espera
     BW:SetText("Greatness")
@@ -5632,7 +5642,8 @@ local function SuiteBuffWait()
     wowmock.clearAuras("player")
     local rule
     for _, r in ipairs(RotaCore.Profiles.presets.dk_unholy_morb_pve.lists.off) do if r.id == "uh_off_garg" then rule = r end end
-    Assert(rule and rule.code:find("alignWait", 1, true), "La regla de la Gargola pregunta alignWait")
+    Assert(rule and rule.code:find("alignWait", 1, true) and rule.code:find('wait("WAITBUFF"', 1, true),
+        "La regla de la Gargola pregunta alignWait y, mientras espera, muestra el buff (WAITBUFF)")
     BW:SetEnabled(false)
     _G.RotaCoreDB.charBuffWait = nil
     -- Editor > Esperar buffs: casilla, agregar de los buffs actuales y escribir la lista
