@@ -22,7 +22,8 @@ Además del HUD hay un botón **Pre-Pull** que muestra una vez la rotación de a
 solo el temporizador de pull de DBM) y Burst AUTO, que usa los cooldowns largos solo contra jefes. Todo lo que cambia
 lo que te sugiere está en el **editor de rotación**: las reglas, una casilla por cada habilidad de burst o situacional
 (Army of the Dead, Gárgola, pociones...), los glifos de tu build, pedir o no pociones, guantes de ingeniería o racial,
-aceptar buffs de maná o defensa (Water Shield, Seal of Wisdom, Aspect of the Viper) en lugar del de daño y esperar
+aceptar buffs de maná o defensa (Water Shield, Seal of Wisdom, Aspect of the Viper) en lugar del de daño, lightning
+weaving para el Chamán Mejora y esperar
 unos segundos el buff de un trinket antes de la Gárgola. Las Opciones quedan para el addon en sí (pantalla, build,
 modo AoE, Burst). Funciona con el cliente en inglés o en español.
 

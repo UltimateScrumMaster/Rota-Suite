@@ -81,7 +81,7 @@ Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
   Pre-Pull).
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
 - **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
-  guantes / racial, buffs equivalentes, glifos de la build y la rotación vieja (v1).
+  guantes / racial, buffs equivalentes, lightning weaving (Chamán Mejora), glifos de la build y la rotación vieja (v1).
 - **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
   correcto en su fila.
@@ -110,6 +110,12 @@ la racial antes de la Gárgola).
 defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
+
+**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (apagado por defecto). Marcado, con 3 o 4 cargas de
+Maelstrom Weapon el icono grande pide Lightning Bolt (Chain Lightning en AoE) solo cuando el casteo termina antes de
+tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
+golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
+la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 
 ### Esperar buffs
 

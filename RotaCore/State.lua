@@ -703,6 +703,46 @@ RotaCore.AoERange = RotaCore.AoERange or {
     DRUID       = 34368, -- ~8 yd (Balance: usar AoE manual)
 }
 
+-- Golpes blancos del jugador: cuando viene el proximo de cada mano (lightning weaving del Chaman Mejora: castear
+-- Lightning Bolt con 3-4 Maelstrom solo si termina antes del proximo golpe). El log de 3.3.5 no dice de que mano es
+-- el golpe: se le asigna a la mano que lo esperaba mas cerca.
+State.swing = { mh = 0, oh = 0, last = 0 }
+
+function State:OnPlayerSwing(now)
+    local sw = self.swing
+    local mhSpeed, ohSpeed = 0, nil
+    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
+    mhSpeed = mhSpeed or 0
+    if not ohSpeed or ohSpeed <= 0 then
+        sw.mh, sw.oh, sw.last = now + mhSpeed, 0, now
+        return
+    end
+    -- ataque extra (Windfury) justo despues de un golpe: las dos manos todavia lejos de golpear, no mueve el reloj
+    if sw.mh - now > 0.4 * mhSpeed and sw.oh - now > 0.4 * ohSpeed then return end
+    -- un golpe no llega antes de tiempo: es de la mano que ya debia golpear (la mas atrasada; sin dato = atrasada).
+    -- Si ninguna debia todavia (cambio de haste), de la que esperaba mas cerca.
+    local mhDue, ohDue = sw.mh <= now + 0.1, sw.oh <= now + 0.1
+    local isMain
+    if mhDue and ohDue then isMain = sw.mh <= sw.oh
+    elseif mhDue or ohDue then isMain = mhDue
+    else isMain = (sw.mh - now) <= (sw.oh - now) end
+    if isMain then sw.mh = now + mhSpeed else sw.oh = now + ohSpeed end
+    sw.last = now
+end
+
+--- Segundos hasta el proximo golpe blanco (cualquier mano). 0 si no se sabe (sin golpes recientes, fuera de rango
+-- o un golpe atrasado por un casteo): asi nada se castea "entre golpes" a ciegas.
+function State:SwingIn(now)
+    local sw = self.swing
+    if sw.last <= 0 then return 0 end
+    local mhSpeed = (_G.UnitAttackSpeed and _G.UnitAttackSpeed("player")) or 0
+    if now - sw.last > 2 * mhSpeed + 0.5 then return 0 end
+    local nextSwing = sw.mh
+    if sw.oh > 0 and sw.oh < nextSwing then nextSwing = sw.oh end
+    local left = nextSwing - now
+    return left > 0 and left or 0
+end
+
 function State:OnCombatLogEvent(...)
     local timestamp, subEvent, sourceGUID, _, sourceFlags, destGUID, destName, destFlags = ...
     if type(timestamp) == "string" and not subEvent then
@@ -732,6 +772,12 @@ function State:OnCombatLogEvent(...)
         if bit_band(sourceFlags, AFFILIATION_MINE) ~= 0 and bit_band(destFlags, REACTION_HOSTILE) ~= 0 then
             State.logDamagedGUIDs[destGUID] = now
         end
+    end
+
+    -- Golpes blancos propios (State:SwingIn)
+    if (subEvent == "SWING_DAMAGE" or subEvent == "SWING_MISSED") and sourceGUID and sourceGUID ~= "" then
+        local me = (_G.UnitGUID and _G.UnitGUID("player")) or stateData.playerGUID
+        if sourceGUID == me then State:OnPlayerSwing(now) end
     end
 
     -- Component 2: Enemies swinging at player (melee attackers)
@@ -1329,6 +1375,7 @@ function State:Update(now)
     stateData.tickCount = (stateData.tickCount or 0) + 1
     stateData.lastStateUpdate = stateData.now
     stateData.suggestedOff = nil
+    stateData.swingIn = State:SwingIn(stateData.now)
 
     local playerClass = nil
     if _G.UnitClass then

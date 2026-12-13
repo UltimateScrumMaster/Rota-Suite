@@ -92,8 +92,19 @@ function TabSettings:Init(parent)
         "Desmarcada (recomendado para hacer daño): siempre te pide el de daño.",
     })
 
+    self.weaveCb = Check(c, "Chamán Mejora: lightning weaving (Lightning Bolt con 3-4 Maelstrom entre golpes)",
+        function() return Settings().lightningWeave == true end,
+        function(v) Settings().lightningWeave = v end)
+    Below(self.weaveCb, self.equivCb)
+    Tooltip(self.weaveCb, "Lightning weaving", {
+        "Marcada: con 3 o 4 cargas de Maelstrom Weapon pide Lightning Bolt (Chain Lightning en AoE)",
+        "solo si el casteo termina antes de tu próximo golpe blanco, para no perderlo.",
+        "Con 5 cargas lo pide siempre, como antes. Gasta más maná.",
+        "Desmarcada: solo con 5 cargas.",
+    })
+
     -- Build activa: rotacion vieja y glifos
-    local hBuild = Header("Build activa", self.equivCb, -10)
+    local hBuild = Header("Build activa", self.weaveCb, -10)
     self.useV1Cb = Check(c, "Usar la rotación vieja (v1) en esta build",
         function()
             local id = ActiveMigratedId()
@@ -139,7 +150,7 @@ end
 --- Vuelve a leer todo (al mostrar la pestana o al cambiar de build)
 function TabSettings:Refresh()
     if not self.container then return end
-    for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.useV1Cb }) do
+    for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.weaveCb, self.useV1Cb }) do
         cb.Refresh()
     end
     local hasV1 = ActiveMigratedId() ~= nil

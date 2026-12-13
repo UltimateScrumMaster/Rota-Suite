@@ -271,6 +271,16 @@ function SafeEnv.burst()
     local s = S()
     return (s and s.burstMode ~= false) and true or false
 end
+--- segundos hasta tu proximo golpe blanco (cualquier mano); 0 si no se sabe (sin golpes recientes)
+function SafeEnv.swingIn()
+    local s = S()
+    return (s and s.swingIn) or 0
+end
+--- opcion "Lightning weaving" (Editar rotacion > Ajustes, apagada por defecto)
+function SafeEnv.weave()
+    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    return (st and st.lightningWeave == true) and true or false
+end
 function SafeEnv.combat()
     local s = S()
     return (s and s.inCombat == true) and true or false

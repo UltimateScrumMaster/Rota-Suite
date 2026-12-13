@@ -5519,6 +5519,77 @@ SuiteBurstAuto()
 
 -- Buffs equivalentes (Opciones: apagado por defecto = siempre pide el buff de dano)
 local function SuiteEquivBuffs()
+
+-- Lightning weaving (Chaman Mejora): reloj de golpes blancos y regla enh_weave
+local function SuiteWeave()
+    print("\n[Suite] Lightning weaving")
+    local State, st = RotaCore.State, RotaCore.State.data
+    local oldAS = _G.UnitAttackSpeed
+    local mhS, ohS = 2.6, nil
+    _G.UnitAttackSpeed = function() return mhS, ohS end
+    local sw = State.swing
+    sw.mh, sw.oh, sw.last = 0, 0, 0
+    Assert(State:SwingIn(100) == 0, "Golpes: sin golpes vistos, 0 (no castear entre golpes a ciegas)")
+    State:OnPlayerSwing(100)
+    Assert(math.abs(State:SwingIn(100.5) - 2.1) < 0.01, "Golpes, un arma: el proximo a velocidad del arma")
+    Assert(State:SwingIn(108) == 0, "Golpes: sin golpes hace rato (fuera de rango), 0")
+
+    -- doble arma 1.3 / 1.3, desfasadas 0.5 s
+    mhS, ohS = 1.3, 1.3
+    sw.mh, sw.oh, sw.last = 0, 0, 0
+    State:OnPlayerSwing(200)            -- mano principal
+    State:OnPlayerSwing(200.5)          -- mano izquierda (la principal ya espera a 201.3)
+    Assert(math.abs(sw.mh - 201.3) < 0.01 and math.abs(sw.oh - 201.8) < 0.01, "Golpes, doble arma: cada golpe a su mano")
+    Assert(math.abs(State:SwingIn(200.6) - 0.7) < 0.01, "Golpes, doble arma: el proximo de cualquier mano")
+    State:OnPlayerSwing(200.55)         -- Windfury: ataque extra
+    Assert(math.abs(sw.mh - 201.3) < 0.01 and math.abs(sw.oh - 201.8) < 0.01, "Golpes: un ataque extra no mueve el reloj")
+    State:OnPlayerSwing(201.4)          -- principal, 0.1 s tarde
+    State:OnPlayerSwing(202.4)          -- izquierda atrasada 0.6 s (por un casteo): igual se asigna
+    Assert(math.abs(sw.mh - 202.7) < 0.01 and math.abs(sw.oh - 203.7) < 0.01,
+        "Golpes: un golpe atrasado se asigna a la mano mas cercana")
+
+    -- La regla
+    local P = RotaCore.Profiles
+    local rule
+    for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave" }, spells = P.presets.sha_enhancement_pve.spells,
+        lists = { main = { rule }, off = {} } })
+    local oldHas, oldCombat = st.hasSpell, st.inCombat
+    st.hasSpell = function() return true end
+    st.isAoE, st.aoeMode, st.inCombat = false, false, true
+    st.sha = st.sha or {}
+    st.sha.maelstrom = 3
+    wowmock.setSpellCastTime("Lightning Bolt", 2500)   -- el juego sin descontar Maelstrom: 3 stacks = 1.0 s
+    local set = _G.RotaCoreDB.settings
+    st.swingIn = 1.3
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: apagado por defecto")
+    local opt = RotaEditor.TabSettings
+    opt.weaveCb:SetChecked(true); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
+    Assert(set.lightningWeave == true, "Weaving: la casilla de Ajustes guarda la opcion")
+    Assert(ev.evaluatorMain(st) == "LB", "Weaving: 3 Maelstrom y el casteo (1.0 s) termina antes del golpe (1.3 s)")
+    st.swingIn = 1.1
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: no alcanza con el margen: no castear (perderia el golpe)")
+    st.sha.maelstrom = 4                                  -- 0.5 s
+    Assert(ev.evaluatorMain(st) == "LB", "Weaving: con 4 Maelstrom el casteo es mas corto y entra")
+    wowmock.setSpellCastTime("Lightning Bolt", 500)       -- el juego ya descuenta el Maelstrom
+    st.swingIn = 0.9
+    Assert(ev.evaluatorMain(st) == "LB", "Weaving: si el juego ya descuenta el Maelstrom no lo descuenta dos veces")
+    st.swingIn = 0
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: sin reloj de golpes (0) no castea")
+    st.swingIn, st.sha.maelstrom = 0.9, 4
+    local oldGcd = st.gcdRemains
+    st.gcdRemains = 0.5
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: cuenta el GCD que falta (el casteo arranca despues)")
+    st.gcdRemains = oldGcd
+    st.sha.maelstrom, st.swingIn = 2, 5
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: con 2 Maelstrom no")
+    opt.weaveCb:SetChecked(false); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
+    wowmock.setSpellCastTime("Lightning Bolt", nil)
+    st.hasSpell, st.inCombat, st.swingIn = oldHas, oldCombat, 0
+    sw.mh, sw.oh, sw.last = 0, 0, 0
+    _G.UnitAttackSpeed = oldAS
+end
+SuiteWeave()
     print("\n[Suite] Buffs equivalentes")
     local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaEditor.TabSettings
     local function rule(preset, id)
