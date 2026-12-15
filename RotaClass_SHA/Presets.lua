@@ -192,6 +192,9 @@ if ready("SS") then return "SS" end
             R("enh_fs", "FS", "Flame Shock", [[
 if ready("ES") and sha.flameShock <= gcd() and known("FS") then return "FS" end
 ]]),
+            R("enh_es", "ES", "Earth Shock (antes que Magma y Lightning Shield, como wowsims)", [[
+if ready("ES") then return "ES" end
+]]),
             R("enh_magma", "MAGMA", "Magma Totem", [[
 if combat() and not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
 ]]),
@@ -200,9 +203,6 @@ if sha.lightningShield <= 0 and known("LS")
     and not (equivBuffs() and (sha.waterShield > 0 or myBuff("Earth Shield") > 0)) then
     return "LS"
 end
-]]),
-            R("enh_es", "ES", "Earth Shock", [[
-if ready("ES") then return "ES" end
 ]]),
             R("enh_fn", "FN", "Fire Nova", [[
 if sha.fireTotem and not sha.fireElemental and ready("FN") then return "FN" end

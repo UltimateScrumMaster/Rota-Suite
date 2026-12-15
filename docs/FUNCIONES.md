@@ -45,9 +45,9 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `debuffStacks("Nombre")` | stacks de un debuff tuyo |
 | `debuffAny("Nombre")` | segundos de un debuff de cualquiera (ej. Faerie Fire de otro druida) |
 | `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
-| `weave()` | el jugador prendió el lightning weaving del Chamán Mejora (Editar rotación > Ajustes; apagado por defecto) |
+| `weave()` | el jugador prendió el lightning weaving del Chamán Mejora (Editar rotación > Ajustes; prendido por defecto) |
 | `swingIn()` | segundos hasta tu próximo golpe blanco, de cualquier mano; 0 si no se sabe (sin golpes recientes o fuera de rango) |
-| `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Editar rotación > Ajustes; apagado por defecto) |
+| `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Editar rotación > Ajustes; prendido por defecto) |
 | `aoe()` | modo AoE activo |
 | `enemies()` | enemigos contados para el AoE |
 | `combat()` | en combate |

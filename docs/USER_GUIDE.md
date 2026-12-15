@@ -111,7 +111,7 @@ defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Se
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
 
-**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (apagado por defecto). Marcado, con 3 o 4 cargas de
+**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Marcado, con 3 o 4 cargas de
 Maelstrom Weapon el icono grande pide Lightning Bolt (Chain Lightning en AoE) solo cuando el casteo termina antes de
 tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a

@@ -276,10 +276,10 @@ function SafeEnv.swingIn()
     local s = S()
     return (s and s.swingIn) or 0
 end
---- opcion "Lightning weaving" (Editar rotacion > Ajustes, apagada por defecto)
+--- opcion "Lightning weaving" (Editar rotacion > Ajustes, prendida por defecto como en wowsims)
 function SafeEnv.weave()
     local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    return (st and st.lightningWeave == true) and true or false
+    return not (st and st.lightningWeave == false)
 end
 function SafeEnv.combat()
     local s = S()

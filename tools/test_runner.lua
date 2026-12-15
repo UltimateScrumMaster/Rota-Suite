@@ -5562,10 +5562,12 @@ local function SuiteWeave()
     wowmock.setSpellCastTime("Lightning Bolt", 2500)   -- el juego sin descontar Maelstrom: 3 stacks = 1.0 s
     local set = _G.RotaCoreDB.settings
     st.swingIn = 1.3
-    Assert(ev.evaluatorMain(st) == nil, "Weaving: apagado por defecto")
+    Assert(ev.evaluatorMain(st) == "LB", "Weaving: prendido por defecto")
     local opt = RotaEditor.TabSettings
+    opt.weaveCb:SetChecked(false); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
+    Assert(set.lightningWeave == false, "Weaving: la casilla de Ajustes guarda la opcion")
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: desmarcado no pide Lightning Bolt con 3 Maelstrom")
     opt.weaveCb:SetChecked(true); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
-    Assert(set.lightningWeave == true, "Weaving: la casilla de Ajustes guarda la opcion")
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: 3 Maelstrom y el casteo (1.0 s) termina antes del golpe (1.3 s)")
     st.swingIn = 1.1
     Assert(ev.evaluatorMain(st) == nil, "Weaving: no alcanza con el margen: no castear (perderia el golpe)")
@@ -5583,7 +5585,7 @@ local function SuiteWeave()
     st.gcdRemains = oldGcd
     st.sha.maelstrom, st.swingIn = 2, 5
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 2 Maelstrom no")
-    opt.weaveCb:SetChecked(false); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
+    set.lightningWeave = nil
     wowmock.setSpellCastTime("Lightning Bolt", nil)
     st.hasSpell, st.inCombat, st.swingIn = oldHas, oldCombat, 0
     sw.mh, sw.oh, sw.last = 0, 0, 0

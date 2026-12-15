@@ -93,7 +93,7 @@ function TabSettings:Init(parent)
     })
 
     self.weaveCb = Check(c, "Chamán Mejora: lightning weaving (Lightning Bolt con 3-4 Maelstrom entre golpes)",
-        function() return Settings().lightningWeave == true end,
+        function() return Settings().lightningWeave ~= false end,
         function(v) Settings().lightningWeave = v end)
     Below(self.weaveCb, self.equivCb)
     Tooltip(self.weaveCb, "Lightning weaving", {
