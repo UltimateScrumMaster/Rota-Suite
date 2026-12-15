@@ -276,6 +276,23 @@ function SafeEnv.swingIn()
     local s = S()
     return (s and s.swingIn) or 0
 end
+--- Latencia a sumar al margen (segundos); 0 si se apago "Compensar latencia" en Ajustes
+function SafeEnv.latency()
+    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    if st and st.weaveLatency == false then return 0 end
+    local s = S()
+    return (s and s.latency) or 0
+end
+--- Le dice a la barra de golpes cuanto tiempo hace falta para castear entre golpes (segundos)
+function SafeEnv.showWeave(need)
+    local s = S()
+    if s and type(need) == "number" then s.weaveNeed = need end
+end
+--- opcion "Doble Flametongue" del Chaman Mejora (Ajustes): Flametongue tambien en la mano principal
+function SafeEnv.doubleFT()
+    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    return (st and st.shaDoubleFT == true) and true or false
+end
 --- opcion "Lightning weaving" (Editar rotacion > Ajustes, prendida por defecto como en wowsims)
 function SafeEnv.weave()
     local st = _G.RotaCoreDB and _G.RotaCoreDB.settings

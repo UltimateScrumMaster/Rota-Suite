@@ -179,8 +179,10 @@ if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat
     local ct = castTime(spell)
     -- si el juego no descuenta el Maelstrom del tiempo de casteo (2.5 s / haste), descontarlo aca: 20% por stack
     if ct > 1.5 then ct = ct * (1 - 0.2 * m) end
+    local need = ct + var("weaveMargin", 0.3) + latency()
+    if ct > 0 then showWeave(need) end
     -- el casteo arranca cuando termina el GCD
-    if ct > 0 and gcd() + ct + var("weaveMargin", 0.3) < swingIn() then
+    if ct > 0 and gcd() + need < swingIn() then
         say("Lightning weaving: el casteo termina antes del proximo golpe")
         return spell
     end
@@ -215,8 +217,10 @@ return wait("SS")
 ]]),
         },
         off = {
-            R("enh_imbues", "WFW", "Fuera de combate: Windfury Weapon y Flametongue en la otra mano", [[
+            R("enh_imbues", "WFW", "Fuera de combate: Windfury Weapon (o Flametongue con doble Flametongue en Ajustes) y "
+                .. "Flametongue en la otra mano", [[
 if not combat() then
+    if not sha.mainImbue and doubleFT() and known("FTW") then return "FTW" end
     if not sha.mainImbue and known("WFW") then return "WFW" end
     if sha.dualWield and not sha.offImbue and known("FTW") then return "FTW" end
 end

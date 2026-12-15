@@ -46,6 +46,9 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `debuffAny("Nombre")` | segundos de un debuff de cualquiera (ej. Faerie Fire de otro druida) |
 | `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
 | `weave()` | el jugador prendió el lightning weaving del Chamán Mejora (Editar rotación > Ajustes; prendido por defecto) |
+| `latency()` | tu latencia en segundos (la del juego), para sumar al margen; 0 si se desmarcó "Sumar tu latencia" en Ajustes |
+| `showWeave(seg)` | le dice a la barra de golpes cuánto tarda el casteo (con margen); la regla de weaving del Chamán Mejora |
+| `doubleFT()` | el jugador marcó doble Flametongue del Chamán Mejora (Ajustes; desmarcado por defecto) |
 | `swingIn()` | segundos hasta tu próximo golpe blanco, de cualquier mano; 0 si no se sabe (sin golpes recientes o fuera de rango) |
 | `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Editar rotación > Ajustes; prendido por defecto) |
 | `aoe()` | modo AoE activo |

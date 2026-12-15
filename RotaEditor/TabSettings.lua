@@ -1,7 +1,8 @@
 -- RotaEditor/TabSettings.lua — Pestana "Ajustes": lo que cambia lo que sugiere la rotacion, fuera de las reglas
 --
 -- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, buffs equivalentes, glifos de la build y la
--- rotacion vieja (v1). Antes estaban en Opciones; Opciones quedo para el addon en si.
+-- rotacion vieja (v1), y Chaman Mejora (weaving, latencia, barra de golpes, doble Flametongue). Antes estaban en
+-- Opciones; Opciones quedo para el addon en si.
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
 local RotaCore = _G.RotaCore
@@ -92,19 +93,8 @@ function TabSettings:Init(parent)
         "Desmarcada (recomendado para hacer daño): siempre te pide el de daño.",
     })
 
-    self.weaveCb = Check(c, "Chamán Mejora: lightning weaving (Lightning Bolt con 3-4 Maelstrom entre golpes)",
-        function() return Settings().lightningWeave ~= false end,
-        function(v) Settings().lightningWeave = v end)
-    Below(self.weaveCb, self.equivCb)
-    Tooltip(self.weaveCb, "Lightning weaving", {
-        "Marcada: con 3 o 4 cargas de Maelstrom Weapon pide Lightning Bolt (Chain Lightning en AoE)",
-        "solo si el casteo termina antes de tu próximo golpe blanco, para no perderlo.",
-        "Con 5 cargas lo pide siempre, como antes. Gasta más maná.",
-        "Desmarcada: solo con 5 cargas.",
-    })
-
     -- Build activa: rotacion vieja y glifos
-    local hBuild = Header("Build activa", self.weaveCb, -10)
+    local hBuild = Header("Build activa", self.equivCb, -10)
     self.useV1Cb = Check(c, "Usar la rotación vieja (v1) en esta build",
         function()
             local id = ActiveMigratedId()
@@ -118,6 +108,47 @@ function TabSettings:Init(parent)
             RotaCore.Profiles:SetActiveProfile(id)
         end)
     Below(self.useV1Cb, hBuild, -4)
+
+    -- Chaman Mejora: columna de la derecha, al lado de "Build activa"
+    local hSha = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    hSha:SetFontObject(GameFontNormal)
+    hSha:SetText("|cFFFFFF00Chamán Mejora|r")
+    hSha:SetPoint("TOPLEFT", hBuild, "TOPLEFT", 380, 0)
+    self.weaveCb = Check(c, "Lightning weaving (3-4 Maelstrom entre golpes)",
+        function() return Settings().lightningWeave ~= false end,
+        function(v) Settings().lightningWeave = v end)
+    Below(self.weaveCb, hSha, -4)
+    Tooltip(self.weaveCb, "Lightning weaving", {
+        "Marcada: con 3 o 4 cargas de Maelstrom Weapon pide Lightning Bolt (Chain Lightning en AoE)",
+        "solo si el casteo termina antes de tu próximo golpe blanco, para no perderlo.",
+        "Con 5 cargas lo pide siempre, como antes. Gasta más maná.",
+        "Desmarcada: solo con 5 cargas.",
+    })
+    self.weaveLatCb = Check(c, "Sumar tu latencia al margen del weaving",
+        function() return Settings().weaveLatency ~= false end,
+        function(v) Settings().weaveLatency = v end)
+    Below(self.weaveLatCb, self.weaveCb)
+    Tooltip(self.weaveLatCb, "Latencia", {
+        "Marcada: al margen de 0.3 s le suma tu latencia (la del juego, en ms).",
+        "Pide menos weaves, pero los que pide te dan los tiempos.",
+    })
+    self.weaveBarCb = Check(c, "Barra de golpes en el icono grande",
+        function() return Settings().weaveBar ~= false end,
+        function(v) Settings().weaveBar = v end)
+    Below(self.weaveBarCb, self.weaveLatCb)
+    Tooltip(self.weaveBarCb, "Barra de golpes", {
+        "Abajo del icono grande, con 3-4 Maelstrom: cuánto falta para tu próximo golpe blanco.",
+        "La marca blanca es lo que tarda el casteo (con margen y latencia).",
+        "Verde: castear ya entra. Ámbar: espera el golpe y castea apenas pegue. Gris: no entra.",
+    })
+    self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",
+        function() return Settings().shaDoubleFT == true end,
+        function(v) Settings().shaDoubleFT = v end)
+    Below(self.doubleFtCb, self.weaveBarCb)
+    Tooltip(self.doubleFtCb, "Doble Flametongue", {
+        "Marcada: fuera de combate pide Flametongue Weapon en las dos armas, en vez de Windfury en la principal.",
+        "En Rebuffed el +25% de Flametongue va solo a Flametongue Attack.",
+    })
     self.glyphHeader = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     self.glyphHeader:SetFontObject(GameFontNormal)
     self.glyphHeader:SetText("Glifos que cambian esta rotación:")
@@ -150,7 +181,8 @@ end
 --- Vuelve a leer todo (al mostrar la pestana o al cambiar de build)
 function TabSettings:Refresh()
     if not self.container then return end
-    for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.weaveCb, self.useV1Cb }) do
+    for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.weaveCb,
+        self.weaveLatCb, self.weaveBarCb, self.doubleFtCb, self.useV1Cb }) do
         cb.Refresh()
     end
     local hasV1 = ActiveMigratedId() ~= nil

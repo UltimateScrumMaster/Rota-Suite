@@ -5592,6 +5592,96 @@ local function SuiteWeave()
     _G.UnitAttackSpeed = oldAS
 end
 SuiteWeave()
+
+-- Weaving: ventana despues del golpe, latencia, barra de golpes y doble Flametongue
+local function SuiteWeaveBar()
+    print("\n[Suite] Barra de golpes, latencia y doble Flametongue")
+    local State, st, UI = RotaCore.State, RotaCore.State.data, RotaCore.UI
+    local set = _G.RotaCoreDB.settings
+    local oldAS, oldNet = _G.UnitAttackSpeed, _G.GetNetStats
+    local mhS, ohS = 2.6, nil
+    _G.UnitAttackSpeed = function() return mhS, ohS end
+    local sw = State.swing
+
+    -- Ventana despues del proximo golpe
+    sw.mh, sw.oh, sw.last = 301, 0, 300
+    local w, g = State:SwingWindow(300)
+    Assert(math.abs(w - 1) < 0.01 and math.abs(g - 2.6) < 0.01, "Ventana, un arma: abre en el golpe y dura la velocidad")
+    mhS, ohS = 1.3, 1.3
+    sw.mh, sw.oh, sw.last = 301.3, 301.8, 300.5
+    w, g = State:SwingWindow(300.6)
+    Assert(math.abs(w - 0.7) < 0.01 and math.abs(g - 0.5) < 0.01, "Ventana, armas desfasadas: hasta el golpe de la otra")
+    sw.oh = 301.35
+    w, g = State:SwingWindow(300.6)
+    Assert(math.abs(w - 0.75) < 0.01 and math.abs(g - 1.25) < 0.01, "Ventana, armas juntas: despues de las dos")
+    sw.last = 0
+    w, g = State:SwingWindow(300.6)
+    Assert(w == 0 and g == 0, "Ventana: sin golpes vistos, 0")
+
+    -- Estado de la barra
+    local kind, frac, mark = UI.WeaveBarState(1.2, 1.3, 0.8, 0)
+    Assert(kind == "now" and math.abs(frac - 1.2 / 1.3) < 0.01 and math.abs(mark - 0.8 / 1.3) < 0.01,
+        "Barra: el casteo entra antes del golpe: verde")
+    Assert(UI.WeaveBarState(1.2, 1.3, 0.8, 0.5) == "next", "Barra: con el GCD que falta ya no entra: esperar el golpe")
+    Assert(UI.WeaveBarState(0.5, 1.3, 0.8, 0) == "next", "Barra: poco para el golpe: ambar, castear apenas pegue")
+    Assert(UI.WeaveBarState(0.5, 0.7, 0.8, 0) == "no", "Barra: la ventana siguiente es mas corta que el casteo: gris")
+
+    -- Latencia (GetNetStats, en ms)
+    _G.GetNetStats = function() return 0, 0, 250 end
+    Assert(math.abs(State:Latency(5000) - 0.25) < 0.001, "Latencia: la del juego en segundos")
+
+    -- La regla suma la latencia y le pasa a la barra lo que necesita
+    local P = RotaCore.Profiles
+    local rule, imbues
+    for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
+    for _, r in ipairs(P.presets.sha_enhancement_pve.lists.off) do if r.id == "enh_imbues" then imbues = r end end
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_lat" }, spells = P.presets.sha_enhancement_pve.spells,
+        lists = { main = { rule }, off = { imbues } } })
+    local oldHas, oldCombat, oldGcd = st.hasSpell, st.inCombat, st.gcdRemains
+    st.hasSpell = function() return true end
+    st.isAoE, st.aoeMode, st.inCombat, st.gcdRemains = false, false, true, 0
+    st.sha = st.sha or {}
+    st.sha.maelstrom = 4
+    wowmock.setSpellCastTime("Lightning Bolt", 500)
+    st.latency, st.swingIn, st.weaveNeed = 0.25, 1.0, 0
+    Assert(ev.evaluatorMain(st) == nil, "Weaving: con 0.25 s de latencia, 0.5 + 0.3 + 0.25 no entra en 1.0 s")
+    Assert(math.abs(st.weaveNeed - 1.05) < 0.01, "Weaving: le pasa a la barra casteo + margen + latencia")
+    set.weaveLatency = false
+    Assert(ev.evaluatorMain(st) == "LB", "Weaving: sin compensar latencia, 0.8 s entra")
+    set.weaveLatency = nil
+
+    -- La barra en el icono grande
+    if UI.weaveFill then
+        sw.mh, sw.oh, sw.last = 401.2, 401.25, 400
+        UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
+        local r, gg = UI.weaveFill:GetVertexColor()
+        Assert(UI.weaveFill:IsShown() and r < 0.5 and gg > 0.9, "Barra: se muestra en verde cuando el casteo entra")
+        set.weaveBar = false
+        UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
+        Assert(not UI.weaveFill:IsShown(), "Barra: se apaga desde Ajustes")
+        set.weaveBar = nil
+        UI:UpdateWeaveBar({ weaveNeed = 0, swingIn = 1.2, now = 400, gcdRemains = 0 })
+        Assert(not UI.weaveFill:IsShown(), "Barra: sin 3-4 Maelstrom no se muestra")
+    else
+        Assert(false, "Barra: el icono grande tiene la barra de golpes")
+    end
+
+    -- Doble Flametongue
+    st.inCombat = false
+    st.sha.mainImbue, st.sha.offImbue, st.sha.dualWield = false, true, true
+    Assert(ev.evaluatorOff(st) == "WFW", "Imbues: por defecto Windfury en la principal")
+    local opt = RotaEditor.TabSettings
+    opt.doubleFtCb:SetChecked(true); opt.doubleFtCb:GetScript("OnClick")(opt.doubleFtCb)
+    Assert(set.shaDoubleFT == true and ev.evaluatorOff(st) == "FTW", "Imbues: con doble Flametongue, Flametongue")
+    set.shaDoubleFT = nil
+
+    wowmock.setSpellCastTime("Lightning Bolt", nil)
+    st.hasSpell, st.inCombat, st.gcdRemains, st.swingIn, st.latency, st.weaveNeed = oldHas, oldCombat, oldGcd, 0, 0, 0
+    st.sha.mainImbue, st.sha.offImbue, st.sha.dualWield = nil, nil, nil
+    sw.mh, sw.oh, sw.last = 0, 0, 0
+    _G.UnitAttackSpeed, _G.GetNetStats = oldAS, oldNet
+end
+SuiteWeaveBar()
     print("\n[Suite] Buffs equivalentes")
     local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaEditor.TabSettings
     local function rule(preset, id)

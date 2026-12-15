@@ -22,6 +22,7 @@ RotaCore.UI = UI
 
 -- Default fallback texture (blank/transparent or question mark)
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+local WEAVE_BAR_W = 44  -- barra de golpes: ancho dentro del icono grande (48 menos 2 de borde por lado)
 
 --- Persists current HUD coordinates in RotaCoreDB
 function UI:SavePosition()
@@ -672,6 +673,27 @@ function UI:Init()
             preText:Hide()
             UI.preText = preText
         end
+        -- Barra de golpes (lightning weaving): abajo, adentro del icono grande. Ver UI:UpdateWeaveBar
+        if UI.mainIcon.frame.CreateTexture then
+            local f = UI.mainIcon.frame
+            local bg = f:CreateTexture(nil, "OVERLAY")
+            bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+            bg:SetVertexColor(0, 0, 0, 0.7)
+            bg:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 2, 2)
+            bg:SetWidth(WEAVE_BAR_W)
+            bg:SetHeight(6)
+            local fill = f:CreateTexture(nil, "OVERLAY")
+            fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+            fill:SetPoint("BOTTOMLEFT", bg, "BOTTOMLEFT", 0, 0)
+            fill:SetHeight(6)
+            local mark = f:CreateTexture(nil, "OVERLAY")
+            mark:SetTexture("Interface\\Buttons\\WHITE8X8")
+            mark:SetVertexColor(1, 1, 1, 1)
+            mark:SetWidth(2)
+            mark:SetHeight(8)
+            bg:Hide(); fill:Hide(); mark:Hide()
+            UI.weaveBg, UI.weaveFill, UI.weaveMark = bg, fill, mark
+        end
     end
 
     -- Off Icon (Off-GCD / Next Swing Action, 32x32)
@@ -1012,6 +1034,41 @@ end
 -- Zero table allocations in hot path.
 -- @param mainAction string|nil Action alias for GCD
 -- @param offAction string|nil Action alias for Off-GCD
+--- Estado de la barra de golpes: "now" = castear ya entra antes del golpe, "next" = esperar el golpe y castear
+-- apenas pegue, "no" = no entra; y que parte de la barra llenar y donde va la marca (0-1). Sin tablas: sin basura.
+function UI.WeaveBarState(swingIn, gap, need, gcd)
+    local full = gap > swingIn and gap or swingIn
+    if full <= 0 then return "no", 0, 0 end
+    local mark = need / full
+    if mark > 1 then mark = 1 end
+    local kind = "no"
+    if gcd + need < swingIn then kind = "now" elseif need < gap then kind = "next" end
+    return kind, swingIn / full, mark
+end
+
+--- Barra de golpes: cuanto falta para el proximo golpe blanco. La marca blanca es el tiempo que necesita el
+-- casteo (con margen y latencia): verde = castear ya entra; ambar = esperar el golpe y castear apenas pegue.
+function UI:UpdateWeaveBar(state)
+    local bg, fill, mark = UI.weaveBg, UI.weaveFill, UI.weaveMark
+    if not bg then return end
+    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    local need = state and state.weaveNeed or 0
+    local swingIn = state and state.swingIn or 0
+    if need <= 0 or swingIn <= 0 or (st and st.weaveBar == false) then
+        if UI.weaveShown then bg:Hide(); fill:Hide(); mark:Hide(); UI.weaveShown = false end
+        return
+    end
+    local _, gap = RotaCore.State:SwingWindow(state.now or 0)
+    local kind, frac, at = UI.WeaveBarState(swingIn, gap, need, state.gcdRemains or 0)
+    if kind == "now" then fill:SetVertexColor(0.2, 1, 0.2, 1)
+    elseif kind == "next" then fill:SetVertexColor(1, 0.6, 0, 1)
+    else fill:SetVertexColor(0.5, 0.5, 0.5, 1) end
+    fill:SetWidth(frac * WEAVE_BAR_W > 1 and frac * WEAVE_BAR_W or 1)
+    mark:ClearAllPoints()
+    mark:SetPoint("BOTTOM", bg, "BOTTOMLEFT", at * WEAVE_BAR_W, -1)
+    if not UI.weaveShown then bg:Show(); fill:Show(); mark:Show(); UI.weaveShown = true end
+end
+
 function UI:UpdateDisplay(mainAction, offAction)
     UI.currentMainAction = mainAction
     UI.currentOffAction = offAction
@@ -1041,6 +1098,7 @@ function UI:UpdateDisplay(mainAction, offAction)
 
     local isMainActionActive = (mainAction and mainAction ~= "WAIT" and mainAction ~= "")
     local state = RotaCore.State and RotaCore.State.data
+    UI:UpdateWeaveBar(state)
     local hasAttackableTarget = state and (state.hasTarget and state.targetCanAttack and not state.targetIsDead)
     local inCombat = state and state.inCombat
 
