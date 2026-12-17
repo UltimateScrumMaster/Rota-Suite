@@ -16,7 +16,7 @@ OnUpdate (20 veces por segundo)
 
 | Archivo | Qué hace |
 |---|---|
-| `RotaCore/State.lua` | estado por tick, conteo de enemigos (placas y registro de combate), providers de clase, reloj de golpes blancos del jugador (del registro de combate; el de 3.3.5 no dice la mano, se asigna a la que ya debía golpear) y la ventana después del próximo golpe (panel de golpes del weaving, en `UI.lua`) |
+| `RotaCore/State.lua` | estado por tick, conteo de enemigos (placas y registro de combate), providers de clase, reloj de golpes blancos del jugador (del registro de combate; el de 3.3.5 no dice la mano, se asigna a la que ya debía golpear) |
 | `RotaCore/Sandbox.lua` | entorno donde corren las reglas: funciones generales, funciones de clase (`AddHelper`), errores aislados (una regla que falla 3 veces se apaga) |
 | `RotaCore/Compiler.lua` | convierte un preset en las funciones que evalúan sus listas |
 | `RotaCore/Spells.lua` | catálogo alias -> hechizo, IDs del servidor y cambios manuales de ID; `ResolveRacial` apunta `RACIAL` a la racial del libro |

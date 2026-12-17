@@ -1,7 +1,7 @@
 -- RotaEditor/TabSettings.lua — Pestana "Ajustes": lo que cambia lo que sugiere la rotacion, fuera de las reglas
 --
 -- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, buffs equivalentes, glifos de la build y la
--- rotacion vieja (v1), Chaman Mejora (weaving, latencia, panel de golpes, doble Flametongue) y panel de DoTs. Antes en
+-- rotacion vieja (v1), Chaman Mejora (weaving, latencia, barras de weaving, doble Flametongue) y panel de DoTs. Antes en
 -- Opciones; Opciones quedo para el addon en si.
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
@@ -132,14 +132,14 @@ function TabSettings:Init(parent)
         "Marcada: al margen de 0.3 s le suma tu latencia (la del juego, en ms).",
         "Pide menos weaves, pero los que pide te dan los tiempos.",
     })
-    self.weaveBarCb = Check(c, "Panel de golpes (ventana para castear)",
+    self.weaveBarCb = Check(c, "Barras de tiempo para castear (weaving)",
         function() return Settings().weaveBar ~= false end,
         function(v) Settings().weaveBar = v end)
     Below(self.weaveBarCb, self.weaveLatCb)
-    Tooltip(self.weaveBarCb, "Panel de golpes", {
-        "Arriba de los iconos, en combate: el ciclo de tu arma principal (relleno gris), dónde va la otra",
-        "arma (marca verde, amarilla o roja), lo último para empezar Lightning Bolt (marca azul) y el fin",
-        "del GCD (sombra). Castea si las dos armas están antes de la marca azul. Como la WeakAura de weaving.",
+    Tooltip(self.weaveBarCb, "Barras de tiempo para castear", {
+        "Arriba de los iconos, cuando la rotación pide weave: una barra para Lightning Bolt y otra para Chain",
+        "Lightning que miden el tiempo que te queda para empezar el casteo sin cortar un golpe blanco.",
+        "Se llenan al abrirse la ventana y se vacían hasta cero. Vacía: ya no castees.",
     })
     self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",
         function() return Settings().shaDoubleFT == true end,

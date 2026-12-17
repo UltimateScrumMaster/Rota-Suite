@@ -22,12 +22,7 @@ RotaCore.UI = UI
 
 -- Default fallback texture (blank/transparent or question mark)
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
-local WEAVE_W = 180   -- panel de golpes (lightning weaving): ancho de las barras
--- Textos del panel, armados una vez (sin basura por tick): [decimas] = "Castea ya: tienes 0.6 s"
-local WEAVE_NOW = {}
-for i = 0, 99 do WEAVE_NOW[i] = string.format("|cFF33FF33Castea ya: tienes %.1f s|r", i / 10) end
-local WEAVE_NEXT = "|cFFFFA500Espera el golpe y castea apenas pegue|r"
-local WEAVE_NO = "|cFF888888No entra entre golpes: no castees|r"
+local WEAVE_W = 180   -- paneles de weaving y de DoTs: ancho de las barras
 local DOT_SPAN = 6      -- panel de DoTs: segundos que muestra la barra antes del momento de castear
 local DOT_IN = {}       -- [decimas] = "castea en 1.2 s"
 for i = 0, 99 do DOT_IN[i] = string.format("|cFFFFA500castea en %.1f s|r", i / 10) end
@@ -705,54 +700,34 @@ function UI:Init()
         end
     end
 
-    -- Panel de golpes (lightning weaving), arriba del HUD, como la WeakAura "Swingtimer cast weaving indicator":
-    -- una barra = el ciclo de la mano principal. Relleno gris = donde va la principal; marca de color = donde va la
-    -- izquierda (verde juntas, amarilla desfasadas < 0.5 s, roja sueltas); marca azul con el icono = lo ultimo que
-    -- puedes empezar el casteo sin cortar un golpe; sombra blanca = donde termina el GCD. Ver UI:UpdateWeaveBar
+    -- Panel de weaving, arriba del HUD: una barra por hechizo (Lightning Bolt arriba, Chain Lightning abajo) que mide
+    -- el tiempo que te queda para empezar el casteo sin cortar un golpe blanco. Se llena al abrirse la ventana y se
+    -- vacia hasta cero; vacia = ya no castees. Escala: un ciclo del arma principal. Ver UI:UpdateWeaveBar
     local wp = _G.CreateFrame("Frame", "RotaCoreWeavePanel", hud)
-    wp:SetSize(WEAVE_W, 46)
+    wp:SetSize(WEAVE_W + 18, 34)
     wp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
     if wp.CreateTexture then
-        local function Tex(layer, r, g, b, a)
-            local t = wp:CreateTexture(nil, layer)
-            t:SetTexture("Interface\\Buttons\\WHITE8X8")
-            t:SetVertexColor(r, g, b, a)
-            return t
+        local function Row(y, r, g, b)
+            local ic = wp:CreateTexture(nil, "ARTWORK")
+            ic:SetWidth(16)
+            ic:SetHeight(16)
+            ic:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, y)
+            local bg = wp:CreateTexture(nil, "BACKGROUND")
+            bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+            bg:SetVertexColor(0, 0, 0, 0.75)
+            bg:SetPoint("TOPLEFT", ic, "TOPRIGHT", 2, 0)
+            bg:SetWidth(WEAVE_W)
+            bg:SetHeight(16)
+            local fill = wp:CreateTexture(nil, "ARTWORK")
+            fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+            fill:SetVertexColor(r, g, b, 1)
+            fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
+            fill:SetHeight(16)
+            fill:Hide()
+            return { icon = ic, bg = bg, fill = fill }
         end
-        local bg = Tex("BACKGROUND", 0, 0, 0, 0.75)
-        bg:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, -16)
-        bg:SetWidth(WEAVE_W)
-        bg:SetHeight(16)
-        local fill = Tex("BORDER", 0.75, 0.75, 0.75, 0.9)
-        fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
-        fill:SetHeight(16)
-        local gcd = Tex("ARTWORK", 1, 1, 1, 0.25)
-        gcd:SetHeight(16)
-        local oh = Tex("OVERLAY", 1, 1, 0, 1)
-        oh:SetWidth(2)
-        oh:SetHeight(16)
-        local tick = Tex("OVERLAY", 0.2, 0.6, 1, 1)
-        tick:SetWidth(3)
-        tick:SetHeight(22)
-        local icon = wp:CreateTexture(nil, "OVERLAY")
-        icon:SetWidth(14)
-        icon:SetHeight(14)
-        icon:SetPoint("BOTTOM", tick, "TOP", 0, 0)
-        local speed
-        if wp.CreateFontString then
-            speed = wp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            speed:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
-            speed:SetPoint("CENTER", bg, "CENTER", 0, 0)
-            speed:SetText("")
-        end
-        UI.weaveBar = { bg = bg, fill = fill, gcd = gcd, oh = oh, tick = tick, icon = icon, speed = speed }
-    end
-    if wp.CreateFontString then
-        local txt = wp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        txt:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
-        txt:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, -35)
-        txt:SetText("")
-        UI.weaveText = txt
+        UI.weaveLB = Row(0, 0.2, 1, 0.2)
+        UI.weaveCL = Row(-18, 0.7, 0.4, 1)
     end
     wp:Hide()
     UI.weavePanel = wp
@@ -1117,96 +1092,40 @@ function UI:GetSpecFallbackSpell()
     return nil
 end
 
---- Updates HUD textures based on current action aliases.
--- Zero table allocations in hot path.
--- @param mainAction string|nil Action alias for GCD
--- @param offAction string|nil Action alias for Off-GCD
---- Ventana para castear entre golpes: "now" = castear ya entra (y cuantos segundos quedan para empezar), "next" =
--- esperar el golpe y castear apenas pegue, "no" = tampoco entra despues del golpe
-function UI.WeaveWindow(swingIn, gap, need, gcd)
-    local left = swingIn - need - gcd
-    if left > 0 then return "now", left end
-    if need < gap then return "next", 0 end
-    return "no", 0
+local function WeaveRow(row, left, scale)
+    if left > 0 then
+        local w = left / scale
+        if w > 1 then w = 1 end
+        row.fill:SetWidth(w * WEAVE_W > 1 and w * WEAVE_W or 1)
+        row.fill:Show()
+    else
+        row.fill:Hide()
+    end
 end
 
---- Posiciones del panel de golpes (0-1 sobre el ciclo de la principal): principal, izquierda (nil si no hay o falta
--- mas de un ciclo), marca del casteo y fin del GCD. Sin tablas: sin basura.
-local function CycleAt(secs, speed)
-    local x = 1 - secs / speed
-    if x < 0 then return 0 elseif x > 1 then return 1 end
-    return x
-end
-function UI.WeavePositions(mhIn, ohIn, mhSpeed, need, gcd)
-    local mh = CycleAt(mhIn, mhSpeed)
-    local oh = (ohIn and ohIn > 0 and ohIn <= mhSpeed) and CycleAt(ohIn, mhSpeed) or nil
-    local g = mh + gcd / mhSpeed
-    if g > 1 then g = 1 end
-    return mh, oh, CycleAt(need, mhSpeed), g
-end
-
---- Panel de golpes: ver el comentario en UI:Init. Abajo dice cuanto tiempo te queda para empezar el casteo.
+--- Panel de weaving: ver el comentario en UI:Init. Se ve cuando la rotacion ya pide weave (weaveMin stacks).
 function UI:UpdateWeaveBar(state)
     local wp = UI.weavePanel
     if not wp then return end
     local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    local need = state and state.weaveNeed or 0
     local swingIn = state and state.swingIn or 0
-    local mhSpeed, ohSpeed = 0, nil
-    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
-    if need <= 0 or swingIn <= 0 or not mhSpeed or mhSpeed <= 0 or (st and st.weaveBar == false) then
+    local mhSpeed = _G.UnitAttackSpeed and _G.UnitAttackSpeed("player") or 0
+    if not (state and state.weaveArmed) or swingIn <= 0 or not mhSpeed or mhSpeed <= 0
+        or (st and st.weaveBar == false) then
         if UI.weaveShown then wp:Hide(); UI.weaveShown = false end
         return
     end
-    local now = state.now or 0
-    local sw = RotaCore.State.swing
     local gcdLeft = state.gcdRemains or 0
-    local bar = UI.weaveBar
-    if bar then
-        local ohIn = (ohSpeed and ohSpeed > 0 and sw.oh > 0) and (sw.oh - now) or nil
-        local mhIn = sw.mh - now
-        local mh, oh, tick, g = UI.WeavePositions(mhIn, ohIn, mhSpeed, need, gcdLeft)
-        bar.fill:SetWidth(mh * WEAVE_W > 1 and mh * WEAVE_W or 1)
-        -- al medio, el swing time (velocidad de la principal con haste), como la WeakAura
-        local tenths = math.floor(mhSpeed * 10 + 0.5)
-        if bar.speed and tenths ~= UI.weaveSpeedKey then
-            UI.weaveSpeedKey = tenths
-            bar.speed:SetText(WaitLabel(tenths / 10))
-        end
-        if oh then
-            local d = mhIn - ohIn
-            if d < 0 then d = -d end
-            if d < 0.1 then bar.oh:SetVertexColor(0.2, 1, 0.2, 1)
-            elseif d < 0.5 then bar.oh:SetVertexColor(1, 1, 0, 1)
-            else bar.oh:SetVertexColor(1, 0.2, 0.2, 1) end
-            bar.oh:ClearAllPoints()
-            bar.oh:SetPoint("TOP", bar.bg, "TOPLEFT", oh * WEAVE_W, 0)
-            bar.oh:Show()
-        else
-            bar.oh:Hide()
-        end
-        bar.tick:ClearAllPoints()
-        bar.tick:SetPoint("TOP", bar.bg, "TOPLEFT", tick * WEAVE_W, 3)
-        if gcdLeft > 0 and g > mh then
-            bar.gcd:ClearAllPoints()
-            bar.gcd:SetPoint("TOPLEFT", bar.bg, "TOPLEFT", mh * WEAVE_W, 0)
-            bar.gcd:SetWidth((g - mh) * WEAVE_W)
-            bar.gcd:Show()
-        else
-            bar.gcd:Hide()
-        end
+    if UI.weaveLB then
         if not UI.weaveIconSet and RotaCore.Spells then
             local _, _, ic = RotaCore.Spells:GetInfo("LB")
-            if ic then bar.icon:SetTexture(ic); UI.weaveIconSet = true end
+            local _, _, icCL = RotaCore.Spells:GetInfo("CL")
+            if ic then UI.weaveLB.icon:SetTexture(ic); UI.weaveIconSet = true end
+            if icCL then UI.weaveCL.icon:SetTexture(icCL) end
         end
-    end
-    local _, gap = RotaCore.State:SwingWindow(now)
-    local kind, left = UI.WeaveWindow(swingIn, gap, need, gcdLeft)
-    local key = kind == "now" and math.floor(left * 10 + 0.001) or (kind == "next" and -1 or -2)
-    if key > 99 then key = 99 end
-    if UI.weaveText and key ~= UI.weaveTextKey then
-        UI.weaveTextKey = key
-        UI.weaveText:SetText(key >= 0 and WEAVE_NOW[key] or (key == -1 and WEAVE_NEXT or WEAVE_NO))
+        WeaveRow(UI.weaveLB, swingIn - (state.weaveNeedLB or 0) - gcdLeft, mhSpeed)
+        local needCL = state.weaveNeedCL or 0
+        WeaveRow(UI.weaveCL, needCL > 0 and (swingIn - needCL - gcdLeft) or 0, mhSpeed)
     end
     if not UI.weaveShown then wp:Show(); UI.weaveShown = true end
 end
@@ -1263,6 +1182,10 @@ function UI:UpdateDotPanel(state)
     elseif not any and UI.dotShown then dp:Hide(); UI.dotShown = false end
 end
 
+--- Updates HUD textures based on current action aliases.
+-- Zero table allocations in hot path.
+-- @param mainAction string|nil Action alias for GCD
+-- @param offAction string|nil Action alias for Off-GCD
 function UI:UpdateDisplay(mainAction, offAction)
     UI.currentMainAction = mainAction
     UI.currentOffAction = offAction

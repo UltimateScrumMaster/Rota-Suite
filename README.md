@@ -23,7 +23,7 @@ solo el temporizador de pull de DBM) y Burst AUTO, que usa los cooldowns largos 
 lo que te sugiere está en el **editor de rotación**: las reglas, una casilla por cada habilidad de burst o situacional
 (Army of the Dead, Gárgola, pociones...), los glifos de tu build, pedir o no pociones, guantes de ingeniería o racial,
 aceptar buffs de maná o defensa (Water Shield, Seal of Wisdom, Aspect of the Viper) en lugar del de daño, lightning
-weaving (con panel de golpes y latencia) y doble Flametongue para el Chamán Mejora, panel de DoTs para Brujo y Sacerdote Sombras y esperar
+weaving (con barras del tiempo para castear y latencia) y doble Flametongue para el Chamán Mejora, panel de DoTs para Brujo y Sacerdote Sombras y esperar
 unos segundos el buff de un trinket antes de la Gárgola. Las Opciones quedan para el addon en sí (pantalla, build,
 modo AoE, Burst). Funciona con el cliente en inglés o en español.
 

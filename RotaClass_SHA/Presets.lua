@@ -167,7 +167,10 @@ end
 ]]),
             R("enh_maelstrom", "LB", "Maelstrom Weapon lleno: Lightning Bolt (Chain Lightning en AoE)", [[
 if sha.maelstrom >= var("maelstromMin", 5) then
-    if weave() then showWeave(var("weaveMargin", 0.3) + latency()) end   -- instantaneo: el panel sigue visible
+    if weave() then   -- instantaneo: el panel sigue visible, sin barra de reaccion
+        local extra = var("weaveMargin", 0.3) + latency()
+        showWeave(extra, false, extra, extra)
+    end
     if aoe() and ready("CL") then return "CL" end
     return "LB"
 end
@@ -176,16 +179,21 @@ end
                 .. "del proximo golpe blanco", [[
 local m = sha.maelstrom
 if weave() and m < var("maelstromMin", 5) and combat() then
-    local spell = (aoe() and ready("CL")) and "CL" or "LB"
-    local ct = castTime(spell)
-    -- si el juego no descuenta el Maelstrom del tiempo de casteo (2.5 s / haste), descontarlo aca: 20% por stack
-    if ct > 1.5 then ct = ct * (1 - 0.2 * m) end
-    local need = ct + var("weaveMargin", 0.3) + latency()
-    if ct > 0 then showWeave(need) end   -- el panel de golpes se ve con cualquier stack, como la WeakAura
-    -- el casteo arranca cuando termina el GCD; se pide desde weaveMin stacks
-    if ct > 0 and m >= var("weaveMin", 3) and gcd() + need < swingIn() then
+    local ctLB, ctCL = castTime("LB"), castTime("CL")
+    -- si el juego no descuenta el Maelstrom del tiempo de casteo (base / haste), descontarlo aca: 20% por stack.
+    -- Descontado con 2+ stacks queda en <= 60% de la base; sin descontar, >= 66% (hasta 50% de haste)
+    if m >= 2 and ctLB > 1.55 then ctLB = ctLB * (1 - 0.2 * m) end
+    if m >= 2 and ctCL > 1.24 then ctCL = ctCL * (1 - 0.2 * m) end
+    local useCL = aoe() and ready("CL")
+    local ct = useCL and ctCL or ctLB
+    local extra = var("weaveMargin", 0.3) + latency()
+    local armed = m >= var("weaveMin", 3)
+    -- el panel de weaving (tiempo que queda para empezar el casteo) se ve desde weaveMin
+    if ct > 0 then showWeave(ct + extra, armed, ctLB > 0 and ctLB + extra or 0, ctCL > 0 and ctCL + extra or 0) end
+    -- el casteo arranca cuando termina el GCD
+    if ct > 0 and armed and gcd() + ct + extra < swingIn() then
         say("Lightning weaving: el casteo termina antes del proximo golpe")
-        return spell
+        return useCL and "CL" or "LB"
     end
 end
 ]]),

@@ -47,7 +47,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
 | `weave()` | el jugador prendió el lightning weaving del Chamán Mejora (Editar rotación > Ajustes; prendido por defecto) |
 | `latency()` | tu latencia en segundos (la del juego), para sumar al margen; 0 si se desmarcó "Sumar tu latencia" en Ajustes |
-| `showWeave(seg)` | le dice al panel de golpes cuánto tarda el casteo (con margen); la regla de weaving del Chamán Mejora |
+| `showWeave(seg, pide, lb, cl)` | le pasa al panel de weaving lo que tarda el casteo (con margen y latencia): el pedido, si ya se pide weave, y los de Lightning Bolt y Chain Lightning |
 | `wl.immolate` (Brujo) | lo que le queda a tu Immolate; la regla lo renueva cuando le queda el casteo (`castTime("IMM")`) más el GCD, sin cortar el último tick |
 | `doubleFT()` | el jugador marcó doble Flametongue del Chamán Mejora (Ajustes; desmarcado por defecto) |
 | `swingIn()` | segundos hasta tu próximo golpe blanco, de cualquier mano; 0 si no se sabe (sin golpes recientes o fuera de rango) |

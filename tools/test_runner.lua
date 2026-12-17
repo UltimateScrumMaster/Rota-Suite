@@ -5593,7 +5593,7 @@ local function SuiteWeave()
 end
 SuiteWeave()
 
--- Weaving: ventana despues del golpe, latencia, panel de golpes y doble Flametongue
+-- Weaving: latencia, panel de weaving (tiempo para empezar el casteo) y doble Flametongue
 local function SuiteWeaveBar()
     print("\n[Suite] Barra de golpes, latencia y doble Flametongue")
     local State, st, UI = RotaCore.State, RotaCore.State.data, RotaCore.UI
@@ -5602,28 +5602,6 @@ local function SuiteWeaveBar()
     local mhS, ohS = 2.6, nil
     _G.UnitAttackSpeed = function() return mhS, ohS end
     local sw = State.swing
-
-    -- Ventana despues del proximo golpe
-    sw.mh, sw.oh, sw.last = 301, 0, 300
-    local w, g = State:SwingWindow(300)
-    Assert(math.abs(w - 1) < 0.01 and math.abs(g - 2.6) < 0.01, "Ventana, un arma: abre en el golpe y dura la velocidad")
-    mhS, ohS = 1.3, 1.3
-    sw.mh, sw.oh, sw.last = 301.3, 301.8, 300.5
-    w, g = State:SwingWindow(300.6)
-    Assert(math.abs(w - 0.7) < 0.01 and math.abs(g - 0.5) < 0.01, "Ventana, armas desfasadas: hasta el golpe de la otra")
-    sw.oh = 301.35
-    w, g = State:SwingWindow(300.6)
-    Assert(math.abs(w - 0.75) < 0.01 and math.abs(g - 1.25) < 0.01, "Ventana, armas juntas: despues de las dos")
-    sw.last = 0
-    w, g = State:SwingWindow(300.6)
-    Assert(w == 0 and g == 0, "Ventana: sin golpes vistos, 0")
-
-    -- Ventana para castear
-    local kind, left = UI.WeaveWindow(1.2, 1.3, 0.8, 0)
-    Assert(kind == "now" and math.abs(left - 0.4) < 0.01, "Ventana: el casteo entra: quedan 0.4 s para empezarlo")
-    Assert(UI.WeaveWindow(1.2, 1.3, 0.8, 0.5) == "next", "Ventana: con el GCD que falta ya no entra: esperar el golpe")
-    Assert(UI.WeaveWindow(0.5, 1.3, 0.8, 0) == "next", "Ventana: poco para el golpe: castear apenas pegue")
-    Assert(UI.WeaveWindow(0.5, 0.7, 0.8, 0) == "no", "Ventana: la siguiente es mas corta que el casteo: no castear")
 
     -- Latencia (GetNetStats, en ms)
     _G.GetNetStats = function() return 0, 0, 250 end
@@ -5644,46 +5622,45 @@ local function SuiteWeaveBar()
     wowmock.setSpellCastTime("Lightning Bolt", 500)
     st.latency, st.swingIn, st.weaveNeed = 0.25, 1.0, 0
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 0.25 s de latencia, 0.5 + 0.3 + 0.25 no entra en 1.0 s")
-    Assert(math.abs(st.weaveNeed - 1.05) < 0.01, "Weaving: le pasa a la barra casteo + margen + latencia")
+    Assert(math.abs(st.weaveNeed - 1.05) < 0.01 and st.weaveArmed and math.abs(st.weaveNeedLB - 1.05) < 0.01,
+        "Weaving: le pasa al panel casteo + margen + latencia")
     set.weaveLatency = false
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: sin compensar latencia, 0.8 s entra")
     set.weaveLatency = nil
 
-    -- El panel de golpes
+    -- El panel de weaving: el tiempo que te queda para empezar el casteo
     if UI.weavePanel then
         mhS, ohS = 1.3, 1.3
-        sw.mh, sw.oh, sw.last = 401.2, 401.25, 400
-        UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
-        Assert(UI.weavePanel:IsShown() and UI.weaveBar.oh:IsShown(), "Panel: se ve, con la marca de la otra mano")
-        local ro, go = UI.weaveBar.oh:GetVertexColor()
-        Assert(ro < 0.5 and go > 0.9, "Panel: armas juntas (0.05 s): marca de la otra mano en verde")
-        Assert(math.abs(UI.weaveBar.fill.width - (1 - 1.2 / 1.3) * 180) < 0.5, "Panel: el relleno es la mano principal")
-        Assert(UI.weaveBar.speed.text == "1.3", "Panel: al medio, el swing time de la principal")
-        local mh, oh, tick, gEnd = UI.WeavePositions(1.2, 1.25, 1.3, 0.8, 0.5)
-        Assert(math.abs(tick - (1 - 0.8 / 1.3)) < 0.01 and oh < mh and math.abs(gEnd - (mh + 0.5 / 1.3)) < 0.01,
-            "Panel: la marca del casteo es lo ultimo para empezar; la sombra, el fin del GCD")
-        Assert(select(2, UI.WeavePositions(1.0, 2.0, 1.3, 0.8, 0)) == nil, "Panel: la otra mano a mas de un ciclo no se marca")
-        Assert(UI.weaveText.text and UI.weaveText.text:find("tienes 0.4 s", 1, true),
-            "Panel: dice cuanto queda para empezar el casteo")
-        UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 0.5, now = 400.7, gcdRemains = 0 })
-        Assert(UI.weaveText.text:find("Espera el golpe", 1, true), "Panel: ya no entra: esperar el golpe")
-        local gs = { weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 }
+        local gs = { weaveArmed = true, weaveNeedLB = 0.8, weaveNeedCL = 0.6, swingIn = 1.2, now = 400, gcdRemains = 0 }
         UI:UpdateWeaveBar(gs)
+        Assert(UI.weavePanel:IsShown() and UI.weaveLB.fill:IsShown() and UI.weaveCL.fill:IsShown(),
+            "Panel: con weave, una barra para Lightning Bolt y otra para Chain Lightning")
+        Assert(math.abs(UI.weaveLB.fill.width - 0.4 / 1.3 * 180) < 0.5,
+            "Panel: la barra de Lightning Bolt mide los 0.4 s que quedan para empezar el casteo")
+        Assert(math.abs(UI.weaveCL.fill.width - 0.6 / 1.3 * 180) < 0.5, "Panel: Chain Lightning, mas corto, tiene 0.6 s")
+        gs.gcdRemains = 0.3
+        UI:UpdateWeaveBar(gs)
+        Assert(math.abs(UI.weaveLB.fill.width - 0.1 / 1.3 * 180) < 0.5, "Panel: el GCD que falta se descuenta")
+        gs.swingIn, gs.gcdRemains = 0.7, 0
+        UI:UpdateWeaveBar(gs)
+        Assert(not UI.weaveLB.fill:IsShown() and UI.weaveCL.fill:IsShown(),
+            "Panel: sin tiempo para Lightning Bolt la barra queda vacia; Chain Lightning todavia entra")
         collectgarbage("collect"); collectgarbage("stop")
         local m0 = collectgarbage("count")
-        for i = 1, 500 do gs.swingIn = 1.2 - (i % 12) / 10; gs.now = 400 + (i % 12) / 10; UI:UpdateWeaveBar(gs) end
+        for i = 1, 500 do gs.swingIn = 1.2 - (i % 12) / 10; UI:UpdateWeaveBar(gs) end
         local dm = collectgarbage("count") - m0
         collectgarbage("restart")
         Assert(dm <= 0.0001, "Panel: no crea basura por tick")
+        gs.swingIn = 1.2
         set.weaveBar = false
-        UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
+        UI:UpdateWeaveBar(gs)
         Assert(not UI.weavePanel:IsShown(), "Panel: se apaga desde Ajustes")
         set.weaveBar = nil
-        UI:UpdateWeaveBar({ weaveNeed = 0, swingIn = 1.2, now = 400, gcdRemains = 0 })
-        Assert(not UI.weavePanel:IsShown(), "Panel: sin 3-4 Maelstrom no se muestra")
-        UI.weaveTextKey = nil
+        gs.weaveArmed = false
+        UI:UpdateWeaveBar(gs)
+        Assert(not UI.weavePanel:IsShown(), "Panel: si la rotacion no pide weave (menos de 3 Maelstrom), no se ve")
     else
-        Assert(false, "Panel: el HUD tiene el panel de golpes")
+        Assert(false, "Panel: el HUD tiene el panel de weaving")
     end
 
     -- Doble Flametongue

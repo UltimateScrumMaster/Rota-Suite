@@ -743,29 +743,6 @@ function State:SwingIn(now)
     return left > 0 and left or 0
 end
 
---- Ventana para castear despues del proximo golpe: segundos hasta que se abre y cuanto dura (0, 0 si no se sabe).
--- Con dos armas casi juntas (< 0.15 s) la ventana arranca despues de las dos.
-function State:SwingWindow(now)
-    local sw = self.swing
-    if self:SwingIn(now) <= 0 then return 0, 0 end
-    local mhSpeed, ohSpeed = 0, nil
-    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
-    mhSpeed = mhSpeed or 0
-    if sw.oh <= 0 or not ohSpeed or ohSpeed <= 0 then return sw.mh - now, mhSpeed end
-    local t1, s1, t2, s2 = sw.mh, mhSpeed, sw.oh, ohSpeed
-    if t2 < t1 then t1, s1, t2, s2 = t2, s2, t1, s1 end
-    local open, close
-    if t2 - t1 < 0.15 then
-        open, close = t2, t1 + s1
-        if t2 + s2 < close then close = t2 + s2 end
-    else
-        open, close = t1, t2
-        if t1 + s1 < close then close = t1 + s1 end
-    end
-    if open < now then open = now end
-    return open - now, close > open and close - open or 0
-end
-
 --- Latencia del juego en segundos (GetNetStats), leida cada 2 s
 local latencyAt, latencySec = -10, 0
 function State:Latency(now)
@@ -1420,7 +1397,7 @@ function State:Update(now)
     stateData.suggestedOff = nil
     stateData.swingIn = State:SwingIn(stateData.now)
     stateData.latency = State:Latency(stateData.now)
-    stateData.weaveNeed = 0   -- lo pone la regla de weaving (showWeave) para el panel de golpes
+    stateData.weaveNeed, stateData.weaveArmed = 0, false   -- los pone la regla de weaving (showWeave) para el panel
     stateData.dotAlias1, stateData.dotAlias2 = nil, nil   -- los pone el modulo de clase (State:ShowDot)
 
     local playerClass = nil

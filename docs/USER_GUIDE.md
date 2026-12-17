@@ -81,7 +81,7 @@ Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
   Pre-Pull).
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
 - **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
-  guantes / racial, buffs equivalentes, lightning weaving, latencia, panel de golpes y doble Flametongue
+  guantes / racial, buffs equivalentes, lightning weaving, latencia, barras de weaving y doble Flametongue
   (Chamán Mejora), panel de DoTs (Brujo y Sacerdote Sombras), glifos de la build y la rotación vieja (v1).
 - **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
@@ -118,16 +118,10 @@ tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
 la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 
-En combate aparece un **panel de golpes** arriba de los iconos, como la WeakAura "Swingtimer cast weaving
-indicator": una barra que es el ciclo de tu arma principal. El **relleno gris** avanza hasta tu golpe; la **marca de
-color** es dónde va la otra arma (verde: golpean juntas; amarilla: desfasadas menos de 0.5 s; roja: sueltas); la
-**marca azul con el icono de Lightning Bolt** es lo último que puedes empezar el casteo (con margen y tu latencia);
-la **sombra blanca** muestra dónde termina el GCD; el **número del medio** es el swing time (la velocidad de tu
-arma principal, con haste). Es seguro castear si el relleno y la marca de la otra arma están
-antes de la marca azul. Abajo dice qué hacer:
-**"Castea ya: tienes 0.6 s"** (el tiempo que te queda para empezar), **"Espera el golpe y castea apenas pegue"** o
-**"No entra entre golpes"**. Al margen de 0.3 s se le suma tu latencia (la del juego). Las dos cosas se apagan en
-Ajustes.
+Cuando la rotación pide weave aparecen **dos barras** arriba de los iconos: Lightning Bolt arriba y Chain Lightning
+abajo, cada una con su icono. Miden **el tiempo que te queda para empezar el casteo** sin cortar un golpe blanco: se
+llenan cuando se abre la ventana y se vacían hasta cero. Si la barra está vacía, ya no castees. Ya descuentan el GCD
+que falta, un margen de 0.3 s y tu latencia (la del juego). Se apagan en Ajustes.
 
 **Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
 renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra

@@ -283,10 +283,15 @@ function SafeEnv.latency()
     local s = S()
     return (s and s.latency) or 0
 end
---- Le dice al panel de golpes cuanto tiempo hace falta para castear entre golpes (segundos)
-function SafeEnv.showWeave(need)
+--- Le dice al panel de weaving cuanto tarda el casteo (con margen) para medir el tiempo que queda para empezarlo
+-- need: lo que tarda el casteo que se pide (con margen); armed: ya se pide (desde weaveMin stacks); needLB/needCL:
+-- las marcas de Lightning Bolt y Chain Lightning
+function SafeEnv.showWeave(need, armed, needLB, needCL)
     local s = S()
-    if s and type(need) == "number" then s.weaveNeed = need end
+    if not (s and type(need) == "number") then return end
+    s.weaveNeed, s.weaveArmed = need, armed and true or false
+    s.weaveNeedLB = type(needLB) == "number" and needLB or need
+    s.weaveNeedCL = type(needCL) == "number" and needCL or 0
 end
 --- opcion "Doble Flametongue" del Chaman Mejora (Ajustes): Flametongue tambien en la mano principal
 function SafeEnv.doubleFT()
