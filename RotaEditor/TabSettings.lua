@@ -1,7 +1,7 @@
 -- RotaEditor/TabSettings.lua — Pestana "Ajustes": lo que cambia lo que sugiere la rotacion, fuera de las reglas
 --
 -- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, buffs equivalentes, glifos de la build y la
--- rotacion vieja (v1), Chaman Mejora (weaving, latencia, barras de weaving, doble Flametongue) y panel de DoTs. Antes en
+-- rotacion vieja (v1), Chaman Mejora (weaving, latencia, doble Flametongue) y panel de DoTs. Antes en
 -- Opciones; Opciones quedo para el addon en si.
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
@@ -132,19 +132,10 @@ function TabSettings:Init(parent)
         "Marcada: al margen de 0.3 s le suma tu latencia (la del juego, en ms).",
         "Pide menos weaves, pero los que pide te dan los tiempos.",
     })
-    self.weaveBarCb = Check(c, "Barras de tiempo para castear (weaving)",
-        function() return Settings().weaveBar ~= false end,
-        function(v) Settings().weaveBar = v end)
-    Below(self.weaveBarCb, self.weaveLatCb)
-    Tooltip(self.weaveBarCb, "Barras de tiempo para castear", {
-        "Arriba de los iconos, cuando la rotación pide weave: una barra para Lightning Bolt y otra para Chain",
-        "Lightning que miden el tiempo que te queda para empezar el casteo sin cortar un golpe blanco.",
-        "Se llenan al abrirse la ventana y se vacían hasta cero. Vacía: ya no castees.",
-    })
     self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",
         function() return Settings().shaDoubleFT == true end,
         function(v) Settings().shaDoubleFT = v end)
-    Below(self.doubleFtCb, self.weaveBarCb)
+    Below(self.doubleFtCb, self.weaveLatCb)
     Tooltip(self.doubleFtCb, "Doble Flametongue", {
         "Marcada: fuera de combate pide Flametongue Weapon en las dos armas, en vez de Windfury en la principal.",
         "En Rebuffed el +25% de Flametongue va solo a Flametongue Attack.",
@@ -195,7 +186,7 @@ end
 function TabSettings:Refresh()
     if not self.container then return end
     for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.weaveCb,
-        self.weaveLatCb, self.weaveBarCb, self.doubleFtCb, self.dotPanelCb, self.useV1Cb }) do
+        self.weaveLatCb, self.doubleFtCb, self.dotPanelCb, self.useV1Cb }) do
         cb.Refresh()
     end
     local hasV1 = ActiveMigratedId() ~= nil

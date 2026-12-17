@@ -167,10 +167,6 @@ end
 ]]),
             R("enh_maelstrom", "LB", "Maelstrom Weapon lleno: Lightning Bolt (Chain Lightning en AoE)", [[
 if sha.maelstrom >= var("maelstromMin", 5) then
-    if weave() then   -- instantaneo: el panel sigue visible, sin barra de reaccion
-        local extra = var("weaveMargin", 0.3) + latency()
-        showWeave(extra, false, extra, extra)
-    end
     if aoe() and ready("CL") then return "CL" end
     return "LB"
 end
@@ -178,22 +174,18 @@ end
             R("enh_weave", "LB", "Lightning weaving (opcion en Ajustes): 3-4 Maelstrom, solo si el casteo termina antes "
                 .. "del proximo golpe blanco", [[
 local m = sha.maelstrom
-if weave() and m < var("maelstromMin", 5) and combat() then
-    local ctLB, ctCL = castTime("LB"), castTime("CL")
-    -- si el juego no descuenta el Maelstrom del tiempo de casteo (base / haste), descontarlo aca: 20% por stack.
-    -- Descontado con 2+ stacks queda en <= 60% de la base; sin descontar, >= 66% (hasta 50% de haste)
-    if m >= 2 and ctLB > 1.55 then ctLB = ctLB * (1 - 0.2 * m) end
-    if m >= 2 and ctCL > 1.24 then ctCL = ctCL * (1 - 0.2 * m) end
-    local useCL = aoe() and ready("CL")
-    local ct = useCL and ctCL or ctLB
-    local extra = var("weaveMargin", 0.3) + latency()
-    local armed = m >= var("weaveMin", 3)
-    -- el panel de weaving (tiempo que queda para empezar el casteo) se ve desde weaveMin
-    if ct > 0 then showWeave(ct + extra, armed, ctLB > 0 and ctLB + extra or 0, ctCL > 0 and ctCL + extra or 0) end
+if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() then
+    local spell = (aoe() and ready("CL")) and "CL" or "LB"
+    local ct = castTime(spell)
+    -- si el juego no descuenta el Maelstrom del tiempo de casteo (2.5 s / haste), descontarlo aca: 20% por stack
+    if ct > 1.5 then ct = ct * (1 - 0.2 * m) end
+    local need = ct + var("weaveMargin", 0.3) + latency()
+    -- la espera de abajo (enh_weave_wait) usa la misma cuenta: su 0 es cuando esta regla pide el casteo
+    if ct > 0 then showWeave(need) end
     -- el casteo arranca cuando termina el GCD
-    if ct > 0 and armed and gcd() + ct + extra < swingIn() then
+    if ct > 0 and gcd() + need < swingIn() then
         say("Lightning weaving: el casteo termina antes del proximo golpe")
-        return useCL and "CL" or "LB"
+        return spell
     end
 end
 ]]),
@@ -220,6 +212,16 @@ if sha.fireTotem and not sha.fireElemental and ready("FN") then return "FN" end
 ]]),
             R("enh_ll", "LL", "Lava Lash", [[
 if ready("LL") then return "LL" end
+]]),
+            R("enh_weave_wait", "LB", "Lightning weaving: nada para apretar y la ventana despues del proximo golpe "
+                .. "alcanza: esperar el golpe (cuenta regresiva) y castear en 0", [[
+if weaveNeed > 0 and combat() then
+    local open, len = nextWindow()
+    if open > 0 and len > weaveNeed then
+        say("Lightning weaving: castea cuando la cuenta llegue a 0 (despues del golpe)")
+        return wait((aoe() and ready("CL")) and "CL" or "LB", open)
+    end
+end
 ]]),
             R("enh_wait", "SS", "Nada listo: esperar Stormstrike", [[
 return wait("SS")

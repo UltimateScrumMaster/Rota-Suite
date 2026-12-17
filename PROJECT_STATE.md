@@ -32,13 +32,13 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
-- **Panel de weaving** (Ajustes `weaveBar`): arriba del HUD, cuando la rotación pide weave (`weaveMin` stacks), una
-  barra para Lightning Bolt y otra para Chain Lightning que miden el tiempo que queda para empezar el casteo sin
-  cortar un golpe (próximo golpe de cualquier mano - casteo - margen - latencia - GCD), en escala de un ciclo del
-  arma principal. Sin texto: el autor pidió solo la barra del tiempo que tiene él para reaccionar (probó antes una
-  copia de la WeakAura de wago con swing timer y marcas, y no le servía). La regla le pasa los tiempos con
-  `showWeave(pedido, pide, lb, cl)`.
-- **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): mismo lugar que el panel de weaving. El módulo
+- **Espera del weaving** (regla `enh_weave_wait`, justo antes de `enh_wait`): con 3-4 Maelstrom, si no hay nada para
+  apretar y la ventana después del próximo golpe (`nextWindow()` / `State:SwingWindow`; armas a < 0.15 s cuentan como
+  un golpe) alcanza para el casteo, devuelve `wait("LB", hasta el golpe)`: icono gris con cuenta regresiva; en 0
+  `enh_weave` lo pide a color (misma cuenta: `showWeave(need)` deja `weaveNeed`). Idea del autor después de probar
+  (sin jugar) 4 pantallas: barrita en el icono, panel tipo WeakAura, barras del tiempo para castear; todas borradas.
+  Consejo de 5 asesores: la cuenta regresiva se anticipa (el problema era la sorpresa, no la info).
+- **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): arriba del HUD. El módulo
   de clase llama `State:ShowDot(slot, alias, queda, empezarA)` (UA o Immolate en el Brujo, Vampiric Touch en el
   Sacerdote; no mientras ya lo castea). Barra violeta que se llena hasta que el DoT vence, zona verde = el tiempo de
   casteo: empezar ahí hace que llegue justo después del último tick. Se ve en combate cuando faltan <= 6 s para
@@ -116,7 +116,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1206 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1204 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -142,7 +142,7 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
 3. Probar en el juego el lightning weaving: que `GetSpellInfo` dé el tiempo de casteo (con o sin el descuento de
    Maelstrom; la regla se arregla con los dos), que el reloj de golpes acierte con Windfury y doble arma, y que el
-   panel de weaving se vea bien arriba del HUD (y la columna derecha de Ajustes). Panel de DoTs: probarlo con un
+   la espera del weaving (Lightning Bolt gris con cuenta, a color en 0) coincida con el golpe real (y la columna derecha de Ajustes). Panel de DoTs: probarlo con un
    Brujo o Sacerdote Sombras (feedback de un jugador).
 4. "Recomienda mal el burst" (reporte del autor con UH Morb): el `/rota burstlog` mostró el icono chico vacío después
    de la espera. Causa: `spellReady("BF")` daba true sin tener Blood Fury, la regla devolvía BF y el compilador la

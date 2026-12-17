@@ -81,7 +81,7 @@ Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
   Pre-Pull).
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
 - **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
-  guantes / racial, buffs equivalentes, lightning weaving, latencia, barras de weaving y doble Flametongue
+  guantes / racial, buffs equivalentes, lightning weaving, latencia y doble Flametongue
   (Chamán Mejora), panel de DoTs (Brujo y Sacerdote Sombras), glifos de la build y la rotación vieja (v1).
 - **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
@@ -118,10 +118,12 @@ tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
 la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 
-Cuando la rotación pide weave aparecen **dos barras** arriba de los iconos: Lightning Bolt arriba y Chain Lightning
-abajo, cada una con su icono. Miden **el tiempo que te queda para empezar el casteo** sin cortar un golpe blanco: se
-llenan cuando se abre la ventana y se vacían hasta cero. Si la barra está vacía, ya no castees. Ya descuentan el GCD
-que falta, un margen de 0.3 s y tu latencia (la del juego). Se apagan en Ajustes.
+Cuando no hay nada para apretar y la ventana después de tu próximo golpe alcanza para el casteo, el icono grande
+muestra **Lightning Bolt en gris con la cuenta regresiva** hasta ese golpe (si las dos armas golpean juntas, hasta
+que peguen las dos). Cuando la cuenta llega a 0 se pone a color: **castéalo**. Mientras está a color la ventana sigue
+abierta; si se vuelve gris con otra cuenta, ya no llegabas y espera el próximo golpe. No apretes antes del 0: corta
+el golpe. Si Stormstrike, Earth Shock o Flame Shock están listos, los pide antes. La cuenta ya descuenta un margen de
+0.3 s y tu latencia (la del juego). El addon no puede castear por ti: solo te avisa.
 
 **Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
 renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra

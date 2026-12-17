@@ -12,7 +12,7 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 
 | Ruta | Qué hay |
 |---|---|
-| `RotaCore/State.lua` | estado por tick (`stateData`, tabla única preasignada); providers de cada clase; reloj de golpes blancos del jugador (`State:SwingIn`, helper `swingIn()`; `State:ShowDot` para el panel de DoTs, lo llaman los módulos de Brujo y Sacerdote) |
+| `RotaCore/State.lua` | estado por tick (`stateData`, tabla única preasignada); providers de cada clase; reloj de golpes blancos del jugador (`State:SwingIn`, helper `swingIn()`; `State:SwingWindow`, helper `nextWindow()`; `State:ShowDot` para el panel de DoTs, lo llaman los módulos de Brujo y Sacerdote) |
 | `RotaCore/Sandbox.lua` | entorno de las reglas: funciones generales (`ready`, `mana`, `targetType`, ...) y `Sandbox:AddHelper` |
 | `RotaCore/Compiler.lua` | compila un preset a evaluadores; `RotaCore.Rule`, `RotaCore.Situational`, `RotaCore.Flatten`, `RotaCore.V1Of`; `Compiler.IsSituational` |
 | `RotaCore/Profiles.lua` | presets registrados, rotaciones custom por personaje, selector v1 |

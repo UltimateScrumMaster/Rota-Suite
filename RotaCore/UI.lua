@@ -22,7 +22,7 @@ RotaCore.UI = UI
 
 -- Default fallback texture (blank/transparent or question mark)
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
-local WEAVE_W = 180   -- paneles de weaving y de DoTs: ancho de las barras
+local DOT_W = 180   -- panel de DoTs: ancho de las barras
 local DOT_SPAN = 6      -- panel de DoTs: segundos que muestra la barra antes del momento de castear
 local DOT_IN = {}       -- [decimas] = "castea en 1.2 s"
 for i = 0, 99 do DOT_IN[i] = string.format("|cFFFFA500castea en %.1f s|r", i / 10) end
@@ -34,7 +34,7 @@ local function PanelBar(parent, y, r, g, b, zr, zg, zb)
     bg:SetTexture("Interface\\Buttons\\WHITE8X8")
     bg:SetVertexColor(0, 0, 0, 0.7)
     bg:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, y)
-    bg:SetWidth(WEAVE_W)
+    bg:SetWidth(DOT_W)
     bg:SetHeight(12)
     local fill = parent:CreateTexture(nil, "ARTWORK")
     fill:SetTexture("Interface\\Buttons\\WHITE8X8")
@@ -700,42 +700,10 @@ function UI:Init()
         end
     end
 
-    -- Panel de weaving, arriba del HUD: una barra por hechizo (Lightning Bolt arriba, Chain Lightning abajo) que mide
-    -- el tiempo que te queda para empezar el casteo sin cortar un golpe blanco. Se llena al abrirse la ventana y se
-    -- vacia hasta cero; vacia = ya no castees. Escala: un ciclo del arma principal. Ver UI:UpdateWeaveBar
-    local wp = _G.CreateFrame("Frame", "RotaCoreWeavePanel", hud)
-    wp:SetSize(WEAVE_W + 18, 34)
-    wp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
-    if wp.CreateTexture then
-        local function Row(y, r, g, b)
-            local ic = wp:CreateTexture(nil, "ARTWORK")
-            ic:SetWidth(16)
-            ic:SetHeight(16)
-            ic:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, y)
-            local bg = wp:CreateTexture(nil, "BACKGROUND")
-            bg:SetTexture("Interface\\Buttons\\WHITE8X8")
-            bg:SetVertexColor(0, 0, 0, 0.75)
-            bg:SetPoint("TOPLEFT", ic, "TOPRIGHT", 2, 0)
-            bg:SetWidth(WEAVE_W)
-            bg:SetHeight(16)
-            local fill = wp:CreateTexture(nil, "ARTWORK")
-            fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-            fill:SetVertexColor(r, g, b, 1)
-            fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
-            fill:SetHeight(16)
-            fill:Hide()
-            return { icon = ic, bg = bg, fill = fill }
-        end
-        UI.weaveLB = Row(0, 0.2, 1, 0.2)
-        UI.weaveCL = Row(-18, 0.7, 0.4, 1)
-    end
-    wp:Hide()
-    UI.weavePanel = wp
-
     -- Panel de DoTs (Brujo, Sacerdote Sombras), en el mismo lugar: una barra por DoT que se llena hasta el momento
     -- de empezar a castear; la zona verde de la derecha = castear ahi hace que llegue justo despues del ultimo tick
     local dp = _G.CreateFrame("Frame", "RotaCoreDotPanel", hud)
-    dp:SetSize(WEAVE_W, 40)
+    dp:SetSize(DOT_W, 40)
     dp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
     UI.dotRows = {}
     for i = 1, 2 do
@@ -1092,44 +1060,6 @@ function UI:GetSpecFallbackSpell()
     return nil
 end
 
-local function WeaveRow(row, left, scale)
-    if left > 0 then
-        local w = left / scale
-        if w > 1 then w = 1 end
-        row.fill:SetWidth(w * WEAVE_W > 1 and w * WEAVE_W or 1)
-        row.fill:Show()
-    else
-        row.fill:Hide()
-    end
-end
-
---- Panel de weaving: ver el comentario en UI:Init. Se ve cuando la rotacion ya pide weave (weaveMin stacks).
-function UI:UpdateWeaveBar(state)
-    local wp = UI.weavePanel
-    if not wp then return end
-    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    local swingIn = state and state.swingIn or 0
-    local mhSpeed = _G.UnitAttackSpeed and _G.UnitAttackSpeed("player") or 0
-    if not (state and state.weaveArmed) or swingIn <= 0 or not mhSpeed or mhSpeed <= 0
-        or (st and st.weaveBar == false) then
-        if UI.weaveShown then wp:Hide(); UI.weaveShown = false end
-        return
-    end
-    local gcdLeft = state.gcdRemains or 0
-    if UI.weaveLB then
-        if not UI.weaveIconSet and RotaCore.Spells then
-            local _, _, ic = RotaCore.Spells:GetInfo("LB")
-            local _, _, icCL = RotaCore.Spells:GetInfo("CL")
-            if ic then UI.weaveLB.icon:SetTexture(ic); UI.weaveIconSet = true end
-            if icCL then UI.weaveCL.icon:SetTexture(icCL) end
-        end
-        WeaveRow(UI.weaveLB, swingIn - (state.weaveNeedLB or 0) - gcdLeft, mhSpeed)
-        local needCL = state.weaveNeedCL or 0
-        WeaveRow(UI.weaveCL, needCL > 0 and (swingIn - needCL - gcdLeft) or 0, mhSpeed)
-    end
-    if not UI.weaveShown then wp:Show(); UI.weaveShown = true end
-end
-
 --- Una fila del panel de DoTs: false si no hay que mostrarla (lejos del momento o sin DoT)
 local function DotRow(row, alias, rem, startAt)
     if not alias then return false end
@@ -1139,8 +1069,8 @@ local function DotRow(row, alias, rem, startAt)
         local frac = 1 - rem / (DOT_SPAN + startAt)
         if frac < 0 then frac = 0 end
         local zone = startAt / (DOT_SPAN + startAt)
-        row.bar.fill:SetWidth(frac * WEAVE_W > 1 and frac * WEAVE_W or 1)
-        row.bar.red:SetWidth(zone * WEAVE_W > 1 and zone * WEAVE_W or 1)
+        row.bar.fill:SetWidth(frac * DOT_W > 1 and frac * DOT_W or 1)
+        row.bar.red:SetWidth(zone * DOT_W > 1 and zone * DOT_W or 1)
         row.bar.bg:Show(); row.bar.fill:Show(); row.bar.red:Show()
     end
     if row.name and row.alias ~= alias then
@@ -1215,7 +1145,6 @@ function UI:UpdateDisplay(mainAction, offAction)
 
     local isMainActionActive = (mainAction and mainAction ~= "WAIT" and mainAction ~= "")
     local state = RotaCore.State and RotaCore.State.data
-    UI:UpdateWeaveBar(state)
     UI:UpdateDotPanel(state)
     local hasAttackableTarget = state and (state.hasTarget and state.targetCanAttack and not state.targetIsDead)
     local inCombat = state and state.inCombat

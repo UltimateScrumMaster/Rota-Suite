@@ -5593,10 +5593,10 @@ local function SuiteWeave()
 end
 SuiteWeave()
 
--- Weaving: latencia, panel de weaving (tiempo para empezar el casteo) y doble Flametongue
+-- Weaving: latencia, espera hasta la ventana y doble Flametongue
 local function SuiteWeaveBar()
-    print("\n[Suite] Barra de golpes, latencia y doble Flametongue")
-    local State, st, UI = RotaCore.State, RotaCore.State.data, RotaCore.UI
+    print("\n[Suite] Weaving: latencia, espera hasta la ventana y doble Flametongue")
+    local State, st = RotaCore.State, RotaCore.State.data
     local set = _G.RotaCoreDB.settings
     local oldAS, oldNet = _G.UnitAttackSpeed, _G.GetNetStats
     local mhS, ohS = 2.6, nil
@@ -5622,46 +5622,44 @@ local function SuiteWeaveBar()
     wowmock.setSpellCastTime("Lightning Bolt", 500)
     st.latency, st.swingIn, st.weaveNeed = 0.25, 1.0, 0
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 0.25 s de latencia, 0.5 + 0.3 + 0.25 no entra en 1.0 s")
-    Assert(math.abs(st.weaveNeed - 1.05) < 0.01 and st.weaveArmed and math.abs(st.weaveNeedLB - 1.05) < 0.01,
-        "Weaving: le pasa al panel casteo + margen + latencia")
+    Assert(math.abs(st.weaveNeed - 1.05) < 0.01, "Weaving: deja para la espera casteo + margen + latencia")
     set.weaveLatency = false
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: sin compensar latencia, 0.8 s entra")
     set.weaveLatency = nil
 
-    -- El panel de weaving: el tiempo que te queda para empezar el casteo
-    if UI.weavePanel then
-        mhS, ohS = 1.3, 1.3
-        local gs = { weaveArmed = true, weaveNeedLB = 0.8, weaveNeedCL = 0.6, swingIn = 1.2, now = 400, gcdRemains = 0 }
-        UI:UpdateWeaveBar(gs)
-        Assert(UI.weavePanel:IsShown() and UI.weaveLB.fill:IsShown() and UI.weaveCL.fill:IsShown(),
-            "Panel: con weave, una barra para Lightning Bolt y otra para Chain Lightning")
-        Assert(math.abs(UI.weaveLB.fill.width - 0.4 / 1.3 * 180) < 0.5,
-            "Panel: la barra de Lightning Bolt mide los 0.4 s que quedan para empezar el casteo")
-        Assert(math.abs(UI.weaveCL.fill.width - 0.6 / 1.3 * 180) < 0.5, "Panel: Chain Lightning, mas corto, tiene 0.6 s")
-        gs.gcdRemains = 0.3
-        UI:UpdateWeaveBar(gs)
-        Assert(math.abs(UI.weaveLB.fill.width - 0.1 / 1.3 * 180) < 0.5, "Panel: el GCD que falta se descuenta")
-        gs.swingIn, gs.gcdRemains = 0.7, 0
-        UI:UpdateWeaveBar(gs)
-        Assert(not UI.weaveLB.fill:IsShown() and UI.weaveCL.fill:IsShown(),
-            "Panel: sin tiempo para Lightning Bolt la barra queda vacia; Chain Lightning todavia entra")
-        collectgarbage("collect"); collectgarbage("stop")
-        local m0 = collectgarbage("count")
-        for i = 1, 500 do gs.swingIn = 1.2 - (i % 12) / 10; UI:UpdateWeaveBar(gs) end
-        local dm = collectgarbage("count") - m0
-        collectgarbage("restart")
-        Assert(dm <= 0.0001, "Panel: no crea basura por tick")
-        gs.swingIn = 1.2
-        set.weaveBar = false
-        UI:UpdateWeaveBar(gs)
-        Assert(not UI.weavePanel:IsShown(), "Panel: se apaga desde Ajustes")
-        set.weaveBar = nil
-        gs.weaveArmed = false
-        UI:UpdateWeaveBar(gs)
-        Assert(not UI.weavePanel:IsShown(), "Panel: si la rotacion no pide weave (menos de 3 Maelstrom), no se ve")
-    else
-        Assert(false, "Panel: el HUD tiene el panel de weaving")
+    -- Ventana despues del proximo golpe
+    mhS, ohS = 1.3, 1.3
+    sw.mh, sw.oh, sw.last = 301.3, 301.8, 300.5
+    local w, g = State:SwingWindow(300.6)
+    Assert(math.abs(w - 0.7) < 0.01 and math.abs(g - 0.5) < 0.01, "Ventana, armas desfasadas: hasta el golpe de la otra")
+    sw.oh = 301.35
+    w, g = State:SwingWindow(300.6)
+    Assert(math.abs(w - 0.75) < 0.01 and math.abs(g - 1.25) < 0.01, "Ventana, armas juntas: despues de las dos")
+
+    -- Espera hasta la ventana: Lightning Bolt en gris con la cuenta; en 0 lo pide la regla de weaving (a color)
+    local waitRule, ssRule
+    for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do
+        if r.id == "enh_weave_wait" then waitRule = r elseif r.id == "enh_ss" then ssRule = r end
     end
+    local evW = RotaCore.Compiler:Compile({ meta = { id = "t_weave_wait" }, spells = P.presets.sha_enhancement_pve.spells,
+        lists = { main = { rule, waitRule }, off = {} } })
+    local evSS = RotaCore.Compiler:Compile({ meta = { id = "t_weave_ss" }, spells = P.presets.sha_enhancement_pve.spells,
+        lists = { main = { rule, ssRule, waitRule }, off = {} } })
+    st.now, st.latency, st.gcdRemains, st.sha.maelstrom = 500, 0, 0, 4
+    sw.mh, sw.oh, sw.last = 500.5, 500.52, 499.5          -- armas juntas, 1.3 s
+    st.swingIn, st.weaveNeed, st.isWaiting, st.waitTime = 0.5, 0, false, nil
+    Assert(evW.evaluatorMain(st) == "LB" and st.isWaiting and math.abs(st.waitTime - 0.52) < 0.01,
+        "Espera: no entra antes del golpe: Lightning Bolt esperando 0.52 s (hasta que peguen las dos)")
+    st.isWaiting = false
+    sw.mh, sw.oh, st.swingIn, st.now = 501.8, 501.82, 1.3, 500.5   -- pegaron las dos: se abrio la ventana
+    Assert(evW.evaluatorMain(st) == "LB" and not st.isWaiting, "Espera: en 0 la regla de weaving lo pide a color")
+    sw.mh, sw.oh, st.swingIn, st.now, st.latency = 500.5, 500.52, 0.5, 500, 0.5   -- casteo 0.5 + 0.3 + 0.5 = 1.3
+    Assert(evW.evaluatorMain(st) == nil, "Espera: si la ventana siguiente (1.28 s) no alcanza, no espera")
+    st.latency = 0
+    st.isWaiting = false
+    local ssOut = evSS.evaluatorMain(st)
+    Assert(ssOut == "SS", "Espera: si Stormstrike esta listo gana (la espera va despues en la prioridad)")
+    wowmock.setSpellCastTime("Lightning Bolt", nil)
 
     -- Doble Flametongue
     st.inCombat = false
