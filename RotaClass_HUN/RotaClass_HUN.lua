@@ -114,6 +114,8 @@ local function UpdateHunterState(state, _)
         end
     end
     hun.dragonhawk, hun.viper, hun.lockAndLoad = hawk, viper, lnl
+    -- Rebuffed 2026-12-15: Kill Command sin mascota falla ("no pet") en vez de gastar el cooldown
+    hun.pet = (_G.UnitExists and _G.UnitExists("pet") and not (_G.UnitIsDead and _G.UnitIsDead("pet"))) and true or false
 
     local serpent = 0
     if _G.UnitDebuff and state.hasTarget ~= false then

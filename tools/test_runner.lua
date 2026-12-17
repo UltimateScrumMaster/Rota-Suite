@@ -5682,6 +5682,30 @@ local function SuiteWeaveBar()
     _G.UnitAttackSpeed, _G.GetNetStats = oldAS, oldNet
 end
 SuiteWeaveBar()
+
+-- Rebuffed 2026-12-15: Kill Command sin mascota falla, no pedirlo
+local function SuiteKillCommandPet()
+    print("\n[Suite] Cazador: Kill Command solo con mascota")
+    local P, st = RotaCore.Profiles, RotaCore.State.data
+    local rule
+    local function find(list)
+        for _, r in ipairs(list) do
+            if r.id == "bm_kc" then rule = r elseif type(r) == "table" and not r.id then find(r) end
+        end
+    end
+    for _, l in pairs(P.presets.hun_beast_mastery_pve.lists) do find(l) end
+    Assert(rule ~= nil, "Kill Command: la regla existe")
+    if not rule then return end
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_kc" }, spells = P.presets.hun_beast_mastery_pve.spells,
+        lists = { main = { rule }, off = {} } })
+    local oldHas, oldCombat, oldHun = st.hasSpell, st.inCombat, st.hun
+    st.hasSpell, st.inCombat, st.hun = function() return true end, true, { pet = true }
+    Assert(ev.evaluatorMain(st) == "KC", "Kill Command: con mascota se pide")
+    st.hun.pet = false
+    Assert(ev.evaluatorMain(st) == nil, "Kill Command: sin mascota no (en Rebuffed falla)")
+    st.hasSpell, st.inCombat, st.hun = oldHas, oldCombat, oldHun
+end
+SuiteKillCommandPet()
     print("\n[Suite] Buffs equivalentes")
     local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaEditor.TabSettings
     local function rule(preset, id)

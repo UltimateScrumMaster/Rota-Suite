@@ -2,7 +2,7 @@
 
 Fuentes:
 - Cambios iniciales: https://whitemane.gg/en/news/getting-started-on-wotlk-rebuffed
-- Changelog Frostmourne: https://whitemane.gg/en/changelog?type=frostmourne (revisado hasta 2026-12-05)
+- Changelog Frostmourne: https://whitemane.gg/en/changelog?type=frostmourne (revisado hasta 2026-12-15)
 
 `lua5.1 tools/changelog.lua` lista los cambios de clases del changelog posteriores a esa fecha (y el workflow
 `changelog` de GitHub lo corre cada 2 días y abre un issue con la etiqueta `changelog` si hay algo). Después de pasar
@@ -65,6 +65,10 @@ Todas las clases (2026-11-04): menos crítico contra criaturas de nivel más alt
 - Animal Handler: además regenera 1% de mana.
 - Habilidades de focus de la mascota: GCD de 1.5 s.
 - Felicidad de la mascota afecta su daño: +25% feliz, -25% infeliz.
+- Kill Command sin mascota falla ("no pet") en vez de gastar el cooldown (2026-12-15). **Aplicado:** se pide solo
+  con la mascota viva.
+- Aspect of the Viper: solo los golpes con daño devuelven maná (Hunter's Mark y stings ya no); Volley sí, y las
+  áreas lo dan una vez por cooldown del proc (2026-12-11 y 2026-12-15). No cambia la rotación.
 
 ## Sacerdote (Sombras)
 - Glyph of Quick Pain (nuevo): Shadow Word: Pain hace tick más rápido con haste y dura menos. Sin aplicar: falta definir qué cambia en la rotación para hacerlo toggle.

@@ -76,7 +76,7 @@ local function Preset(id, name, short, spec, buildType, mainFn, offFn, vars, mai
 end
 
 -- Reglas comunes. Datos del modulo en "hun": serpentSting (segundos de tu Serpent Sting), targetHealthPct,
--- dragonhawk, viper, lockAndLoad.
+-- dragonhawk, viper, lockAndLoad, pet (mascota viva).
 local function AoE(prefix)
     return R(prefix .. "_aoe", "VOLLEY", "AoE: Explosive Trap > Multi-Shot > Volley", [[
 if aoe() then
@@ -111,7 +111,7 @@ end
 local function Cooldowns(prefix)
     return {
         R(prefix .. "_kc", "KC", "Kill Command", [[
-if combat() and ready("KC") then return "KC" end
+if combat() and hun.pet and ready("KC") then return "KC" end
 ]]),
         RotaCore.Situational(R(prefix .. "_rf", "RF", "Rapid Fire", [[
 if combat() and burst() and ready("RF") then return "RF" end

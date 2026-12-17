@@ -40,6 +40,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   `weaveLatency`). Del consejo de esta sesión: no hacer timeline tipo Hekili (adivina procs de Maelstrom).
 - **Doble Flametongue** (Chamán Mejora, Ajustes, `shaDoubleFT`): fuera de combate pide Flametongue también en la
   principal. Viene de la build que topea en Rebuffed (Details: Flametongue Attack 22% sin Windfury Attack).
+- **Changelog de Rebuffed revisado hasta 2026-12-15** (issue `changelog` del workflow): lo único que cambia una
+  rotación es Kill Command sin mascota (ahora falla): el Cazador lo pide solo con la mascota viva (`hun.pet`).
 - **Chamán Mejora:** Earth Shock va antes que Magma Totem y Lightning Shield, como en la APL de wowsims.
 - **Burst AUTO:** cooldowns largos solo contra jefes (en banda solo lo que el juego marca como jefe; en mazmorra
   también calavera o élite 2 niveles arriba tuyo; afuera, jefe o calavera). El burst sale en el icono chico: el
@@ -108,7 +110,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1197 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1200 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
