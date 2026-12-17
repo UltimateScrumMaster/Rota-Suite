@@ -122,7 +122,8 @@ En combate aparece un **panel de golpes** arriba de los iconos, como la WeakAura
 indicator": una barra que es el ciclo de tu arma principal. El **relleno gris** avanza hasta tu golpe; la **marca de
 color** es dónde va la otra arma (verde: golpean juntas; amarilla: desfasadas menos de 0.5 s; roja: sueltas); la
 **marca azul con el icono de Lightning Bolt** es lo último que puedes empezar el casteo (con margen y tu latencia);
-la **sombra blanca** muestra dónde termina el GCD. Es seguro castear si el relleno y la marca de la otra arma están
+la **sombra blanca** muestra dónde termina el GCD; el **número del medio** es el swing time (la velocidad de tu
+arma principal, con haste). Es seguro castear si el relleno y la marca de la otra arma están
 antes de la marca azul. Abajo dice qué hacer:
 **"Castea ya: tienes 0.6 s"** (el tiempo que te queda para empezar), **"Espera el golpe y castea apenas pegue"** o
 **"No entra entre golpes"**. Al margen de 0.3 s se le suma tu latencia (la del juego). Las dos cosas se apagan en

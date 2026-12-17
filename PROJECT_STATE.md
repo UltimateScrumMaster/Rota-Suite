@@ -35,7 +35,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Panel de golpes (weaving):** copia la idea de la WeakAura "Swingtimer cast weaving indicator" (wago.io/joURtkngg,
   la que usa el autor): una barra = ciclo de la principal. Relleno gris = principal; marca = izquierda (verde juntas
   < 0.1 s, amarilla < 0.5 s, roja); marca azul + icono LB = último punto para empezar el casteo (casteo + margen +
-  latencia); sombra = fin del GCD; texto abajo ("Castea ya: tienes X s" / "Espera el golpe..." / "No entra...").
+  latencia); sombra = fin del GCD; número al medio = swing time de la principal (con haste); texto abajo ("Castea ya: tienes X s" / "Espera el golpe..." / "No entra...").
   Se ve en combate con cualquier stack de Maelstrom (también con 5); pide LB desde `weaveMin`. `UI.WeavePositions`
   calcula las posiciones; `State:SwingWindow` la ventana después del próximo golpe.
 - **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): mismo lugar que el panel de golpes. El módulo
@@ -116,7 +116,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1216 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1217 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

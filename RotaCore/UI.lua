@@ -738,7 +738,14 @@ function UI:Init()
         icon:SetWidth(14)
         icon:SetHeight(14)
         icon:SetPoint("BOTTOM", tick, "TOP", 0, 0)
-        UI.weaveBar = { bg = bg, fill = fill, gcd = gcd, oh = oh, tick = tick, icon = icon }
+        local speed
+        if wp.CreateFontString then
+            speed = wp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            speed:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
+            speed:SetPoint("CENTER", bg, "CENTER", 0, 0)
+            speed:SetText("")
+        end
+        UI.weaveBar = { bg = bg, fill = fill, gcd = gcd, oh = oh, tick = tick, icon = icon, speed = speed }
     end
     if wp.CreateFontString then
         local txt = wp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -1160,6 +1167,12 @@ function UI:UpdateWeaveBar(state)
         local mhIn = sw.mh - now
         local mh, oh, tick, g = UI.WeavePositions(mhIn, ohIn, mhSpeed, need, gcdLeft)
         bar.fill:SetWidth(mh * WEAVE_W > 1 and mh * WEAVE_W or 1)
+        -- al medio, el swing time (velocidad de la principal con haste), como la WeakAura
+        local tenths = math.floor(mhSpeed * 10 + 0.5)
+        if bar.speed and tenths ~= UI.weaveSpeedKey then
+            UI.weaveSpeedKey = tenths
+            bar.speed:SetText(WaitLabel(tenths / 10))
+        end
         if oh then
             local d = mhIn - ohIn
             if d < 0 then d = -d end

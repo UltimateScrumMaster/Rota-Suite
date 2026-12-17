@@ -5658,6 +5658,7 @@ local function SuiteWeaveBar()
         local ro, go = UI.weaveBar.oh:GetVertexColor()
         Assert(ro < 0.5 and go > 0.9, "Panel: armas juntas (0.05 s): marca de la otra mano en verde")
         Assert(math.abs(UI.weaveBar.fill.width - (1 - 1.2 / 1.3) * 180) < 0.5, "Panel: el relleno es la mano principal")
+        Assert(UI.weaveBar.speed.text == "1.3", "Panel: al medio, el swing time de la principal")
         local mh, oh, tick, gEnd = UI.WeavePositions(1.2, 1.25, 1.3, 0.8, 0.5)
         Assert(math.abs(tick - (1 - 0.8 / 1.3)) < 0.01 and oh < mh and math.abs(gEnd - (mh + 0.5 / 1.3)) < 0.01,
             "Panel: la marca del casteo es lo ultimo para empezar; la sombra, el fin del GCD")
