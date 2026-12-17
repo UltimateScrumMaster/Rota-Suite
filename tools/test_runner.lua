@@ -5654,9 +5654,14 @@ local function SuiteWeaveBar()
         mhS, ohS = 1.3, 1.3
         sw.mh, sw.oh, sw.last = 401.2, 401.25, 400
         UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
-        Assert(UI.weavePanel:IsShown() and UI.weaveMH.fill:IsShown() and UI.weaveOH.fill:IsShown(),
-            "Panel: con 3-4 Maelstrom se ve, una barra por mano")
-        Assert(math.abs(UI.weaveMH.red.width - 0.8 / 1.3 * 180) < 0.5, "Panel: la parte roja es lo que tarda el casteo")
+        Assert(UI.weavePanel:IsShown() and UI.weaveBar.oh:IsShown(), "Panel: se ve, con la marca de la otra mano")
+        local ro, go = UI.weaveBar.oh:GetVertexColor()
+        Assert(ro < 0.5 and go > 0.9, "Panel: armas juntas (0.05 s): marca de la otra mano en verde")
+        Assert(math.abs(UI.weaveBar.fill.width - (1 - 1.2 / 1.3) * 180) < 0.5, "Panel: el relleno es la mano principal")
+        local mh, oh, tick, gEnd = UI.WeavePositions(1.2, 1.25, 1.3, 0.8, 0.5)
+        Assert(math.abs(tick - (1 - 0.8 / 1.3)) < 0.01 and oh < mh and math.abs(gEnd - (mh + 0.5 / 1.3)) < 0.01,
+            "Panel: la marca del casteo es lo ultimo para empezar; la sombra, el fin del GCD")
+        Assert(select(2, UI.WeavePositions(1.0, 2.0, 1.3, 0.8, 0)) == nil, "Panel: la otra mano a mas de un ciclo no se marca")
         Assert(UI.weaveText.text and UI.weaveText.text:find("tienes 0.4 s", 1, true),
             "Panel: dice cuanto queda para empezar el casteo")
         UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 0.5, now = 400.7, gcdRemains = 0 })

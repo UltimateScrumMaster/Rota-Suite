@@ -167,6 +167,7 @@ end
 ]]),
             R("enh_maelstrom", "LB", "Maelstrom Weapon lleno: Lightning Bolt (Chain Lightning en AoE)", [[
 if sha.maelstrom >= var("maelstromMin", 5) then
+    if weave() then showWeave(var("weaveMargin", 0.3) + latency()) end   -- instantaneo: el panel sigue visible
     if aoe() and ready("CL") then return "CL" end
     return "LB"
 end
@@ -174,15 +175,15 @@ end
             R("enh_weave", "LB", "Lightning weaving (opcion en Ajustes): 3-4 Maelstrom, solo si el casteo termina antes "
                 .. "del proximo golpe blanco", [[
 local m = sha.maelstrom
-if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() then
+if weave() and m < var("maelstromMin", 5) and combat() then
     local spell = (aoe() and ready("CL")) and "CL" or "LB"
     local ct = castTime(spell)
     -- si el juego no descuenta el Maelstrom del tiempo de casteo (2.5 s / haste), descontarlo aca: 20% por stack
     if ct > 1.5 then ct = ct * (1 - 0.2 * m) end
     local need = ct + var("weaveMargin", 0.3) + latency()
-    if ct > 0 then showWeave(need) end
-    -- el casteo arranca cuando termina el GCD
-    if ct > 0 and gcd() + need < swingIn() then
+    if ct > 0 then showWeave(need) end   -- el panel de golpes se ve con cualquier stack, como la WeakAura
+    -- el casteo arranca cuando termina el GCD; se pide desde weaveMin stacks
+    if ct > 0 and m >= var("weaveMin", 3) and gcd() + need < swingIn() then
         say("Lightning weaving: el casteo termina antes del proximo golpe")
         return spell
     end

@@ -118,9 +118,12 @@ tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
 la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 
-Con 3 o 4 cargas aparece un **panel de golpes** arriba de los iconos: una barra por arma (verde la principal, azul la
-otra) que se llena hasta tu golpe blanco. La parte roja de cada barra es lo que tarda el casteo (con margen y tu
-latencia): si empiezas a castear cuando la barra ya entró al rojo, cortas el golpe. Abajo dice qué hacer:
+En combate aparece un **panel de golpes** arriba de los iconos, como la WeakAura "Swingtimer cast weaving
+indicator": una barra que es el ciclo de tu arma principal. El **relleno gris** avanza hasta tu golpe; la **marca de
+color** es dónde va la otra arma (verde: golpean juntas; amarilla: desfasadas menos de 0.5 s; roja: sueltas); la
+**marca azul con el icono de Lightning Bolt** es lo último que puedes empezar el casteo (con margen y tu latencia);
+la **sombra blanca** muestra dónde termina el GCD. Es seguro castear si el relleno y la marca de la otra arma están
+antes de la marca azul. Abajo dice qué hacer:
 **"Castea ya: tienes 0.6 s"** (el tiempo que te queda para empezar), **"Espera el golpe y castea apenas pegue"** o
 **"No entra entre golpes"**. Al margen de 0.3 s se le suma tu latencia (la del juego). Las dos cosas se apagan en
 Ajustes.

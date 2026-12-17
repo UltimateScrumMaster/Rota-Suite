@@ -705,20 +705,45 @@ function UI:Init()
         end
     end
 
-    -- Panel de golpes (lightning weaving), arriba del HUD: una barra por mano que se llena hasta el golpe, con la
-    -- parte roja = empezar a castear ahi corta el golpe blanco. Ver UI:UpdateWeaveBar
+    -- Panel de golpes (lightning weaving), arriba del HUD, como la WeakAura "Swingtimer cast weaving indicator":
+    -- una barra = el ciclo de la mano principal. Relleno gris = donde va la principal; marca de color = donde va la
+    -- izquierda (verde juntas, amarilla desfasadas < 0.5 s, roja sueltas); marca azul con el icono = lo ultimo que
+    -- puedes empezar el casteo sin cortar un golpe; sombra blanca = donde termina el GCD. Ver UI:UpdateWeaveBar
     local wp = _G.CreateFrame("Frame", "RotaCoreWeavePanel", hud)
-    wp:SetSize(WEAVE_W, 40)
+    wp:SetSize(WEAVE_W, 46)
     wp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
     if wp.CreateTexture then
-        local function Bar(y, r, g, b) return PanelBar(wp, y, r, g, b, 1, 0, 0) end
-        UI.weaveMH = Bar(0, 0.2, 0.8, 0.2)
-        UI.weaveOH = Bar(-14, 0.2, 0.3, 1)
+        local function Tex(layer, r, g, b, a)
+            local t = wp:CreateTexture(nil, layer)
+            t:SetTexture("Interface\\Buttons\\WHITE8X8")
+            t:SetVertexColor(r, g, b, a)
+            return t
+        end
+        local bg = Tex("BACKGROUND", 0, 0, 0, 0.75)
+        bg:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, -16)
+        bg:SetWidth(WEAVE_W)
+        bg:SetHeight(16)
+        local fill = Tex("BORDER", 0.75, 0.75, 0.75, 0.9)
+        fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
+        fill:SetHeight(16)
+        local gcd = Tex("ARTWORK", 1, 1, 1, 0.25)
+        gcd:SetHeight(16)
+        local oh = Tex("OVERLAY", 1, 1, 0, 1)
+        oh:SetWidth(2)
+        oh:SetHeight(16)
+        local tick = Tex("OVERLAY", 0.2, 0.6, 1, 1)
+        tick:SetWidth(3)
+        tick:SetHeight(22)
+        local icon = wp:CreateTexture(nil, "OVERLAY")
+        icon:SetWidth(14)
+        icon:SetHeight(14)
+        icon:SetPoint("BOTTOM", tick, "TOP", 0, 0)
+        UI.weaveBar = { bg = bg, fill = fill, gcd = gcd, oh = oh, tick = tick, icon = icon }
     end
     if wp.CreateFontString then
         local txt = wp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         txt:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
-        txt:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, -29)
+        txt:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, -35)
         txt:SetText("")
         UI.weaveText = txt
     end
@@ -1098,43 +1123,72 @@ function UI.WeaveWindow(swingIn, gap, need, gcd)
     return "no", 0
 end
 
-local function WeaveHand(bar, inSecs, speed, need)
-    if not speed or speed <= 0 or inSecs <= 0 then
-        bar.bg:Hide(); bar.fill:Hide(); bar.red:Hide()
-        return
-    end
-    local frac = 1 - inSecs / speed
-    if frac < 0 then frac = 0 elseif frac > 1 then frac = 1 end
-    local red = need / speed
-    if red > 1 then red = 1 end
-    bar.fill:SetWidth(frac * WEAVE_W > 1 and frac * WEAVE_W or 1)
-    bar.red:SetWidth(red * WEAVE_W > 1 and red * WEAVE_W or 1)
-    bar.bg:Show(); bar.fill:Show(); bar.red:Show()
+--- Posiciones del panel de golpes (0-1 sobre el ciclo de la principal): principal, izquierda (nil si no hay o falta
+-- mas de un ciclo), marca del casteo y fin del GCD. Sin tablas: sin basura.
+local function CycleAt(secs, speed)
+    local x = 1 - secs / speed
+    if x < 0 then return 0 elseif x > 1 then return 1 end
+    return x
+end
+function UI.WeavePositions(mhIn, ohIn, mhSpeed, need, gcd)
+    local mh = CycleAt(mhIn, mhSpeed)
+    local oh = (ohIn and ohIn > 0 and ohIn <= mhSpeed) and CycleAt(ohIn, mhSpeed) or nil
+    local g = mh + gcd / mhSpeed
+    if g > 1 then g = 1 end
+    return mh, oh, CycleAt(need, mhSpeed), g
 end
 
---- Panel de golpes: una barra por mano que se llena hasta el golpe; la parte roja es el tiempo que tarda el casteo
--- (con margen y latencia): si empiezas a castear cuando la barra ya entro al rojo, cortas el golpe. Abajo, cuanto
--- tiempo te queda para empezar el casteo.
+--- Panel de golpes: ver el comentario en UI:Init. Abajo dice cuanto tiempo te queda para empezar el casteo.
 function UI:UpdateWeaveBar(state)
     local wp = UI.weavePanel
     if not wp then return end
     local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
     local need = state and state.weaveNeed or 0
     local swingIn = state and state.swingIn or 0
-    if need <= 0 or swingIn <= 0 or (st and st.weaveBar == false) then
+    local mhSpeed, ohSpeed = 0, nil
+    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
+    if need <= 0 or swingIn <= 0 or not mhSpeed or mhSpeed <= 0 or (st and st.weaveBar == false) then
         if UI.weaveShown then wp:Hide(); UI.weaveShown = false end
         return
     end
     local now = state.now or 0
     local sw = RotaCore.State.swing
-    local mhSpeed, ohSpeed = 0, nil
-    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
-    if UI.weaveMH then
-        WeaveHand(UI.weaveMH, sw.mh - now, mhSpeed, need)
-        WeaveHand(UI.weaveOH, sw.oh > 0 and (sw.oh - now) or 0, ohSpeed, need)
+    local gcdLeft = state.gcdRemains or 0
+    local bar = UI.weaveBar
+    if bar then
+        local ohIn = (ohSpeed and ohSpeed > 0 and sw.oh > 0) and (sw.oh - now) or nil
+        local mhIn = sw.mh - now
+        local mh, oh, tick, g = UI.WeavePositions(mhIn, ohIn, mhSpeed, need, gcdLeft)
+        bar.fill:SetWidth(mh * WEAVE_W > 1 and mh * WEAVE_W or 1)
+        if oh then
+            local d = mhIn - ohIn
+            if d < 0 then d = -d end
+            if d < 0.1 then bar.oh:SetVertexColor(0.2, 1, 0.2, 1)
+            elseif d < 0.5 then bar.oh:SetVertexColor(1, 1, 0, 1)
+            else bar.oh:SetVertexColor(1, 0.2, 0.2, 1) end
+            bar.oh:ClearAllPoints()
+            bar.oh:SetPoint("TOP", bar.bg, "TOPLEFT", oh * WEAVE_W, 0)
+            bar.oh:Show()
+        else
+            bar.oh:Hide()
+        end
+        bar.tick:ClearAllPoints()
+        bar.tick:SetPoint("TOP", bar.bg, "TOPLEFT", tick * WEAVE_W, 3)
+        if gcdLeft > 0 and g > mh then
+            bar.gcd:ClearAllPoints()
+            bar.gcd:SetPoint("TOPLEFT", bar.bg, "TOPLEFT", mh * WEAVE_W, 0)
+            bar.gcd:SetWidth((g - mh) * WEAVE_W)
+            bar.gcd:Show()
+        else
+            bar.gcd:Hide()
+        end
+        if not UI.weaveIconSet and RotaCore.Spells then
+            local _, _, ic = RotaCore.Spells:GetInfo("LB")
+            if ic then bar.icon:SetTexture(ic); UI.weaveIconSet = true end
+        end
     end
     local _, gap = RotaCore.State:SwingWindow(now)
-    local kind, left = UI.WeaveWindow(swingIn, gap, need, state.gcdRemains or 0)
+    local kind, left = UI.WeaveWindow(swingIn, gap, need, gcdLeft)
     local key = kind == "now" and math.floor(left * 10 + 0.001) or (kind == "next" and -1 or -2)
     if key > 99 then key = 99 end
     if UI.weaveText and key ~= UI.weaveTextKey then

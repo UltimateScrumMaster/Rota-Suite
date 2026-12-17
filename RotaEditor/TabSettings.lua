@@ -137,9 +137,9 @@ function TabSettings:Init(parent)
         function(v) Settings().weaveBar = v end)
     Below(self.weaveBarCb, self.weaveLatCb)
     Tooltip(self.weaveBarCb, "Panel de golpes", {
-        "Arriba de los iconos, con 3-4 Maelstrom: una barra por arma que se llena hasta el golpe blanco.",
-        "La parte roja es lo que tarda el casteo (con margen y latencia): si empiezas a castear cuando",
-        "la barra ya está en el rojo, cortas el golpe. Abajo dice cuánto tiempo te queda para empezar.",
+        "Arriba de los iconos, en combate: el ciclo de tu arma principal (relleno gris), dónde va la otra",
+        "arma (marca verde, amarilla o roja), lo último para empezar Lightning Bolt (marca azul) y el fin",
+        "del GCD (sombra). Castea si las dos armas están antes de la marca azul. Como la WeakAura de weaving.",
     })
     self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",
         function() return Settings().shaDoubleFT == true end,

@@ -32,14 +32,12 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
-- **Panel de golpes (weaving):** con 3-4 Maelstrom, arriba del HUD (se mueve con él): una barra por mano que se
-  llena hasta el golpe (verde principal, azul izquierda, como la WeakAura de weaving que usa el autor) con la parte
-  roja = lo que tarda el casteo (margen + latencia): empezar a castear en el rojo corta el golpe. Texto abajo:
-  "Castea ya: tienes X s" / "Espera el golpe y castea apenas pegue" / "No entra entre golpes". Reemplazó a la barra
-  chica dentro del icono (el autor quería ver la ventana, no un color). `State:SwingWindow` calcula la ventana
-  después del próximo golpe (armas a menos de 0.15 s cuentan como juntas). La regla le pasa lo que necesita con `showWeave()`. Al margen se le
-  suma la latencia (`GetNetStats`, leída cada 2 s; `latency()`). Las dos se apagan en Ajustes (`weaveBar`,
-  `weaveLatency`). Del consejo de esta sesión: no hacer timeline tipo Hekili (adivina procs de Maelstrom).
+- **Panel de golpes (weaving):** copia la idea de la WeakAura "Swingtimer cast weaving indicator" (wago.io/joURtkngg,
+  la que usa el autor): una barra = ciclo de la principal. Relleno gris = principal; marca = izquierda (verde juntas
+  < 0.1 s, amarilla < 0.5 s, roja); marca azul + icono LB = último punto para empezar el casteo (casteo + margen +
+  latencia); sombra = fin del GCD; texto abajo ("Castea ya: tienes X s" / "Espera el golpe..." / "No entra...").
+  Se ve en combate con cualquier stack de Maelstrom (también con 5); pide LB desde `weaveMin`. `UI.WeavePositions`
+  calcula las posiciones; `State:SwingWindow` la ventana después del próximo golpe.
 - **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): mismo lugar que el panel de golpes. El módulo
   de clase llama `State:ShowDot(slot, alias, queda, empezarA)` (UA o Immolate en el Brujo, Vampiric Touch en el
   Sacerdote; no mientras ya lo castea). Barra violeta que se llena hasta que el DoT vence, zona verde = el tiempo de
@@ -118,7 +116,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1213 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1216 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
