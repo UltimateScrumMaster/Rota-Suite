@@ -22,7 +22,12 @@ RotaCore.UI = UI
 
 -- Default fallback texture (blank/transparent or question mark)
 local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
-local WEAVE_BAR_W = 44  -- barra de golpes: ancho dentro del icono grande (48 menos 2 de borde por lado)
+local WEAVE_W = 180   -- panel de golpes (lightning weaving): ancho de las barras
+-- Textos del panel, armados una vez (sin basura por tick): [decimas] = "Castea ya: tienes 0.6 s"
+local WEAVE_NOW = {}
+for i = 0, 99 do WEAVE_NOW[i] = string.format("|cFF33FF33Castea ya: tienes %.1f s|r", i / 10) end
+local WEAVE_NEXT = "|cFFFFA500Espera el golpe y castea apenas pegue|r"
+local WEAVE_NO = "|cFF888888No entra entre golpes: no castees|r"
 
 --- Persists current HUD coordinates in RotaCoreDB
 function UI:SavePosition()
@@ -673,28 +678,45 @@ function UI:Init()
             preText:Hide()
             UI.preText = preText
         end
-        -- Barra de golpes (lightning weaving): abajo, adentro del icono grande. Ver UI:UpdateWeaveBar
-        if UI.mainIcon.frame.CreateTexture then
-            local f = UI.mainIcon.frame
-            local bg = f:CreateTexture(nil, "OVERLAY")
+    end
+
+    -- Panel de golpes (lightning weaving), arriba del HUD: una barra por mano que se llena hasta el golpe, con la
+    -- parte roja = empezar a castear ahi corta el golpe blanco. Ver UI:UpdateWeaveBar
+    local wp = _G.CreateFrame("Frame", "RotaCoreWeavePanel", hud)
+    wp:SetSize(WEAVE_W, 40)
+    wp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
+    if wp.CreateTexture then
+        local function Bar(y, r, g, b)
+            local bg = wp:CreateTexture(nil, "BACKGROUND")
             bg:SetTexture("Interface\\Buttons\\WHITE8X8")
             bg:SetVertexColor(0, 0, 0, 0.7)
-            bg:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 2, 2)
-            bg:SetWidth(WEAVE_BAR_W)
-            bg:SetHeight(6)
-            local fill = f:CreateTexture(nil, "OVERLAY")
+            bg:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, y)
+            bg:SetWidth(WEAVE_W)
+            bg:SetHeight(12)
+            local fill = wp:CreateTexture(nil, "ARTWORK")
             fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-            fill:SetPoint("BOTTOMLEFT", bg, "BOTTOMLEFT", 0, 0)
-            fill:SetHeight(6)
-            local mark = f:CreateTexture(nil, "OVERLAY")
-            mark:SetTexture("Interface\\Buttons\\WHITE8X8")
-            mark:SetVertexColor(1, 1, 1, 1)
-            mark:SetWidth(2)
-            mark:SetHeight(8)
-            bg:Hide(); fill:Hide(); mark:Hide()
-            UI.weaveBg, UI.weaveFill, UI.weaveMark = bg, fill, mark
+            fill:SetVertexColor(r, g, b, 1)
+            fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
+            fill:SetHeight(12)
+            local red = wp:CreateTexture(nil, "OVERLAY")
+            red:SetTexture("Interface\\Buttons\\WHITE8X8")
+            red:SetVertexColor(1, 0, 0, 0.55)
+            red:SetPoint("TOPRIGHT", bg, "TOPRIGHT", 0, 0)
+            red:SetHeight(12)
+            return { bg = bg, fill = fill, red = red }
         end
+        UI.weaveMH = Bar(0, 0.2, 0.8, 0.2)
+        UI.weaveOH = Bar(-14, 0.2, 0.3, 1)
     end
+    if wp.CreateFontString then
+        local txt = wp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        txt:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
+        txt:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, -29)
+        txt:SetText("")
+        UI.weaveText = txt
+    end
+    wp:Hide()
+    UI.weavePanel = wp
 
     -- Off Icon (Off-GCD / Next Swing Action, 32x32)
     UI.offIcon = CreateActionIcon("RotaCoreOffIcon", hud, 32)
@@ -1034,39 +1056,59 @@ end
 -- Zero table allocations in hot path.
 -- @param mainAction string|nil Action alias for GCD
 -- @param offAction string|nil Action alias for Off-GCD
---- Estado de la barra de golpes: "now" = castear ya entra antes del golpe, "next" = esperar el golpe y castear
--- apenas pegue, "no" = no entra; y que parte de la barra llenar y donde va la marca (0-1). Sin tablas: sin basura.
-function UI.WeaveBarState(swingIn, gap, need, gcd)
-    local full = gap > swingIn and gap or swingIn
-    if full <= 0 then return "no", 0, 0 end
-    local mark = need / full
-    if mark > 1 then mark = 1 end
-    local kind = "no"
-    if gcd + need < swingIn then kind = "now" elseif need < gap then kind = "next" end
-    return kind, swingIn / full, mark
+--- Ventana para castear entre golpes: "now" = castear ya entra (y cuantos segundos quedan para empezar), "next" =
+-- esperar el golpe y castear apenas pegue, "no" = tampoco entra despues del golpe
+function UI.WeaveWindow(swingIn, gap, need, gcd)
+    local left = swingIn - need - gcd
+    if left > 0 then return "now", left end
+    if need < gap then return "next", 0 end
+    return "no", 0
 end
 
---- Barra de golpes: cuanto falta para el proximo golpe blanco. La marca blanca es el tiempo que necesita el
--- casteo (con margen y latencia): verde = castear ya entra; ambar = esperar el golpe y castear apenas pegue.
+local function WeaveHand(bar, inSecs, speed, need)
+    if not speed or speed <= 0 or inSecs <= 0 then
+        bar.bg:Hide(); bar.fill:Hide(); bar.red:Hide()
+        return
+    end
+    local frac = 1 - inSecs / speed
+    if frac < 0 then frac = 0 elseif frac > 1 then frac = 1 end
+    local red = need / speed
+    if red > 1 then red = 1 end
+    bar.fill:SetWidth(frac * WEAVE_W > 1 and frac * WEAVE_W or 1)
+    bar.red:SetWidth(red * WEAVE_W > 1 and red * WEAVE_W or 1)
+    bar.bg:Show(); bar.fill:Show(); bar.red:Show()
+end
+
+--- Panel de golpes: una barra por mano que se llena hasta el golpe; la parte roja es el tiempo que tarda el casteo
+-- (con margen y latencia): si empiezas a castear cuando la barra ya entro al rojo, cortas el golpe. Abajo, cuanto
+-- tiempo te queda para empezar el casteo.
 function UI:UpdateWeaveBar(state)
-    local bg, fill, mark = UI.weaveBg, UI.weaveFill, UI.weaveMark
-    if not bg then return end
+    local wp = UI.weavePanel
+    if not wp then return end
     local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
     local need = state and state.weaveNeed or 0
     local swingIn = state and state.swingIn or 0
     if need <= 0 or swingIn <= 0 or (st and st.weaveBar == false) then
-        if UI.weaveShown then bg:Hide(); fill:Hide(); mark:Hide(); UI.weaveShown = false end
+        if UI.weaveShown then wp:Hide(); UI.weaveShown = false end
         return
     end
-    local _, gap = RotaCore.State:SwingWindow(state.now or 0)
-    local kind, frac, at = UI.WeaveBarState(swingIn, gap, need, state.gcdRemains or 0)
-    if kind == "now" then fill:SetVertexColor(0.2, 1, 0.2, 1)
-    elseif kind == "next" then fill:SetVertexColor(1, 0.6, 0, 1)
-    else fill:SetVertexColor(0.5, 0.5, 0.5, 1) end
-    fill:SetWidth(frac * WEAVE_BAR_W > 1 and frac * WEAVE_BAR_W or 1)
-    mark:ClearAllPoints()
-    mark:SetPoint("BOTTOM", bg, "BOTTOMLEFT", at * WEAVE_BAR_W, -1)
-    if not UI.weaveShown then bg:Show(); fill:Show(); mark:Show(); UI.weaveShown = true end
+    local now = state.now or 0
+    local sw = RotaCore.State.swing
+    local mhSpeed, ohSpeed = 0, nil
+    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
+    if UI.weaveMH then
+        WeaveHand(UI.weaveMH, sw.mh - now, mhSpeed, need)
+        WeaveHand(UI.weaveOH, sw.oh > 0 and (sw.oh - now) or 0, ohSpeed, need)
+    end
+    local _, gap = RotaCore.State:SwingWindow(now)
+    local kind, left = UI.WeaveWindow(swingIn, gap, need, state.gcdRemains or 0)
+    local key = kind == "now" and math.floor(left * 10 + 0.001) or (kind == "next" and -1 or -2)
+    if key > 99 then key = 99 end
+    if UI.weaveText and key ~= UI.weaveTextKey then
+        UI.weaveTextKey = key
+        UI.weaveText:SetText(key >= 0 and WEAVE_NOW[key] or (key == -1 and WEAVE_NEXT or WEAVE_NO))
+    end
+    if not UI.weaveShown then wp:Show(); UI.weaveShown = true end
 end
 
 function UI:UpdateDisplay(mainAction, offAction)

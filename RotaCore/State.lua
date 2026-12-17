@@ -1410,7 +1410,7 @@ function State:Update(now)
     stateData.suggestedOff = nil
     stateData.swingIn = State:SwingIn(stateData.now)
     stateData.latency = State:Latency(stateData.now)
-    stateData.weaveNeed = 0   -- lo pone la regla de weaving (showWeave) para la barra de golpes
+    stateData.weaveNeed = 0   -- lo pone la regla de weaving (showWeave) para el panel de golpes
 
     local playerClass = nil
     if _G.UnitClass then

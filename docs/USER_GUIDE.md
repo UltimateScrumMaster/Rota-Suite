@@ -81,7 +81,7 @@ Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
   Pre-Pull).
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
 - **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
-  guantes / racial, buffs equivalentes, lightning weaving, latencia, barra de golpes y doble Flametongue
+  guantes / racial, buffs equivalentes, lightning weaving, latencia, panel de golpes y doble Flametongue
   (Chamán Mejora), glifos de la build y la rotación vieja (v1).
 - **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
@@ -118,10 +118,12 @@ tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
 la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 
-Con 3 o 4 cargas aparece una **barra de golpes** abajo, dentro del icono grande: muestra cuánto falta para tu próximo
-golpe blanco. La marca blanca es lo que tarda el casteo (con margen y tu latencia). **Verde:** castear ya entra.
-**Ámbar:** espera el golpe y castea apenas pegue. **Gris:** no entra. Al margen de 0.3 s se le suma tu latencia
-(la del juego): pide menos weaves, pero los que pide te dan los tiempos. Las dos cosas se apagan en Ajustes.
+Con 3 o 4 cargas aparece un **panel de golpes** arriba de los iconos: una barra por arma (verde la principal, azul la
+otra) que se llena hasta tu golpe blanco. La parte roja de cada barra es lo que tarda el casteo (con margen y tu
+latencia): si empiezas a castear cuando la barra ya entró al rojo, cortas el golpe. Abajo dice qué hacer:
+**"Castea ya: tienes 0.6 s"** (el tiempo que te queda para empezar), **"Espera el golpe y castea apenas pegue"** o
+**"No entra entre golpes"**. Al margen de 0.3 s se le suma tu latencia (la del juego). Las dos cosas se apagan en
+Ajustes.
 
 **Doble Flametongue (Chamán Mejora):** en Ajustes (desmarcado por defecto). Marcado, fuera de combate pide Flametongue
 Weapon también en la mano principal, en vez de Windfury. En Rebuffed el +25% de Flametongue va solo a Flametongue

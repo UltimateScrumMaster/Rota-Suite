@@ -32,10 +32,12 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
-- **Barra de golpes (weaving):** con 3-4 Maelstrom, abajo dentro del icono grande: cuánto falta para el próximo
-  golpe blanco y una marca con lo que tarda el casteo (margen + latencia). Verde = castear ya entra, ámbar = esperar
-  el golpe y castear apenas pegue, gris = no entra. `State:SwingWindow` calcula la ventana después del próximo golpe
-  (armas a menos de 0.15 s cuentan como juntas). La regla le pasa lo que necesita con `showWeave()`. Al margen se le
+- **Panel de golpes (weaving):** con 3-4 Maelstrom, arriba del HUD (se mueve con él): una barra por mano que se
+  llena hasta el golpe (verde principal, azul izquierda, como la WeakAura de weaving que usa el autor) con la parte
+  roja = lo que tarda el casteo (margen + latencia): empezar a castear en el rojo corta el golpe. Texto abajo:
+  "Castea ya: tienes X s" / "Espera el golpe y castea apenas pegue" / "No entra entre golpes". Reemplazó a la barra
+  chica dentro del icono (el autor quería ver la ventana, no un color). `State:SwingWindow` calcula la ventana
+  después del próximo golpe (armas a menos de 0.15 s cuentan como juntas). La regla le pasa lo que necesita con `showWeave()`. Al margen se le
   suma la latencia (`GetNetStats`, leída cada 2 s; `latency()`). Las dos se apagan en Ajustes (`weaveBar`,
   `weaveLatency`). Del consejo de esta sesión: no hacer timeline tipo Hekili (adivina procs de Maelstrom).
 - **Doble Flametongue** (Chamán Mejora, Ajustes, `shaDoubleFT`): fuera de combate pide Flametongue también en la
@@ -110,7 +112,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1200 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1204 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -135,8 +137,8 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    armar la tabla propia con un script que lea la base de datos de Whitemane (API JSON con los hechizos; las fichas de
    objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
 3. Probar en el juego el lightning weaving: que `GetSpellInfo` dé el tiempo de casteo (con o sin el descuento de
-   Maelstrom; la regla se arregla con los dos), que el reloj de golpes acierte con Windfury y doble arma, y que la
-   barra de golpes se vea bien dentro del icono grande (y en la columna "Chamán Mejora" de Ajustes).
+   Maelstrom; la regla se arregla con los dos), que el reloj de golpes acierte con Windfury y doble arma, y que el
+   panel de golpes se vea bien arriba del HUD (y en la columna "Chamán Mejora" de Ajustes).
 4. "Recomienda mal el burst" (reporte del autor con UH Morb): el `/rota burstlog` mostró el icono chico vacío después
    de la espera. Causa: `spellReady("BF")` daba true sin tener Blood Fury, la regla devolvía BF y el compilador la
    descartaba entera. Arreglado en `spellReady` (un hechizo que no tenés no está listo); falta confirmarlo en el juego.

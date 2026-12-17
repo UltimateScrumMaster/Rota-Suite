@@ -283,7 +283,7 @@ function SafeEnv.latency()
     local s = S()
     return (s and s.latency) or 0
 end
---- Le dice a la barra de golpes cuanto tiempo hace falta para castear entre golpes (segundos)
+--- Le dice al panel de golpes cuanto tiempo hace falta para castear entre golpes (segundos)
 function SafeEnv.showWeave(need)
     local s = S()
     if s and type(need) == "number" then s.weaveNeed = need end

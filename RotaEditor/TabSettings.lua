@@ -1,7 +1,7 @@
 -- RotaEditor/TabSettings.lua — Pestana "Ajustes": lo que cambia lo que sugiere la rotacion, fuera de las reglas
 --
 -- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, buffs equivalentes, glifos de la build y la
--- rotacion vieja (v1), y Chaman Mejora (weaving, latencia, barra de golpes, doble Flametongue). Antes estaban en
+-- rotacion vieja (v1), y Chaman Mejora (weaving, latencia, panel de golpes, doble Flametongue). Antes estaban en
 -- Opciones; Opciones quedo para el addon en si.
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
@@ -132,14 +132,14 @@ function TabSettings:Init(parent)
         "Marcada: al margen de 0.3 s le suma tu latencia (la del juego, en ms).",
         "Pide menos weaves, pero los que pide te dan los tiempos.",
     })
-    self.weaveBarCb = Check(c, "Barra de golpes en el icono grande",
+    self.weaveBarCb = Check(c, "Panel de golpes (ventana para castear)",
         function() return Settings().weaveBar ~= false end,
         function(v) Settings().weaveBar = v end)
     Below(self.weaveBarCb, self.weaveLatCb)
-    Tooltip(self.weaveBarCb, "Barra de golpes", {
-        "Abajo del icono grande, con 3-4 Maelstrom: cuánto falta para tu próximo golpe blanco.",
-        "La marca blanca es lo que tarda el casteo (con margen y latencia).",
-        "Verde: castear ya entra. Ámbar: espera el golpe y castea apenas pegue. Gris: no entra.",
+    Tooltip(self.weaveBarCb, "Panel de golpes", {
+        "Arriba de los iconos, con 3-4 Maelstrom: una barra por arma que se llena hasta el golpe blanco.",
+        "La parte roja es lo que tarda el casteo (con margen y latencia): si empiezas a castear cuando",
+        "la barra ya está en el rojo, cortas el golpe. Abajo dice cuánto tiempo te queda para empezar.",
     })
     self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",
         function() return Settings().shaDoubleFT == true end,

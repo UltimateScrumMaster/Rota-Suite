@@ -5593,7 +5593,7 @@ local function SuiteWeave()
 end
 SuiteWeave()
 
--- Weaving: ventana despues del golpe, latencia, barra de golpes y doble Flametongue
+-- Weaving: ventana despues del golpe, latencia, panel de golpes y doble Flametongue
 local function SuiteWeaveBar()
     print("\n[Suite] Barra de golpes, latencia y doble Flametongue")
     local State, st, UI = RotaCore.State, RotaCore.State.data, RotaCore.UI
@@ -5618,13 +5618,12 @@ local function SuiteWeaveBar()
     w, g = State:SwingWindow(300.6)
     Assert(w == 0 and g == 0, "Ventana: sin golpes vistos, 0")
 
-    -- Estado de la barra
-    local kind, frac, mark = UI.WeaveBarState(1.2, 1.3, 0.8, 0)
-    Assert(kind == "now" and math.abs(frac - 1.2 / 1.3) < 0.01 and math.abs(mark - 0.8 / 1.3) < 0.01,
-        "Barra: el casteo entra antes del golpe: verde")
-    Assert(UI.WeaveBarState(1.2, 1.3, 0.8, 0.5) == "next", "Barra: con el GCD que falta ya no entra: esperar el golpe")
-    Assert(UI.WeaveBarState(0.5, 1.3, 0.8, 0) == "next", "Barra: poco para el golpe: ambar, castear apenas pegue")
-    Assert(UI.WeaveBarState(0.5, 0.7, 0.8, 0) == "no", "Barra: la ventana siguiente es mas corta que el casteo: gris")
+    -- Ventana para castear
+    local kind, left = UI.WeaveWindow(1.2, 1.3, 0.8, 0)
+    Assert(kind == "now" and math.abs(left - 0.4) < 0.01, "Ventana: el casteo entra: quedan 0.4 s para empezarlo")
+    Assert(UI.WeaveWindow(1.2, 1.3, 0.8, 0.5) == "next", "Ventana: con el GCD que falta ya no entra: esperar el golpe")
+    Assert(UI.WeaveWindow(0.5, 1.3, 0.8, 0) == "next", "Ventana: poco para el golpe: castear apenas pegue")
+    Assert(UI.WeaveWindow(0.5, 0.7, 0.8, 0) == "no", "Ventana: la siguiente es mas corta que el casteo: no castear")
 
     -- Latencia (GetNetStats, en ms)
     _G.GetNetStats = function() return 0, 0, 250 end
@@ -5650,20 +5649,35 @@ local function SuiteWeaveBar()
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: sin compensar latencia, 0.8 s entra")
     set.weaveLatency = nil
 
-    -- La barra en el icono grande
-    if UI.weaveFill then
+    -- El panel de golpes
+    if UI.weavePanel then
+        mhS, ohS = 1.3, 1.3
         sw.mh, sw.oh, sw.last = 401.2, 401.25, 400
         UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
-        local r, gg = UI.weaveFill:GetVertexColor()
-        Assert(UI.weaveFill:IsShown() and r < 0.5 and gg > 0.9, "Barra: se muestra en verde cuando el casteo entra")
+        Assert(UI.weavePanel:IsShown() and UI.weaveMH.fill:IsShown() and UI.weaveOH.fill:IsShown(),
+            "Panel: con 3-4 Maelstrom se ve, una barra por mano")
+        Assert(math.abs(UI.weaveMH.red.width - 0.8 / 1.3 * 180) < 0.5, "Panel: la parte roja es lo que tarda el casteo")
+        Assert(UI.weaveText.text and UI.weaveText.text:find("tienes 0.4 s", 1, true),
+            "Panel: dice cuanto queda para empezar el casteo")
+        UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 0.5, now = 400.7, gcdRemains = 0 })
+        Assert(UI.weaveText.text:find("Espera el golpe", 1, true), "Panel: ya no entra: esperar el golpe")
+        local gs = { weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 }
+        UI:UpdateWeaveBar(gs)
+        collectgarbage("collect"); collectgarbage("stop")
+        local m0 = collectgarbage("count")
+        for i = 1, 500 do gs.swingIn = 1.2 - (i % 12) / 10; gs.now = 400 + (i % 12) / 10; UI:UpdateWeaveBar(gs) end
+        local dm = collectgarbage("count") - m0
+        collectgarbage("restart")
+        Assert(dm <= 0.0001, "Panel: no crea basura por tick")
         set.weaveBar = false
         UI:UpdateWeaveBar({ weaveNeed = 0.8, swingIn = 1.2, now = 400, gcdRemains = 0 })
-        Assert(not UI.weaveFill:IsShown(), "Barra: se apaga desde Ajustes")
+        Assert(not UI.weavePanel:IsShown(), "Panel: se apaga desde Ajustes")
         set.weaveBar = nil
         UI:UpdateWeaveBar({ weaveNeed = 0, swingIn = 1.2, now = 400, gcdRemains = 0 })
-        Assert(not UI.weaveFill:IsShown(), "Barra: sin 3-4 Maelstrom no se muestra")
+        Assert(not UI.weavePanel:IsShown(), "Panel: sin 3-4 Maelstrom no se muestra")
+        UI.weaveTextKey = nil
     else
-        Assert(false, "Barra: el icono grande tiene la barra de golpes")
+        Assert(false, "Panel: el HUD tiene el panel de golpes")
     end
 
     -- Doble Flametongue
