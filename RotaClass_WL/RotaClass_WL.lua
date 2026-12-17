@@ -253,6 +253,17 @@ local function UpdateWarlockState(state, _)
     wl.projCod = (cod > t0) and (cod - t0) or 0
     wl.projCoe = (coe > t0) and (coe - t0) or 0
     wl.projHaunt = castingHaunt and 12 or ((haunt > t0) and (haunt - t0) or 0)
+
+    -- Panel de DoTs: UA (Afliccion) o Immolate (Demonologia / Destruccion), sin cortar el ultimo tick
+    local St = RotaCore.State
+    if St and St.ShowDot then
+        if WlHas(state, "UA") then
+            if not castingUA then St:ShowDot(1, "UA", ua, ctUA) end
+        elseif WlHas(state, "IMM") and castName ~= NAME.IMM then
+            local ctImm = SpellCastSec(47811)
+            St:ShowDot(1, "IMM", imm, ctImm > 0 and ctImm or 2)
+        end
+    end
 end
 
 -- Maldicion a mantener. var curse: "auto" (Doom en bosses, Agony en el resto), "doom", "agony", "elements"

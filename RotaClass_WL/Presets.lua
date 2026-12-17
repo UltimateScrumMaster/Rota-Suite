@@ -177,8 +177,8 @@ end
         R("demo_corr", "CORR", "Corruption (antes que Immolate: da Molten Core)", [[
 if wl.corruption <= gcd() and known("CORR") then return "CORR" end
 ]]),
-        R("demo_imm", "IMM", "Immolate", [[
-if wl.immolate <= gcd() + 2 and known("IMM") then return "IMM" end
+        R("demo_imm", "IMM", "Immolate (renovar cuando le queda el tiempo de casteo: sin cortar el ultimo tick)", [[
+if wl.immolate - gcd() <= castTime("IMM") and known("IMM") then return "IMM" end
 ]]),
         R("demo_sf", "SF", "Decimation: Soul Fire", [[
 if wl.decimation > gcd() and known("SF") then return "SF" end
@@ -210,8 +210,8 @@ end
 ]]),
         LifeTap("dest"),
         Curse("dest", "auto"),
-        R("dest_imm", "IMM", "Immolate", [[
-if wl.immolate <= gcd() + 2 and known("IMM") then return "IMM" end
+        R("dest_imm", "IMM", "Immolate (renovar cuando le queda el tiempo de casteo: sin cortar el ultimo tick)", [[
+if wl.immolate - gcd() <= castTime("IMM") and known("IMM") then return "IMM" end
 ]]),
         R("dest_conf", "CONF", "Conflagrate (necesita Immolate)", [[
 if wl.immolate > gcd() and ready("CONF") then return "CONF" end

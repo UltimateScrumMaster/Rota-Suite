@@ -82,7 +82,7 @@ Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
 - **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
   guantes / racial, buffs equivalentes, lightning weaving, latencia, panel de golpes y doble Flametongue
-  (Chamán Mejora), glifos de la build y la rotación vieja (v1).
+  (Chamán Mejora), panel de DoTs (Brujo y Sacerdote Sombras), glifos de la build y la rotación vieja (v1).
 - **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
   correcto en su fila.
@@ -124,6 +124,12 @@ latencia): si empiezas a castear cuando la barra ya entró al rojo, cortas el go
 **"Castea ya: tienes 0.6 s"** (el tiempo que te queda para empezar), **"Espera el golpe y castea apenas pegue"** o
 **"No entra entre golpes"**. Al margen de 0.3 s se le suma tu latencia (la del juego). Las dos cosas se apagan en
 Ajustes.
+
+**Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
+renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra
+que se llena hasta el momento de empezar a castearlo. Si empiezas el casteo en la **zona verde** de la derecha, el
+DoT nuevo llega justo después del último tick; antes, lo corta y pierdes ese tick. A la derecha dice **"castea en
+1.2 s"** o **"castea ya"**.
 
 **Doble Flametongue (Chamán Mejora):** en Ajustes (desmarcado por defecto). Marcado, fuera de combate pide Flametongue
 Weapon también en la mano principal, en vez de Windfury. En Rebuffed el +25% de Flametongue va solo a Flametongue

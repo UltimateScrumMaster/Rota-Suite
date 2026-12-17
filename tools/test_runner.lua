@@ -5720,6 +5720,60 @@ local function SuiteKillCommandPet()
     st.hasSpell, st.inCombat, st.hun = oldHas, oldCombat, oldHun
 end
 SuiteKillCommandPet()
+
+-- Panel de DoTs (casters) y Immolate sin cortar el ultimo tick
+local function SuiteDotPanel()
+    print("\n[Suite] Panel de DoTs y Immolate")
+    local P, st, UI = RotaCore.Profiles, RotaCore.State.data, RotaCore.UI
+    local set = _G.RotaCoreDB.settings
+    local rule
+    for _, r in ipairs(P.presets.wl_destruction_pve.lists.main) do if r.id == "dest_imm" then rule = r end end
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_imm" }, spells = P.presets.wl_destruction_pve.spells,
+        lists = { main = { rule }, off = {} } })
+    local oldHas, oldCombat, oldTarget, oldGcd, oldWl = st.hasSpell, st.inCombat, st.hasTarget, st.gcdRemains, st.wl
+    st.hasSpell, st.gcdRemains, st.wl = function() return true end, 0, { immolate = 2.0 }
+    wowmock.setSpellCastTime("Immolate", 1500)
+    Assert(ev.evaluatorMain(st) == nil, "Immolate: con 2 s y 1.5 de casteo todavia no (cortaria el ultimo tick)")
+    st.wl.immolate = 1.4
+    Assert(ev.evaluatorMain(st) == "IMM", "Immolate: le queda el tiempo de casteo: renovar")
+    st.wl.immolate, st.gcdRemains = 2.0, 0.6
+    Assert(ev.evaluatorMain(st) == "IMM", "Immolate: cuenta el GCD que falta antes de poder castear")
+    wowmock.setSpellCastTime("Immolate", nil)
+
+    if UI.dotPanel then
+        st.inCombat, st.hasTarget = true, true
+        RotaCore.State:ShowDot(1, "UA", 3.0, 1.5)
+        st.dotAlias2 = nil
+        UI:UpdateDotPanel(st)
+        local row = UI.dotRows[1]
+        Assert(UI.dotPanel:IsShown() and row.when.text:find("castea en 1.5 s", 1, true),
+            "Panel de DoTs: falta 1.5 s para empezar a castear UA")
+        Assert(math.abs(row.bar.red.width - 1.5 / 7.5 * 180) < 0.5, "Panel de DoTs: la zona verde es el tiempo de casteo")
+        RotaCore.State:ShowDot(1, "UA", 1.0, 1.5)
+        UI:UpdateDotPanel(st)
+        Assert(row.when.text:find("castea ya", 1, true), "Panel de DoTs: en la zona: castea ya")
+        collectgarbage("collect"); collectgarbage("stop")
+        local m0 = collectgarbage("count")
+        for i = 1, 500 do st.dotRem1 = (i % 60) / 10; UI:UpdateDotPanel(st) end
+        local dm = collectgarbage("count") - m0
+        collectgarbage("restart")
+        Assert(dm <= 0.0001, "Panel de DoTs: no crea basura por tick")
+        RotaCore.State:ShowDot(1, "UA", 12, 1.5)
+        UI:UpdateDotPanel(st)
+        Assert(not UI.dotPanel:IsShown(), "Panel de DoTs: lejos de renovar no se muestra")
+        RotaCore.State:ShowDot(1, "UA", 1.0, 1.5)
+        set.dotPanel = false
+        UI:UpdateDotPanel(st)
+        Assert(not UI.dotPanel:IsShown(), "Panel de DoTs: se apaga desde Ajustes")
+        set.dotPanel = nil
+        st.dotAlias1 = nil
+        UI:UpdateDotPanel(st)
+    else
+        Assert(false, "Panel de DoTs: el HUD tiene el panel")
+    end
+    st.hasSpell, st.inCombat, st.hasTarget, st.gcdRemains, st.wl = oldHas, oldCombat, oldTarget, oldGcd, oldWl
+end
+SuiteDotPanel()
     print("\n[Suite] Buffs equivalentes")
     local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaEditor.TabSettings
     local function rule(preset, id)

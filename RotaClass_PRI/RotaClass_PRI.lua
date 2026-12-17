@@ -109,6 +109,19 @@ local function UpdatePriestState(state, _)
         end
     end
     pri.swp, pri.vt, pri.dp = swp, vt, dp
+    -- Panel de DoTs: Vampiric Touch sin cortar el ultimo tick (renovar cuando le queda el tiempo de casteo)
+    local St = RotaCore.State
+    if St and St.ShowDot and PriHas(state, "VT") then
+        local casting = _G.UnitCastingInfo and _G.UnitCastingInfo("player")
+        if casting ~= NAME.VT then
+            local ct = 0
+            if _G.GetSpellInfo then
+                local _, _, _, _, _, _, ms = _G.GetSpellInfo(48160)
+                ct = (ms and ms > 0) and ms / 1000 or 1.5
+            end
+            St:ShowDot(1, "VT", vt, ct)
+        end
+    end
     pri.moving = (_G.GetUnitSpeed and (_G.GetUnitSpeed("player") or 0) > 0) and true or false
 end
 

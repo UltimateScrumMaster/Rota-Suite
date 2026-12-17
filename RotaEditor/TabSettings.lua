@@ -1,7 +1,7 @@
 -- RotaEditor/TabSettings.lua — Pestana "Ajustes": lo que cambia lo que sugiere la rotacion, fuera de las reglas
 --
 -- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, buffs equivalentes, glifos de la build y la
--- rotacion vieja (v1), y Chaman Mejora (weaving, latencia, panel de golpes, doble Flametongue). Antes estaban en
+-- rotacion vieja (v1), Chaman Mejora (weaving, latencia, panel de golpes, doble Flametongue) y panel de DoTs. Antes en
 -- Opciones; Opciones quedo para el addon en si.
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
@@ -149,6 +149,19 @@ function TabSettings:Init(parent)
         "Marcada: fuera de combate pide Flametongue Weapon en las dos armas, en vez de Windfury en la principal.",
         "En Rebuffed el +25% de Flametongue va solo a Flametongue Attack.",
     })
+    local hDot = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    hDot:SetFontObject(GameFontNormal)
+    hDot:SetText("|cFFFFFF00Brujo y Sacerdote Sombras|r")
+    Below(hDot, self.doubleFtCb, -10)
+    self.dotPanelCb = Check(c, "Panel de DoTs (cuándo renovar sin perder el último tick)",
+        function() return Settings().dotPanel ~= false end,
+        function(v) Settings().dotPanel = v end)
+    Below(self.dotPanelCb, hDot, -4)
+    Tooltip(self.dotPanelCb, "Panel de DoTs", {
+        "Arriba de los iconos, en combate: una barra por DoT con casteo (Unstable Affliction, Immolate,",
+        "Vampiric Touch) que se llena hasta el momento de empezar a castearlo. En la zona verde, el casteo",
+        "llega justo después del último tick; antes lo corta y lo pierdes. A la derecha, cuánto falta.",
+    })
     self.glyphHeader = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     self.glyphHeader:SetFontObject(GameFontNormal)
     self.glyphHeader:SetText("Glifos que cambian esta rotación:")
@@ -182,7 +195,7 @@ end
 function TabSettings:Refresh()
     if not self.container then return end
     for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.weaveCb,
-        self.weaveLatCb, self.weaveBarCb, self.doubleFtCb, self.useV1Cb }) do
+        self.weaveLatCb, self.weaveBarCb, self.doubleFtCb, self.dotPanelCb, self.useV1Cb }) do
         cb.Refresh()
     end
     local hasV1 = ActiveMigratedId() ~= nil

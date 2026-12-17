@@ -28,6 +28,31 @@ local WEAVE_NOW = {}
 for i = 0, 99 do WEAVE_NOW[i] = string.format("|cFF33FF33Castea ya: tienes %.1f s|r", i / 10) end
 local WEAVE_NEXT = "|cFFFFA500Espera el golpe y castea apenas pegue|r"
 local WEAVE_NO = "|cFF888888No entra entre golpes: no castees|r"
+local DOT_SPAN = 6      -- panel de DoTs: segundos que muestra la barra antes del momento de castear
+local DOT_IN = {}       -- [decimas] = "castea en 1.2 s"
+for i = 0, 99 do DOT_IN[i] = string.format("|cFFFFA500castea en %.1f s|r", i / 10) end
+local DOT_NOW = "|cFF33FF33castea ya|r"
+
+-- Barra de panel: fondo, relleno de izquierda a derecha y una zona de color pegada a la derecha
+local function PanelBar(parent, y, r, g, b, zr, zg, zb)
+    local bg = parent:CreateTexture(nil, "BACKGROUND")
+    bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bg:SetVertexColor(0, 0, 0, 0.7)
+    bg:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, y)
+    bg:SetWidth(WEAVE_W)
+    bg:SetHeight(12)
+    local fill = parent:CreateTexture(nil, "ARTWORK")
+    fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    fill:SetVertexColor(r, g, b, 1)
+    fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
+    fill:SetHeight(12)
+    local red = parent:CreateTexture(nil, "OVERLAY")
+    red:SetTexture("Interface\\Buttons\\WHITE8X8")
+    red:SetVertexColor(zr, zg, zb, 0.55)
+    red:SetPoint("TOPRIGHT", bg, "TOPRIGHT", 0, 0)
+    red:SetHeight(12)
+    return { bg = bg, fill = fill, red = red }
+end
 
 --- Persists current HUD coordinates in RotaCoreDB
 function UI:SavePosition()
@@ -686,25 +711,7 @@ function UI:Init()
     wp:SetSize(WEAVE_W, 40)
     wp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
     if wp.CreateTexture then
-        local function Bar(y, r, g, b)
-            local bg = wp:CreateTexture(nil, "BACKGROUND")
-            bg:SetTexture("Interface\\Buttons\\WHITE8X8")
-            bg:SetVertexColor(0, 0, 0, 0.7)
-            bg:SetPoint("TOPLEFT", wp, "TOPLEFT", 0, y)
-            bg:SetWidth(WEAVE_W)
-            bg:SetHeight(12)
-            local fill = wp:CreateTexture(nil, "ARTWORK")
-            fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-            fill:SetVertexColor(r, g, b, 1)
-            fill:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 0)
-            fill:SetHeight(12)
-            local red = wp:CreateTexture(nil, "OVERLAY")
-            red:SetTexture("Interface\\Buttons\\WHITE8X8")
-            red:SetVertexColor(1, 0, 0, 0.55)
-            red:SetPoint("TOPRIGHT", bg, "TOPRIGHT", 0, 0)
-            red:SetHeight(12)
-            return { bg = bg, fill = fill, red = red }
-        end
+        local function Bar(y, r, g, b) return PanelBar(wp, y, r, g, b, 1, 0, 0) end
         UI.weaveMH = Bar(0, 0.2, 0.8, 0.2)
         UI.weaveOH = Bar(-14, 0.2, 0.3, 1)
     end
@@ -717,6 +724,32 @@ function UI:Init()
     end
     wp:Hide()
     UI.weavePanel = wp
+
+    -- Panel de DoTs (Brujo, Sacerdote Sombras), en el mismo lugar: una barra por DoT que se llena hasta el momento
+    -- de empezar a castear; la zona verde de la derecha = castear ahi hace que llegue justo despues del ultimo tick
+    local dp = _G.CreateFrame("Frame", "RotaCoreDotPanel", hud)
+    dp:SetSize(WEAVE_W, 40)
+    dp:SetPoint("BOTTOMLEFT", hud, "TOPLEFT", 0, 34)
+    UI.dotRows = {}
+    for i = 1, 2 do
+        local row = {}
+        if dp.CreateTexture then
+            row.bar = PanelBar(dp, -(i - 1) * 20, 0.6, 0.4, 0.9, 0.2, 1, 0.2)
+        end
+        if dp.CreateFontString then
+            row.name = dp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            row.name:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
+            row.name:SetPoint("TOPLEFT", dp, "TOPLEFT", 2, -(i - 1) * 20)
+            row.name:SetText("")
+            row.when = dp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            row.when:SetFontObject(GameFontHighlightSmall or GameFontNormalSmall)
+            row.when:SetPoint("TOPRIGHT", dp, "TOPRIGHT", -2, -(i - 1) * 20)
+            row.when:SetText("")
+        end
+        UI.dotRows[i] = row
+    end
+    dp:Hide()
+    UI.dotPanel = dp
 
     -- Off Icon (Off-GCD / Next Swing Action, 32x32)
     UI.offIcon = CreateActionIcon("RotaCoreOffIcon", hud, 32)
@@ -1111,6 +1144,58 @@ function UI:UpdateWeaveBar(state)
     if not UI.weaveShown then wp:Show(); UI.weaveShown = true end
 end
 
+--- Una fila del panel de DoTs: false si no hay que mostrarla (lejos del momento o sin DoT)
+local function DotRow(row, alias, rem, startAt)
+    if not alias then return false end
+    local wait = rem - startAt
+    if wait > DOT_SPAN then return false end
+    if row.bar then
+        local frac = 1 - rem / (DOT_SPAN + startAt)
+        if frac < 0 then frac = 0 end
+        local zone = startAt / (DOT_SPAN + startAt)
+        row.bar.fill:SetWidth(frac * WEAVE_W > 1 and frac * WEAVE_W or 1)
+        row.bar.red:SetWidth(zone * WEAVE_W > 1 and zone * WEAVE_W or 1)
+        row.bar.bg:Show(); row.bar.fill:Show(); row.bar.red:Show()
+    end
+    if row.name and row.alias ~= alias then
+        row.alias = alias
+        local name = RotaCore.Spells and RotaCore.Spells:GetInfo(alias)
+        row.name:SetText(name or alias)
+    end
+    local key = wait > 0 and math.floor(wait * 10 + 0.001) or -1
+    if key > 99 then key = 99 end
+    if row.when and key ~= row.key then
+        row.key = key
+        row.when:SetText(key >= 0 and DOT_IN[key] or DOT_NOW)
+    end
+    return true
+end
+
+local function HideDotRow(row)
+    if row.bar then row.bar.bg:Hide(); row.bar.fill:Hide(); row.bar.red:Hide() end
+    if row.name then row.name:SetText(""); row.alias = nil end
+    if row.when then row.when:SetText(""); row.key = nil end
+end
+
+--- Panel de DoTs: en combate, cuando falta poco para renovar un DoT con casteo (UA, Immolate, Vampiric Touch). La
+-- barra se llena hasta el momento de empezar a castear; en la zona verde, castear hace que llegue justo despues del
+-- ultimo tick (antes lo corta y lo pierdes).
+function UI:UpdateDotPanel(state)
+    local dp = UI.dotPanel
+    if not dp then return end
+    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    local any = false
+    if state and state.inCombat and state.hasTarget and not (st and st.dotPanel == false) then
+        local rows = UI.dotRows
+        if DotRow(rows[1], state.dotAlias1, state.dotRem1 or 0, state.dotStart1 or 0) then any = true
+        else HideDotRow(rows[1]) end
+        if DotRow(rows[2], state.dotAlias2, state.dotRem2 or 0, state.dotStart2 or 0) then any = true
+        else HideDotRow(rows[2]) end
+    end
+    if any and not UI.dotShown then dp:Show(); UI.dotShown = true
+    elseif not any and UI.dotShown then dp:Hide(); UI.dotShown = false end
+end
+
 function UI:UpdateDisplay(mainAction, offAction)
     UI.currentMainAction = mainAction
     UI.currentOffAction = offAction
@@ -1141,6 +1226,7 @@ function UI:UpdateDisplay(mainAction, offAction)
     local isMainActionActive = (mainAction and mainAction ~= "WAIT" and mainAction ~= "")
     local state = RotaCore.State and RotaCore.State.data
     UI:UpdateWeaveBar(state)
+    UI:UpdateDotPanel(state)
     local hasAttackableTarget = state and (state.hasTarget and state.targetCanAttack and not state.targetIsDead)
     local inCombat = state and state.inCombat
 

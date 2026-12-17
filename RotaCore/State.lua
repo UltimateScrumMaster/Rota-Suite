@@ -776,6 +776,16 @@ function State:Latency(now)
     return latencySec
 end
 
+--- Panel de DoTs (casters): el modulo de clase pone hasta 2 DoTs por tick: cuanto le queda y desde cuanto antes
+-- hay que empezar a castearlo para que llegue justo despues del ultimo tick. Ver UI:UpdateDotPanel
+function State:ShowDot(slot, alias, remaining, startAt)
+    if slot == 1 then
+        stateData.dotAlias1, stateData.dotRem1, stateData.dotStart1 = alias, remaining, startAt
+    else
+        stateData.dotAlias2, stateData.dotRem2, stateData.dotStart2 = alias, remaining, startAt
+    end
+end
+
 function State:OnCombatLogEvent(...)
     local timestamp, subEvent, sourceGUID, _, sourceFlags, destGUID, destName, destFlags = ...
     if type(timestamp) == "string" and not subEvent then
@@ -1411,6 +1421,7 @@ function State:Update(now)
     stateData.swingIn = State:SwingIn(stateData.now)
     stateData.latency = State:Latency(stateData.now)
     stateData.weaveNeed = 0   -- lo pone la regla de weaving (showWeave) para el panel de golpes
+    stateData.dotAlias1, stateData.dotAlias2 = nil, nil   -- los pone el modulo de clase (State:ShowDot)
 
     local playerClass = nil
     if _G.UnitClass then
