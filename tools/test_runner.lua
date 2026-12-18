@@ -5724,6 +5724,12 @@ local function SuiteEnhVariants()
     st.sha.fireElemental = true
     Assert(Pide(1, 0.2) == "FN", "Fire Nova: tambien sale del totem del Fire Elemental")
     st.sha.fireElemental = nil
+    local pctAntes = st.powerPct
+    st.powerPct = 9
+    Assert(Pide(1, 0.2) == "SS", "Fire Nova: con menos de 10% de mana no se pide contra un solo objetivo")
+    st.powerPct = 10
+    Assert(Pide(1, 0.2) == "FN", "Fire Nova: con 10% de mana si")
+    st.powerPct = pctAntes
     st.spellCooldown = function() return cds end
     a, w = Pide(2, 0.2)
     Assert(a == "SS" and w, "Stacks: con 2 y nada para apretar, esperar Stormstrike")

@@ -157,6 +157,7 @@ Presets.SHA_ENHANCEMENT_PVE = {
         weaveMargin = 0,           -- segundos de sobra antes del golpe, ademas de la latencia
         shamanisticRageMana = 100, -- Shamanistic Rage con mana <= este %; 100 = a cooldown (Wowhead)
         fireElemental = 1,
+        novaMinMana = 10,          -- Fire Nova contra un solo objetivo: no pedirla con menos mana (%) que esto
         novaProbeMana = 40,        -- Fire Elemental: con menos mana (%) no probar con Fire Nova si el totem llega
     },
     lists = {
@@ -208,7 +209,7 @@ if sha.lightningShield <= 0 and known("LS")
 end
 ]]),
             R("enh_fn", "FN", "Fire Nova (sale de cualquier totem de fuego, tambien del Fire Elemental)", [[
-if totemHitting() and ready("FN") then return "FN" end
+if totemHitting() and powerPct() >= var("novaMinMana", 10) and ready("FN") then return "FN" end
 ]]),
             R("enh_ll", "LL", "Lava Lash", [[
 if ready("LL") then return "LL" end

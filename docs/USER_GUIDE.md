@@ -128,7 +128,7 @@ largas, desmárcalo.
 pega. Si estás golpeando a tu objetivo y Magma Totem no lo toca en 4.5 segundos, te pide ponerlo de nuevo. Si Fire Nova
 no pega, deja de pedirla hasta que el tótem sirva. El Fire Elemental nunca se reemplaza, y con menos de 40% de maná no
 te pide Fire Nova solo para averiguar si llega (variable `novaProbeMana`); si la tiras tú y pega, lo detecta y vuelve a
-pedirla.
+pedirla. Con menos de 10% de maná no pide Fire Nova contra un solo objetivo, sea cual sea el tótem (`novaMinMana`).
 
 `/rota castlog` muestra qué tiraste en combate, qué pedía el addon, con cuántas cargas, y cuántos golpes blancos
 llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de

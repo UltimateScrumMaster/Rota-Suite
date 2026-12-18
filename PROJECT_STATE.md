@@ -36,7 +36,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   combate si Magma (cada 2 s) o Fire Nova del jugador le pegan al objetivo (en AoE, a cualquiera). Magma sin pegar 4.5 s
   peleando cuerpo a cuerpo: se pide de nuevo; si el nuevo tampoco llega, recién a los 15 s. Fire Elemental u otro tótem:
   no se reemplaza; si Fire Nova no pega, no se pide por 20 s, y con
-  menos de `novaProbeMana` (40%) de maná no se prueba (si la tira el jugador y pega, se vuelve a pedir). El juego nombra los tótems con rango ("Magma Totem VII").
+  menos de `novaProbeMana` (40%) de maná no se prueba (si la tira el jugador y pega, se vuelve a pedir).
+  Mejora, un solo objetivo: sin Fire Nova con menos de `novaMinMana` (10%) de maná. El juego nombra los tótems con rango ("Magma Totem VII").
 - **Fire Nova con el Fire Elemental afuera** (Mejora y Elemental): se pide también. Sale de cualquier tótem de fuego
   (texto del hechizo 61657 en la base de Whitemane; wowsims solo exige un tótem de fuego). Antes estaba prohibido y
   dejaba huecos de 4-5 s durante los 2 minutos del elemental (video del autor). La rotación vieja (v1) no cambió.
@@ -140,7 +141,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1236 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1238 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
