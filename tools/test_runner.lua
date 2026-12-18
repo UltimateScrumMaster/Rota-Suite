@@ -5720,6 +5720,11 @@ local function SuiteEnhVariants()
     cds = 5                                            -- nada listo (el video del autor: 4 s quieto con 3 cargas)
     local a, w = Pide(3, 0.2)
     Assert(a == "LB" and not w, "Stacks: con 3 y nada para apretar, Lightning Bolt igual, nunca quieto")
+    st.spellCooldown = function(x) return x == "FN" and 0 or 5 end
+    st.sha.fireElemental = true
+    Assert(Pide(1, 0.2) == "FN", "Fire Nova: tambien sale del totem del Fire Elemental")
+    st.sha.fireElemental = nil
+    st.spellCooldown = function() return cds end
     a, w = Pide(2, 0.2)
     Assert(a == "SS" and w, "Stacks: con 2 y nada para apretar, esperar Stormstrike")
     st.spellCooldown, st.isWaiting, st.gcdRemains = oldCd, false, 0
@@ -5753,6 +5758,7 @@ local function SuiteEnhVariants()
     RotaCore.UI.currentMainAction = "LB"
     local lb = RotaCore.Spells:GetInfo("LB")
     CL:OnSent(lb); CL:OnSucceeded(lb, 800)
+    CL:OnSucceeded("Berserk", 800.05)                  -- proc del arma: nunca se apreto, no cuenta
     CL:OnSucceeded(lb, 800.1)                          -- el juego avisa dos veces (Stormstrike, Fire Nova): una sola
     st.isWaiting = true
     CL:OnSent(lb); CL:OnSucceeded(lb, 801)

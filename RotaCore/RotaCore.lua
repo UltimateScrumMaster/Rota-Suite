@@ -225,7 +225,8 @@ end
 -- Registro de casteos (/rota castlog): que tiraste, que pedia el icono grande (y el chico) cuando apretaste, cuantos
 -- stacks de Maelstrom tenias (Chaman) y si despues un golpe blanco llego tarde (cortado por el casteo). Para comparar
 -- variantes de una build con el daño de Details. Solo en combate.
-local CastLog = { size = 40, rows = {}, last = 0, count = 0, casts = 0, asked = 0, weaves = 0, lateBase = 0 }
+local CastLog = { size = 40, rows = {}, last = 0, count = 0, casts = 0, asked = 0, weaves = 0, lateBase = 0,
+    sent = {}, lastAt = {} }
 for i = 1, CastLog.size do CastLog.rows[i] = {} end
 RotaCore.CastLog = CastLog
 
@@ -236,6 +237,7 @@ end
 
 function CastLog:OnSent(spellName)
     local ui = RotaCore.UI
+    if spellName then self.sent[spellName] = true end
     self.pendName = spellName
     self.pendMain = ui and ui.currentMainAction
     self.pendOff = ui and ui.currentOffAction
@@ -247,9 +249,12 @@ end
 function CastLog:OnSucceeded(spellName, now)
     local st = RotaCore.State and RotaCore.State.data
     if not (st and st.inCombat) then return end
+    -- un proc (Berserking del arma) avisa como casteo pero nunca se aprieta: no cuenta
+    if not spellName or not self.sent[spellName] then return end
     -- Stormstrike (una por mano), Fire Nova y Totemic Recall avisan dos veces por casteo: contar una
-    local prev = self.count > 0 and self.rows[self.last]
-    if prev and prev.spell == spellName and now - (prev.t or 0) < 0.4 then return end
+    local before = self.lastAt[spellName]
+    self.lastAt[spellName] = now
+    if before and now >= before and now - before < 0.4 then return end
     -- cambiaste de build: el resumen empieza de cero (para comparar variantes)
     local p = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
     local id = p and p.meta and p.meta.id

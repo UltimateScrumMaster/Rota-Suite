@@ -91,7 +91,7 @@ end
             R("ele_aoe", "CL", "AoE: Magma > Fire Nova > Chain Lightning > Flame Shock > Lava Burst > Thunderstorm > Lightning Bolt", [[
 if aoe() then
     if not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
-    if sha.fireTotem and not sha.fireElemental and ready("FN") then return "FN" end
+    if sha.fireTotem and ready("FN") then return "FN" end
     if ready("CL") then return "CL" end
     if sha.flameShock <= gcd() and ready("ES") and known("FS") then return "FS" end
     if sha.flameShock > gcd() + 1.5 and ready("LVB") then return "LVB" end
@@ -162,7 +162,7 @@ Presets.SHA_ENHANCEMENT_PVE = {
             R("enh_aoe_totems", "MAGMA", "AoE: Magma Totem, despues Fire Nova", [[
 if aoe() then
     if not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
-    if sha.fireTotem and not sha.fireElemental and ready("FN") then return "FN" end
+    if sha.fireTotem and ready("FN") then return "FN" end
 end
 ]]),
             R("enh_maelstrom", "LB", "Maelstrom Weapon lleno: Lightning Bolt (Chain Lightning en AoE)", [[
@@ -205,8 +205,8 @@ if sha.lightningShield <= 0 and known("LS")
     return "LS"
 end
 ]]),
-            R("enh_fn", "FN", "Fire Nova", [[
-if sha.fireTotem and not sha.fireElemental and ready("FN") then return "FN" end
+            R("enh_fn", "FN", "Fire Nova (sale de cualquier totem de fuego, tambien del Fire Elemental)", [[
+if sha.fireTotem and ready("FN") then return "FN" end
 ]]),
             R("enh_ll", "LL", "Lava Lash", [[
 if ready("LL") then return "LL" end

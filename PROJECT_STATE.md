@@ -32,6 +32,9 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
+- **Fire Nova con el Fire Elemental afuera** (Mejora y Elemental): se pide también. Sale de cualquier tótem de fuego
+  (texto del hechizo 61657 en la base de Whitemane; wowsims solo exige un tótem de fuego). Antes estaba prohibido y
+  dejaba huecos de 4-5 s durante los 2 minutos del elemental (video del autor). La rotación vieja (v1) no cambió.
 - **Cartel `[CC CERCANO]`:** solo si otro enemigo cercano (no tu objetivo) tiene un control que se corta al pegarle
   (Polymorph, Hex, Sap, Freezing Trap...; lista `BREAKABLE_CC` en `State.lua`). Antes usaba `UnitIsControlled`, que
   también da true con un silencio, y contaba al propio objetivo: salía casi siempre contra el muñeco.
@@ -70,7 +73,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   espera), stacks de Maelstrom y "golpe tarde" (un golpe blanco que llegó > 0.3 s tarde después, aprox.). Resumen:
   casteos, % como pedía, LB/CL con < 5 MW, golpes tarde y la build activa. Para comparar variantes con Details.
   Cuenta una vez los casteos que el juego avisa dos veces (Stormstrike, Fire Nova, Totemic Recall) y empieza de cero
-  al cambiar de build.
+  al cambiar de build. Los procs (Berserking) no cuentan.
 - **Mejora, fuentes:** 4 videos (Ouro, Jeb, Holderhek, BRETTY; subtítulos con yt-dlp), Wowhead, la WeakAura de Ralgathor
   y el changelog. Ninguno explica weaving durante el burst. Ouro pone SS y FS antes del weave; acá va al revés (ver
   arriba). Se probaron y borraron variantes (CL primero: sin maná). Además: sin weave en movimiento, descuento de
@@ -132,7 +135,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1218 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1219 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
