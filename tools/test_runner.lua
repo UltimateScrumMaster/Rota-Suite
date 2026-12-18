@@ -3584,7 +3584,7 @@ SetBuild("auto")
 Assert(LoadAddOn("RotaClass_SHA") == true, "LoadAddOn('RotaClass_SHA') carga el modulo")
 local SHA = _G.RotaClass_SHA
 local shaMod = RotaCore:GetClassModule("SHAMAN")
-Assert(shaMod ~= nil and #shaMod.builds == 3, "Modulo SHAMAN registrado con AUTO, Elemental, Enhancement")
+Assert(shaMod ~= nil and #shaMod.builds == 7, "Modulo SHAMAN registrado con AUTO, Elemental, Enhancement y 4 variantes de Mejora")
 Assert(RotaCore.Profiles:GetPreset("sha_elemental_pve") ~= nil, "Preset sha_elemental_pve registrado")
 Assert(RotaCore.Profiles:GetPreset("sha_enhancement_pve") ~= nil, "Preset sha_enhancement_pve registrado")
 
@@ -5677,6 +5677,83 @@ local function SuiteWeaveBar()
     _G.UnitAttackSpeed, _G.GetNetStats = oldAS, oldNet
 end
 SuiteWeaveBar()
+
+-- Variantes de Mejora, Chain Lightning de reserva, reloj de golpes con haste y registro de casteos
+local function SuiteEnhVariants()
+    print("\n[Suite] Mejora: variantes del weaving, reloj con haste y /rota castlog")
+    local P, State, st = RotaCore.Profiles, RotaCore.State, RotaCore.State.data
+    local function ids(p) local t = {} for _, r in ipairs(p.lists.main) do t[#t + 1] = r.id end return table.concat(t, ",") end
+    local ouro = P.presets.sha_enh_ouro_pve
+    Assert(ouro and ids(ouro):find("enh_ss,enh_fs,enh_weave,enh_weave_wait,enh_es", 1, true),
+        "Variante Ouro: weave debajo de Stormstrike y Flame Shock, la espera antes que Earth Shock")
+    Assert(P.presets.sha_enh_cl_pve.vars.weaveCL == 1 and P.presets.sha_enh_4_pve.vars.weaveMin == 4,
+        "Variantes CL (Chain Lightning primero) y a 4 stacks")
+    Assert(not ids(P.presets.sha_enh_noweave_pve):find("weave", 1, true), "Variante sin weave: sin reglas de weave")
+    Assert(#P.presets.sha_enhancement_pve.meta.requires == 1, "Mejora: Lava Lash no es obligatorio (hay builds sin el)")
+
+    local rule
+    for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_cl" }, spells = P.presets.sha_enhancement_pve.spells,
+        lists = { main = { rule }, off = {} } })
+    local old = { st.hasSpell, st.inCombat, st.gcdRemains, st.latency, st.swingIn }
+    st.hasSpell, st.inCombat, st.gcdRemains, st.latency = function() return true end, true, 0, 0
+    st.isAoE, st.aoeMode = false, false
+    st.sha = st.sha or {}
+    st.sha.maelstrom, st.sha.moving = 3, false
+    wowmock.setSpellCastTime("Lightning Bolt", 2500)    -- sin descontar: 1.0 s con 3 stacks
+    wowmock.setSpellCastTime("Chain Lightning", 2000)   -- sin descontar: 0.8 s con 3 stacks
+    st.swingIn = 1.2
+    Assert(ev.evaluatorMain(st) == "CL", "Weave: Lightning Bolt (1.0 + 0.3) no entra en 1.2 s; Chain Lightning (0.8 + 0.3) si")
+    st.swingIn = 1.5
+    Assert(ev.evaluatorMain(st) == "LB", "Weave: si Lightning Bolt entra, Lightning Bolt")
+    wowmock.setSpellCastTime("Lightning Bolt", 1700)    -- sin descontar con haste: 0.68 s (antes no se descontaba)
+    st.swingIn = 1.1
+    Assert(ev.evaluatorMain(st) == "LB", "Weave: con haste el casteo sin descontar (1.7 s) igual se descuenta")
+    wowmock.setSpellCastTime("Lightning Bolt", 800)     -- ya descontado por el juego (con haste): no descontar otra vez
+    st.swingIn = 1.0
+    Assert(ev.evaluatorMain(st) == nil and math.abs(st.weaveNeed - 1.1) < 0.01,
+        "Weave: un casteo ya descontado (0.8 s) no se descuenta dos veces: 0.8 + 0.3 no entra en 1.0 s")
+    st.sha.moving = true
+    st.swingIn = 3
+    Assert(ev.evaluatorMain(st) == nil, "Weave: moviendote no (Ouro)")
+    st.sha.moving = false
+    wowmock.setSpellCastTime("Lightning Bolt", nil)
+    wowmock.setSpellCastTime("Chain Lightning", nil)
+    st.hasSpell, st.inCombat, st.gcdRemains, st.latency, st.swingIn = old[1], old[2], old[3], old[4], old[5]
+
+    -- Reloj de golpes: si cambia el haste a mitad del golpe, lo que falta se escala
+    local oldAS = _G.UnitAttackSpeed
+    local spd = 2.0
+    _G.UnitAttackSpeed = function() return spd, nil end
+    local sw = State.swing
+    sw.mh, sw.oh, sw.last, sw.mhSpd, sw.ohSpd = 0, 0, 0, 0, 0
+    State:OnPlayerSwing(700)
+    Assert(math.abs(State:SwingIn(700.5) - 1.5) < 0.01, "Reloj: 2.0 s de arma, faltan 1.5 s")
+    spd = 1.6                                          -- entra Flurry (+25%)
+    Assert(math.abs(State:SwingIn(700.5) - 1.2) < 0.01, "Reloj: con Flurry a mitad del golpe lo que falta baja a 1.2 s")
+    local late0 = sw.late
+    State:OnPlayerSwing(702.4)                         -- esperado ~701.7: llego 0.7 s tarde (casteo que lo corto)
+    Assert(sw.late == late0 + 1, "Reloj: un golpe que llega mas de 0.3 s tarde se cuenta (golpe cortado)")
+    _G.UnitAttackSpeed = oldAS
+    sw.mh, sw.oh, sw.last, sw.mhSpd, sw.ohSpd = 0, 0, 0, 0, 0
+
+    -- Registro de casteos
+    local CL = RotaCore.CastLog
+    CL:Reset()
+    local oldMain, oldCombat2, oldWait = RotaCore.UI.currentMainAction, st.inCombat, st.isWaiting
+    st.inCombat, st.isWaiting = true, false
+    st.sha.maelstrom = 3
+    RotaCore.UI.currentMainAction = "LB"
+    local lb = RotaCore.Spells:GetInfo("LB")
+    CL:OnSent(lb); CL:OnSucceeded(lb, 800)
+    st.isWaiting = true
+    CL:OnSent(lb); CL:OnSucceeded(lb, 801)
+    Assert(CL.casts == 2 and CL.asked == 1 and CL.weaves == 2,
+        "Castlog: 2 Lightning Bolt con 3 MW; el tirado durante la espera (gris) no cuenta como pedido")
+    RotaCore.UI.currentMainAction, st.inCombat, st.isWaiting = oldMain, oldCombat2, oldWait
+    CL:Reset()
+end
+SuiteEnhVariants()
 
 -- Rebuffed 2026-12-15: Kill Command sin mascota falla, no pedirlo
 local function SuiteKillCommandPet()

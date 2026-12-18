@@ -61,6 +61,15 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Custom la rotación.
 - **Modo aprendizaje:** muestra debajo del icono por qué sugiere cada habilidad (y, en celeste, el motivo del icono
   chico). El icono chico tiene su propia espera: la espiral sale sobre él, no sobre el grande.
+- **`/rota castlog`:** últimos 40 casteos en combate: qué tiraste, qué pedían los iconos (marca si el grande estaba en
+  espera), stacks de Maelstrom y "golpe tarde" (un golpe blanco que llegó > 0.3 s tarde después, aprox.). Resumen:
+  casteos, % como pedía, LB/CL con < 5 MW, golpes tarde y la build activa. Para comparar variantes con Details.
+- **Variantes de Mejora** (para que el autor pruebe en el juego; consejo con los 4 videos —Ouro, Jeb, Holderhek,
+  BRETTY, subtítulos bajados con yt-dlp—, Wowhead, la WeakAura de Ralgathor y el changelog): `sha_enh_ouro_pve`
+  (weave debajo de SS y FS, espera antes de ES), `sha_enh_cl_pve` (`weaveCL = 1`: CL primero también en ST y con 5
+  MW), `sha_enh_4_pve` (`weaveMin = 4`), `sha_enh_noweave_pve` (control). Comunes a todas: CL de reserva si LB no
+  entra, sin weave en movimiento, descuento de Maelstrom corregido (descontado nunca pasa de base * (1 - 0.2 *
+  stacks)), reloj de golpes que escala lo que falta si cambia el haste (Flurry) y Lava Lash ya no es obligatorio.
 - **`/rota burstlog`:** los últimos 30 cambios del icono chico (qué mostró, si esperaba, modo Burst, si había jefe,
   tipo de instancia y motivo), para revisar con datos un "recomendó mal el burst".
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
@@ -117,7 +126,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1204 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1221 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -143,7 +152,8 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
 3. Probar en el juego el lightning weaving: que `GetSpellInfo` dé el tiempo de casteo (con o sin el descuento de
    Maelstrom; la regla se arregla con los dos), que el reloj de golpes acierte con Windfury y doble arma, y que el
-   la espera del weaving (Lightning Bolt gris con cuenta, a color en 0) coincida con el golpe real (y la columna derecha de Ajustes). Panel de DoTs: probarlo con un
+   la espera del weaving (Lightning Bolt gris con cuenta, a color en 0) coincida con el golpe real; probar las 5
+   variantes de Mejora con `/rota castlog` + Details y quedarse con la mejor (y la columna derecha de Ajustes). Panel de DoTs: probarlo con un
    Brujo o Sacerdote Sombras (feedback de un jugador).
 4. "Recomienda mal el burst" (reporte del autor con UH Morb): el `/rota burstlog` mostró el icono chico vacío después
    de la espera. Causa: `spellReady("BF")` daba true sin tener Blood Fury, la regla devolvía BF y el compilador la

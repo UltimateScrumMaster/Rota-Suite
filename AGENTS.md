@@ -79,7 +79,8 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   `RotaCoreDB.charBuffWait[pj][build]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva. La ventana
   de espera se reinicia al entrar y al salir de combate (`BuffWait:ResetWindows`) y al usar ese hechizo (`OnCast`). La espera del icono chico se ve
   aparte (`state.offWaiting`): gris, borde ámbar y segundos; `RotaCore.BurstLog` (`/rota burstlog`) anota cada cambio
-  del icono chico en filas reusadas.
+  del icono chico en filas reusadas. `RotaCore.CastLog` (`/rota castlog`) anota cada casteo en combate (SENT/SUCCEEDED)
+  con lo que pedían los iconos y los stacks de Maelstrom; `State.swing.late` cuenta golpes que llegaron > 0.3 s tarde.
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
 - Dónde va cada ajuste: lo que cambia lo que sugiere la rotación (pedir pociones, glifos, buffs equivalentes, esperar

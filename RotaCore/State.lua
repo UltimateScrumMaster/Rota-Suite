@@ -706,7 +706,9 @@ RotaCore.AoERange = RotaCore.AoERange or {
 -- Golpes blancos del jugador: cuando viene el proximo de cada mano (lightning weaving del Chaman Mejora: castear
 -- Lightning Bolt con 3-4 Maelstrom solo si termina antes del proximo golpe). El log de 3.3.5 no dice de que mano es
 -- el golpe: se le asigna a la mano que lo esperaba mas cerca.
-State.swing = { mh = 0, oh = 0, last = 0 }
+-- mhSpd/ohSpd: velocidad del arma cuando se calculo el golpe; si cambia el haste a mitad del golpe (Flurry, Bloodlust)
+-- lo que falta se escala. late: golpes que llegaron mas de 0.3 s tarde (cortados por un casteo, /rota castlog)
+State.swing = { mh = 0, oh = 0, last = 0, mhSpd = 0, ohSpd = 0, late = 0, lateAt = 0 }
 
 function State:OnPlayerSwing(now)
     local sw = self.swing
@@ -714,7 +716,8 @@ function State:OnPlayerSwing(now)
     if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
     mhSpeed = mhSpeed or 0
     if not ohSpeed or ohSpeed <= 0 then
-        sw.mh, sw.oh, sw.last = now + mhSpeed, 0, now
+        if sw.mh > 0 and now - sw.last < 2 * mhSpeed and now - sw.mh > 0.3 then sw.late, sw.lateAt = sw.late + 1, now end
+        sw.mh, sw.oh, sw.last, sw.mhSpd = now + mhSpeed, 0, now, mhSpeed
         return
     end
     -- ataque extra (Windfury) justo despues de un golpe: las dos manos todavia lejos de golpear, no mueve el reloj
@@ -726,7 +729,9 @@ function State:OnPlayerSwing(now)
     if mhDue and ohDue then isMain = sw.mh <= sw.oh
     elseif mhDue or ohDue then isMain = mhDue
     else isMain = (sw.mh - now) <= (sw.oh - now) end
-    if isMain then sw.mh = now + mhSpeed else sw.oh = now + ohSpeed end
+    local due = isMain and sw.mh or sw.oh
+    if due > 0 and now - sw.last < 2 * mhSpeed and now - due > 0.3 then sw.late, sw.lateAt = sw.late + 1, now end
+    if isMain then sw.mh, sw.mhSpd = now + mhSpeed, mhSpeed else sw.oh, sw.ohSpd = now + ohSpeed, ohSpeed end
     sw.last = now
 end
 
@@ -737,10 +742,22 @@ function State:SwingIn(now)
     if sw.last <= 0 then return 0 end
     local mhSpeed = (_G.UnitAttackSpeed and _G.UnitAttackSpeed("player")) or 0
     if now - sw.last > 2 * mhSpeed + 0.5 then return 0 end
-    local nextSwing = sw.mh
-    if sw.oh > 0 and sw.oh < nextSwing then nextSwing = sw.oh end
+    local mhAt, ohAt = self:SwingTimes(now)
+    local nextSwing = mhAt
+    if ohAt > 0 and ohAt < nextSwing then nextSwing = ohAt end
     local left = nextSwing - now
     return left > 0 and left or 0
+end
+
+--- Cuando pega cada mano, escalando lo que falta si cambio la velocidad desde el ultimo golpe (0 = sin dato)
+function State:SwingTimes(now)
+    local sw = self.swing
+    local mhSpeed, ohSpeed = 0, nil
+    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
+    local mhAt, ohAt = sw.mh, sw.oh
+    if mhAt > now and sw.mhSpd > 0 and mhSpeed and mhSpeed > 0 then mhAt = now + (mhAt - now) * mhSpeed / sw.mhSpd end
+    if ohAt > now and sw.ohSpd > 0 and ohSpeed and ohSpeed > 0 then ohAt = now + (ohAt - now) * ohSpeed / sw.ohSpd end
+    return mhAt, ohAt
 end
 
 --- Ventana para castear despues del proximo golpe: segundos hasta que se abre y cuanto dura (0, 0 si no se sabe).
@@ -751,8 +768,9 @@ function State:SwingWindow(now)
     local mhSpeed, ohSpeed = 0, nil
     if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
     mhSpeed = mhSpeed or 0
-    if sw.oh <= 0 or not ohSpeed or ohSpeed <= 0 then return sw.mh - now, mhSpeed end
-    local t1, s1, t2, s2 = sw.mh, mhSpeed, sw.oh, ohSpeed
+    local mhAt, ohAt = self:SwingTimes(now)
+    if sw.oh <= 0 or not ohSpeed or ohSpeed <= 0 then return mhAt - now, mhSpeed end
+    local t1, s1, t2, s2 = mhAt, mhSpeed, ohAt, ohSpeed
     if t2 < t1 then t1, s1, t2, s2 = t2, s2, t1, s1 end
     local open, close
     if t2 - t1 < 0.15 then
@@ -1420,7 +1438,7 @@ function State:Update(now)
     stateData.suggestedOff = nil
     stateData.swingIn = State:SwingIn(stateData.now)
     stateData.latency = State:Latency(stateData.now)
-    stateData.weaveNeed = 0   -- lo pone la regla de weaving (showWeave) para la espera de abajo
+    stateData.weaveNeed, stateData.weaveSpell = 0, nil   -- los pone la regla de weaving (showWeave) para la espera
     stateData.dotAlias1, stateData.dotAlias2 = nil, nil   -- los pone el modulo de clase (State:ShowDot)
 
     local playerClass = nil

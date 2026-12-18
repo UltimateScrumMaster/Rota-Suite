@@ -216,6 +216,92 @@ function BurstLog:Print()
     end
 end
 
+-- Registro de casteos (/rota castlog): que tiraste, que pedia el icono grande (y el chico) cuando apretaste, cuantos
+-- stacks de Maelstrom tenias (Chaman) y si despues un golpe blanco llego tarde (cortado por el casteo). Para comparar
+-- variantes de una build con el daño de Details. Solo en combate.
+local CastLog = { size = 40, rows = {}, last = 0, count = 0, casts = 0, asked = 0, weaves = 0, lateBase = 0 }
+for i = 1, CastLog.size do CastLog.rows[i] = {} end
+RotaCore.CastLog = CastLog
+
+local function SpellName(alias)
+    if not alias or alias == "WAIT" or not RotaCore.Spells then return nil end
+    return (RotaCore.Spells:GetInfo(alias))
+end
+
+function CastLog:OnSent(spellName)
+    local ui = RotaCore.UI
+    self.pendName = spellName
+    self.pendMain = ui and ui.currentMainAction
+    self.pendOff = ui and ui.currentOffAction
+    local st = RotaCore.State and RotaCore.State.data
+    self.pendMW = st and st.sha and st.sha.maelstrom
+    self.pendWait = st and st.isWaiting == true   -- el icono grande estaba en espera (gris): todavia no era el momento
+end
+
+function CastLog:OnSucceeded(spellName, now)
+    local st = RotaCore.State and RotaCore.State.data
+    if not (st and st.inCombat) then return end
+    local main, off, mw, waiting = self.pendMain, self.pendOff, self.pendMW, self.pendWait
+    if self.pendName ~= spellName then   -- instantaneo sin SENT antes (o de un objeto): lo que pide ahora
+        local ui = RotaCore.UI
+        main, off = ui and ui.currentMainAction, ui and ui.currentOffAction
+        mw, waiting = st.sha and st.sha.maelstrom, st.isWaiting == true
+    end
+    self.pendName = nil
+    self.last = self.last % self.size + 1
+    if self.count < self.size then self.count = self.count + 1 end
+    local r = self.rows[self.last]
+    r.t, r.spell, r.main, r.off, r.mw, r.waiting = now, spellName, main, off, mw, waiting
+    r.asked = (spellName == SpellName(main) and not waiting) or spellName == SpellName(off)
+    self.casts = self.casts + 1
+    if r.asked then self.asked = self.asked + 1 end
+    local lb, cl = SpellName("LB"), SpellName("CL")
+    if mw and mw < 5 and (spellName == lb or spellName == cl) then self.weaves = self.weaves + 1 end
+end
+
+function CastLog:Reset()
+    self.last, self.count, self.casts, self.asked, self.weaves = 0, 0, 0, 0, 0
+    self.lateBase = RotaCore.State and RotaCore.State.swing and RotaCore.State.swing.late or 0
+end
+
+function CastLog:Print()
+    local chat = _G.DEFAULT_CHAT_FRAME
+    if not (chat and chat.AddMessage) then return end
+    local sw = RotaCore.State and RotaCore.State.swing
+    local p = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
+    local build = (p and p.meta and (p.meta.shortName or p.meta.name)) or "?"
+    if self.count == 0 then chat:AddMessage("|cFFFFFF00[RotaCore]|r Todavía no tiraste nada en combate.") return end
+    chat:AddMessage("|cFFFFFF00[RotaCore]|r Últimos casteos en combate (el último abajo):")
+    local now = (_G.GetTime and _G.GetTime()) or 0
+    for k = self.count - 1, 0, -1 do
+        local r = self.rows[(self.last - 1 - k) % self.size + 1]
+        local late = sw and sw.lateAt >= r.t and sw.lateAt - r.t < 3
+        local nextRow = k > 0 and self.rows[(self.last - k) % self.size + 1]
+        if late and nextRow and nextRow.t <= sw.lateAt then late = false end
+        chat:AddMessage(string.format("  hace %ds: %s%s | pedía %s%s%s%s", math.floor(now - (r.t or now)),
+            r.spell or "?", r.mw and string.format(" (%d MW)", r.mw) or "", SpellName(r.main) or "nada",
+            r.waiting and " (esperando)" or "",
+            r.off and (" / " .. (SpellName(r.off) or r.off)) or "", late and " |cFFFF4444golpe tarde|r" or ""))
+    end
+    local lateN = sw and (sw.late - self.lateBase) or 0
+    chat:AddMessage(string.format("|cFFFFFF00[RotaCore]|r %s: %d casteos, %d%% como pedía, %d LB/CL con menos de 5 MW, "
+        .. "%d golpes tarde (aprox.). |cFFAAAAAA/rota castlog reset para empezar de cero.|r", build, self.casts,
+        self.casts > 0 and math.floor(100 * self.asked / self.casts + 0.5) or 0, self.weaves, lateN))
+end
+
+do
+    local f = _G.CreateFrame and _G.CreateFrame("Frame")
+    if f and f.RegisterEvent then
+        f:RegisterEvent("UNIT_SPELLCAST_SENT")
+        f:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+        f:SetScript("OnEvent", function(_, event, unit, spellName)
+            if unit ~= "player" then return end
+            if event == "UNIT_SPELLCAST_SENT" then CastLog:OnSent(spellName)
+            else CastLog:OnSucceeded(spellName, (_G.GetTime and _G.GetTime()) or 0) end
+        end)
+    end
+end
+
 -- Slash command handler registered immediately at top of file
 local function HandleSlashCmd(msg)
     local cmd = (msg or ""):lower():match("^%s*(%S+)")
@@ -305,6 +391,13 @@ local function HandleSlashCmd(msg)
         end
     elseif cmd == "burstlog" then
         BurstLog:Print()
+    elseif cmd == "castlog" then
+        if (msg or ""):lower():match("reset") then
+            CastLog:Reset()
+            if _G.DEFAULT_CHAT_FRAME then _G.DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00[RotaCore]|r Registro de casteos vacío.") end
+        else
+            CastLog:Print()
+        end
     elseif cmd == "aoe" then
         if RotaCore.UI and RotaCore.UI.CycleAoEMode then
             RotaCore.UI:CycleAoEMode()
@@ -854,6 +947,7 @@ local function HandleSlashCmd(msg)
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota prepull|r — Armar o cancelar el pre-pull (sirve en una macro)")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burst [on|auto|off]|r — Cooldowns largos: siempre, contra jefes o nunca")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burstlog|r — Qué mostró el icono chico y por qué (últimos 30 cambios)")
+            _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota castlog|r — Qué tiraste y qué pedía el addon (reset: empezar de cero)")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burstmode <side|inline|corner>|r — Modo visual de Burst")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota burstscale <10..50>|r — Tamaño del mini-icono en modo Corner")
             _G.DEFAULT_CHAT_FRAME:AddMessage("  |cFFFFFFFF/rota aoe|r — Alternar Modo AoE manual")

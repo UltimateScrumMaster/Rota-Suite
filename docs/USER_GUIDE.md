@@ -114,7 +114,8 @@ daño sin darte cuenta.
 
 **Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Marcado, con 3 o 4 cargas de
 Maelstrom Weapon el icono grande pide Lightning Bolt (Chain Lightning en AoE) solo cuando el casteo termina antes de
-tu próximo golpe blanco, así no lo pierdes. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
+tu próximo golpe blanco, así no lo pierdes. Si Lightning Bolt no entra pero Chain Lightning sí (castea más rápido),
+pide Chain Lightning. Mientras te mueves no lo pide. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
 la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 
@@ -124,6 +125,18 @@ que peguen las dos). Cuando la cuenta llega a 0 se pone a color: **castéalo**. 
 abierta; si se vuelve gris con otra cuenta, ya no llegabas y espera el próximo golpe. No apretes antes del 0: corta
 el golpe. Si Stormstrike, Earth Shock o Flame Shock están listos, los pide antes. La cuenta ya descuenta un margen de
 0.3 s y tu latencia (la del juego). El addon no puede castear por ti: solo te avisa.
+
+**Variantes de Mejora para probar el weaving:** con el botón de build (o `/rota build`) puedes elegir, además de
+**Enhancement** (weave arriba de Stormstrike, como Wowhead):
+- **Enh weave Ouro:** el weave va debajo de Stormstrike y Flame Shock, y la espera del weave antes que Earth Shock
+  (como el video de Ouro).
+- **Enh weave CL:** igual, pero Chain Lightning primero cuando está listo, también en un solo objetivo y con 5 cargas.
+- **Enh weave a 4:** igual que Ouro, pero el weave solo con 4 cargas (Holderhek: "mucho más fácil a 4 que a 3").
+- **Enh sin weave:** solo con 5 cargas, para comparar.
+
+Para comparar: `/rota castlog reset` antes de la pelea, y después `/rota castlog` muestra qué tiraste, qué pedía el
+addon, con cuántas cargas, y cuántos golpes blancos llegaron tarde (cortados por un casteo, aproximado). Junto con
+el daño de Details, se ve cuál variante rinde más.
 
 **Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
 renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra
@@ -171,6 +184,7 @@ Todos empiezan con `/rota` (o `/rotacore`). No se usa `/rc` porque lo usa RCLoot
 | `/rota options` | abre las opciones |
 | `/rota burst [on\|auto\|off]` | cooldowns largos: siempre, solo contra jefes o nunca (sin nada, cambia al siguiente) |
 | `/rota burstlog` | qué mostró el icono chico y por qué (últimos 30 cambios); sirve para reportar un burst mal sugerido |
+| `/rota castlog` | qué tiraste en combate y qué pedía el addon (últimos 40), con resumen; `/rota castlog reset` lo vacía |
 | `/rota aoe` | cambia el modo AoE (AUTO / OFF / ON) |
 | `/rota build <build>` | elige la build (DK: auto, frost, morb, ums, unholy) |
 | `/rota lock` | bloquea o desbloquea los iconos |
