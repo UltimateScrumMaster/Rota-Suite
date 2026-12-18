@@ -64,6 +64,10 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **`/rota castlog`:** últimos 40 casteos en combate: qué tiraste, qué pedían los iconos (marca si el grande estaba en
   espera), stacks de Maelstrom y "golpe tarde" (un golpe blanco que llegó > 0.3 s tarde después, aprox.). Resumen:
   casteos, % como pedía, LB/CL con < 5 MW, golpes tarde y la build activa. Para comparar variantes con Details.
+  Cuenta una vez los casteos que el juego avisa dos veces (Stormstrike, Fire Nova, Totemic Recall) y empieza de cero
+  al cambiar de build. Primera prueba del autor (muñecos, una pelea por variante, AoE AUTO contó varios muñecos):
+  Enhancement 4.2k, Ouro 4.3k, CL 4.0k (sin maná, 15 golpes tarde), a 4 3.9k (sin maná), sin weave 4.2k: sin
+  ganador claro; repetir en un muñeco solo, misma duración.
 - **Variantes de Mejora** (para que el autor pruebe en el juego; consejo con los 4 videos —Ouro, Jeb, Holderhek,
   BRETTY, subtítulos bajados con yt-dlp—, Wowhead, la WeakAura de Ralgathor y el changelog): `sha_enh_ouro_pve`
   (weave debajo de SS y FS, espera antes de ES), `sha_enh_cl_pve` (`weaveCL = 1`: CL primero también en ST y con 5

@@ -136,7 +136,7 @@ el golpe. Si Stormstrike, Earth Shock o Flame Shock están listos, los pide ante
 
 Para comparar: `/rota castlog reset` antes de la pelea, y después `/rota castlog` muestra qué tiraste, qué pedía el
 addon, con cuántas cargas, y cuántos golpes blancos llegaron tarde (cortados por un casteo, aproximado). Junto con
-el daño de Details, se ve cuál variante rinde más.
+el daño de Details, se ve cuál variante rinde más. El resumen empieza de cero solo cuando cambias de build.
 
 **Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
 renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra

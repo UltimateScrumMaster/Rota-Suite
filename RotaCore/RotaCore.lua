@@ -241,6 +241,13 @@ end
 function CastLog:OnSucceeded(spellName, now)
     local st = RotaCore.State and RotaCore.State.data
     if not (st and st.inCombat) then return end
+    -- Stormstrike (una por mano), Fire Nova y Totemic Recall avisan dos veces por casteo: contar una
+    local prev = self.count > 0 and self.rows[self.last]
+    if prev and prev.spell == spellName and now - (prev.t or 0) < 0.4 then return end
+    -- cambiaste de build: el resumen empieza de cero (para comparar variantes)
+    local p = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
+    local id = p and p.meta and p.meta.id
+    if id ~= self.build then self:Reset(); self.build = id end
     local main, off, mw, waiting = self.pendMain, self.pendOff, self.pendMW, self.pendWait
     if self.pendName ~= spellName then   -- instantaneo sin SENT antes (o de un objeto): lo que pide ahora
         local ui = RotaCore.UI

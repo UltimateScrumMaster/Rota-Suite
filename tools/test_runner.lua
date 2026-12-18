@@ -5746,6 +5746,7 @@ local function SuiteEnhVariants()
     RotaCore.UI.currentMainAction = "LB"
     local lb = RotaCore.Spells:GetInfo("LB")
     CL:OnSent(lb); CL:OnSucceeded(lb, 800)
+    CL:OnSucceeded(lb, 800.1)                          -- el juego avisa dos veces (Stormstrike, Fire Nova): una sola
     st.isWaiting = true
     CL:OnSent(lb); CL:OnSucceeded(lb, 801)
     Assert(CL.casts == 2 and CL.asked == 1 and CL.weaves == 2,
