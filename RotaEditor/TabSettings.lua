@@ -129,7 +129,7 @@ function TabSettings:Init(parent)
         function(v) Settings().weaveLatency = v end)
     Below(self.weaveLatCb, self.weaveCb)
     Tooltip(self.weaveLatCb, "Latencia", {
-        "Marcada: al margen de 0.3 s le suma tu latencia (la del juego, en ms).",
+        "Marcada: al tiempo de casteo le suma tu latencia (la del juego, en ms).",
         "Pide menos weaves, pero los que pide te dan los tiempos.",
     })
     self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",

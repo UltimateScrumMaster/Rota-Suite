@@ -32,15 +32,14 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
-- **Weave: las cargas mandan** (pedido del autor): con 3-4 Maelstrom, `enh_weave` y `enh_weave_hold` van antes que
-  Stormstrike. LB a color si entra; si falta `weaveHold` (0.5 s) o menos para poder castear, `wait()` con cuenta
-  regresiva en el icono grande; si falta más, habilidades normales. `enh_weave_wait` (sin tope) queda al final, antes
-  de `enh_wait`. La espera cuenta el GCD y pide CL si LB no entra en la ventana siguiente. CL de reserva solo al
-  abrirse la ventana (`weaveStart`) para que el icono no salte de LB a CL. Misma cuenta en las tres (`showWeave()`).
-  Elegido con una simulación aproximada (64 peleas de 5 min por regla, 300 ms de latencia, daño de los tooltips del
-  autor), swing 1.9 s y armas juntas: sin weave 0%, orden de Ouro +0.5%, weave antes de SS sin esperar +1.2%, con
-  espera <= 0.5 s +1.4%, esperando siempre -0.3%. Armas sueltas: +0.4%. Compara reglas, no predice DPS real.
-  Pantallas probadas y borradas: barrita en el icono, panel tipo WeakAura, barras del tiempo para castear.
+- **Weave: las cargas mandan** (pedido del autor): con 3-4 Maelstrom, `enh_weave` pide LB antes que Stormstrike si
+  termina antes del próximo golpe (casteo + GCD + latencia + `weaveMargin` 0). Si no entra, habilidades normales; si no
+  queda ninguna, `enh_weave_fill` pide LB igual. Sin cuentas regresivas. CL solo en AoE (de reserva no rendía más).
+  **En Rebuffed un casteo con Maelstrom atrasa el golpe, no lo pierde** (Wowhead dice que se pierde): visto en 3
+  casteos de un video del autor, donde el golpe sale apenas termina el casteo. Antes el icono lo dejaba más de 4 s
+  esperando Stormstrike con 3 cargas. Simulación aproximada con sus velocidades (1.3-1.9 s), armas juntas y sueltas,
+  contra no hacer weave: esta regla +2.8% a +3.1% de promedio; la anterior (margen 0.3 y espera) +0.4%.
+  Descartado: esperar el golpe en gris, barrita en el icono, panel tipo WeakAura, barras del tiempo para castear.
 - **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): arriba del HUD. El módulo
   de clase llama `State:ShowDot(slot, alias, queda, empezarA)` (UA o Immolate en el Brujo, Vampiric Touch en el
   Sacerdote; no mientras ya lo castea). Barra violeta que se llena hasta que el DoT vence, zona verde = el tiempo de
@@ -130,7 +129,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1227 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1215 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

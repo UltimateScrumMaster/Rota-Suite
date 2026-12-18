@@ -708,8 +708,7 @@ RotaCore.AoERange = RotaCore.AoERange or {
 -- el golpe: se le asigna a la mano que lo esperaba mas cerca.
 -- mhSpd/ohSpd: velocidad del arma cuando se calculo el golpe; si cambia el haste a mitad del golpe (Flurry, Bloodlust)
 -- lo que falta se escala. late: golpes que llegaron mas de 0.3 s tarde (cortados por un casteo, /rota castlog)
--- gcdAt: GCD que faltaba cuando pego el ultimo golpe (la ventana para castear se abre cuando termina)
-State.swing = { mh = 0, oh = 0, last = 0, mhSpd = 0, ohSpd = 0, late = 0, lateAt = 0, gcdAt = 0 }
+State.swing = { mh = 0, oh = 0, last = 0, mhSpd = 0, ohSpd = 0, late = 0, lateAt = 0 }
 
 function State:OnPlayerSwing(now)
     local sw = self.swing
@@ -719,7 +718,6 @@ function State:OnPlayerSwing(now)
     if not ohSpeed or ohSpeed <= 0 then
         if sw.mh > 0 and now - sw.last < 2 * mhSpeed and now - sw.mh > 0.3 then sw.late, sw.lateAt = sw.late + 1, now end
         sw.mh, sw.oh, sw.last, sw.mhSpd = now + mhSpeed, 0, now, mhSpeed
-        sw.gcdAt = stateData.gcdRemains or 0
         return
     end
     -- ataque extra (Windfury) justo despues de un golpe: las dos manos todavia lejos de golpear, no mueve el reloj
@@ -734,7 +732,7 @@ function State:OnPlayerSwing(now)
     local due = isMain and sw.mh or sw.oh
     if due > 0 and now - sw.last < 2 * mhSpeed and now - due > 0.3 then sw.late, sw.lateAt = sw.late + 1, now end
     if isMain then sw.mh, sw.mhSpd = now + mhSpeed, mhSpeed else sw.oh, sw.ohSpd = now + ohSpeed, ohSpeed end
-    sw.last, sw.gcdAt = now, stateData.gcdRemains or 0
+    sw.last = now
 end
 
 --- Segundos hasta el proximo golpe blanco (cualquier mano). 0 si no se sabe (sin golpes recientes, fuera de rango
@@ -760,30 +758,6 @@ function State:SwingTimes(now)
     if mhAt > now and sw.mhSpd > 0 and mhSpeed and mhSpeed > 0 then mhAt = now + (mhAt - now) * mhSpeed / sw.mhSpd end
     if ohAt > now and sw.ohSpd > 0 and ohSpeed and ohSpeed > 0 then ohAt = now + (ohAt - now) * ohSpeed / sw.ohSpd end
     return mhAt, ohAt
-end
-
---- Ventana para castear despues del proximo golpe: segundos hasta que se abre y cuanto dura (0, 0 si no se sabe).
--- Con dos armas casi juntas (< 0.15 s) la ventana arranca despues de las dos.
-function State:SwingWindow(now)
-    local sw = self.swing
-    if self:SwingIn(now) <= 0 then return 0, 0 end
-    local mhSpeed, ohSpeed = 0, nil
-    if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
-    mhSpeed = mhSpeed or 0
-    local mhAt, ohAt = self:SwingTimes(now)
-    if sw.oh <= 0 or not ohSpeed or ohSpeed <= 0 then return mhAt - now, mhSpeed end
-    local t1, s1, t2, s2 = mhAt, mhSpeed, ohAt, ohSpeed
-    if t2 < t1 then t1, s1, t2, s2 = t2, s2, t1, s1 end
-    local open, close
-    if t2 - t1 < 0.15 then
-        open, close = t2, t1 + s1
-        if t2 + s2 < close then close = t2 + s2 end
-    else
-        open, close = t1, t2
-        if t1 + s1 < close then close = t1 + s1 end
-    end
-    if open < now then open = now end
-    return open - now, close > open and close - open or 0
 end
 
 --- Latencia del juego en segundos (GetNetStats), leida cada 2 s
@@ -1440,8 +1414,6 @@ function State:Update(now)
     stateData.suggestedOff = nil
     stateData.swingIn = State:SwingIn(stateData.now)
     stateData.latency = State:Latency(stateData.now)
-    -- los pone la regla de weaving (showWeave) para las reglas de espera
-    stateData.weaveNeed, stateData.weaveSpell, stateData.weaveNeedCL = 0, nil, 0
     stateData.dotAlias1, stateData.dotAlias2 = nil, nil   -- los pone el modulo de clase (State:ShowDot)
 
     local playerClass = nil

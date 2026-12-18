@@ -112,21 +112,17 @@ defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Se
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
 
-**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Con 3 o 4 cargas de Maelstrom
-Weapon pide Lightning Bolt (Chain Lightning en AoE) si el casteo termina antes de tu próximo golpe blanco, así no lo
-pierdes. Si Lightning Bolt no entra pero Chain Lightning sí (castea más rápido), puede pedir Chain Lightning. Mientras
-te mueves no pide weave. **Las cargas mandan:**
+**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Es castear Lightning Bolt (Chain
+Lightning en AoE) con 3 o 4 cargas de Maelstrom Weapon, entre golpe y golpe. **Las cargas mandan:**
 - **0 a 2:** habilidades normales (Stormstrike, Flame Shock, Earth Shock...).
-- **3 o 4 y el casteo entra antes del golpe:** Lightning Bolt a color, antes que Stormstrike. Castéalo.
-- **3 o 4 y falta medio segundo o menos para poder castear:** Lightning Bolt **en gris con la cuenta regresiva**. No
-  aprietes nada: en 0 se pone a color y lo casteas. Si aprietas antes, cortas el golpe.
-- **3 o 4 y falta más:** una habilidad normal. Esperar tanto pierde más daño del que gana.
+- **3 o 4 y el casteo termina antes de tu próximo golpe:** Lightning Bolt, antes que Stormstrike.
+- **3 o 4 y no entra:** una habilidad normal.
+- **3 o 4, no entra y no hay nada más para apretar:** Lightning Bolt igual. En este servidor el golpe no se pierde, sale
+  apenas termina el casteo: rinde más que quedarte quieto.
 - **5:** Lightning Bolt instantáneo.
 
-La cuenta ya incluye el GCD, un margen de 0.3 s y tu latencia. Con mucho haste (Heroism) hay pocas ventanas: es normal
-que casi todo salga con 5 cargas. Funciona mejor con dos armas de la misma velocidad que golpean juntas: sueltas, hay
-la mitad de ventanas o menos. Para esperar más o menos, cambia la variable `weaveHold` (0.5 s). El addon no puede
-castear por ti: solo te avisa.
+La cuenta incluye el GCD y tu latencia. Mientras te mueves no pide weave. Gasta más maná: si te quedas corto en peleas
+largas, desmárcalo.
 
 `/rota castlog` muestra qué tiraste en combate, qué pedía el addon, con cuántas cargas, y cuántos golpes blancos
 llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de

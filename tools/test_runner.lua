@@ -5552,14 +5552,15 @@ local function SuiteWeave()
     local P = RotaCore.Profiles
     local rule
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
-    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave" }, spells = P.presets.sha_enhancement_pve.spells,
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave" }, vars = { weaveMargin = 0.3 },
+        spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = {} } })
     local oldHas, oldCombat = st.hasSpell, st.inCombat
     st.hasSpell = function() return true end
     st.isAoE, st.aoeMode, st.inCombat = false, false, true
     st.sha = st.sha or {}
     st.sha.maelstrom = 3
-    st.now, sw.last, sw.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil   -- recien pego un golpe: ventana abierta
+    st.now, sw.last = 900, 900   -- recien pego un golpe: ventana abierta
     wowmock.setSpellCastTime("Lightning Bolt", 2500)   -- el juego sin descontar Maelstrom: 3 stacks = 1.0 s
     local set = _G.RotaCoreDB.settings
     st.swingIn = 1.3
@@ -5594,9 +5595,9 @@ local function SuiteWeave()
 end
 SuiteWeave()
 
--- Weaving: latencia, espera hasta la ventana y doble Flametongue
+-- Weaving: latencia, y doble Flametongue
 local function SuiteWeaveBar()
-    print("\n[Suite] Weaving: latencia, espera hasta la ventana y doble Flametongue")
+    print("\n[Suite] Weaving: latencia, y doble Flametongue")
     local State, st = RotaCore.State, RotaCore.State.data
     local set = _G.RotaCoreDB.settings
     local oldAS, oldNet = _G.UnitAttackSpeed, _G.GetNetStats
@@ -5613,55 +5614,21 @@ local function SuiteWeaveBar()
     local rule, imbues
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.off) do if r.id == "enh_imbues" then imbues = r end end
-    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_lat" }, spells = P.presets.sha_enhancement_pve.spells,
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_lat" }, vars = { weaveMargin = 0.3 },
+        spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = { imbues } } })
     local oldHas, oldCombat, oldGcd = st.hasSpell, st.inCombat, st.gcdRemains
     st.hasSpell = function() return true end
     st.isAoE, st.aoeMode, st.inCombat, st.gcdRemains = false, false, true, 0
     st.sha = st.sha or {}
     st.sha.maelstrom = 4
-    st.now, sw.last, sw.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
+    st.now, sw.last = 900, 900
     wowmock.setSpellCastTime("Lightning Bolt", 500)
-    st.latency, st.swingIn, st.weaveNeed = 0.25, 1.0, 0
+    st.latency, st.swingIn = 0.25, 1.0
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 0.25 s de latencia, 0.5 + 0.3 + 0.25 no entra en 1.0 s")
-    Assert(math.abs(st.weaveNeed - 1.05) < 0.01, "Weaving: deja para la espera casteo + margen + latencia")
     set.weaveLatency = false
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: sin compensar latencia, 0.8 s entra")
     set.weaveLatency = nil
-
-    -- Ventana despues del proximo golpe
-    mhS, ohS = 1.3, 1.3
-    sw.mh, sw.oh, sw.last = 301.3, 301.8, 300.5
-    local w, g = State:SwingWindow(300.6)
-    Assert(math.abs(w - 0.7) < 0.01 and math.abs(g - 0.5) < 0.01, "Ventana, armas desfasadas: hasta el golpe de la otra")
-    sw.oh = 301.35
-    w, g = State:SwingWindow(300.6)
-    Assert(math.abs(w - 0.75) < 0.01 and math.abs(g - 1.25) < 0.01, "Ventana, armas juntas: despues de las dos")
-
-    -- Espera hasta la ventana: Lightning Bolt en gris con la cuenta; en 0 lo pide la regla de weaving (a color)
-    local waitRule, ssRule
-    for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do
-        if r.id == "enh_weave_wait" then waitRule = r elseif r.id == "enh_ss" then ssRule = r end
-    end
-    local evW = RotaCore.Compiler:Compile({ meta = { id = "t_weave_wait" }, spells = P.presets.sha_enhancement_pve.spells,
-        lists = { main = { rule, waitRule }, off = {} } })
-    local evSS = RotaCore.Compiler:Compile({ meta = { id = "t_weave_ss" }, spells = P.presets.sha_enhancement_pve.spells,
-        lists = { main = { rule, ssRule, waitRule }, off = {} } })
-    st.now, st.latency, st.gcdRemains, st.sha.maelstrom = 500, 0, 0, 4
-    sw.mh, sw.oh, sw.last = 500.5, 500.52, 499.5          -- armas juntas, 1.3 s
-    st.swingIn, st.weaveNeed, st.isWaiting, st.waitTime = 0.5, 0, false, nil
-    Assert(evW.evaluatorMain(st) == "LB" and st.isWaiting and math.abs(st.waitTime - 0.52) < 0.01,
-        "Espera: no entra antes del golpe: Lightning Bolt esperando 0.52 s (hasta que peguen las dos)")
-    st.isWaiting = false
-    sw.mh, sw.oh, st.swingIn, st.now, sw.last = 501.8, 501.82, 1.3, 500.5, 500.5   -- pegaron las dos: ventana abierta
-    Assert(evW.evaluatorMain(st) == "LB" and not st.isWaiting, "Espera: en 0 la regla de weaving lo pide a color")
-    sw.mh, sw.oh, st.swingIn, st.now, st.latency = 500.5, 500.52, 0.5, 500, 0.5   -- casteo 0.5 + 0.3 + 0.5 = 1.3
-    Assert(evW.evaluatorMain(st) == nil, "Espera: si la ventana siguiente (1.28 s) no alcanza, no espera")
-    st.latency = 0
-    st.isWaiting = false
-    local ssOut = evSS.evaluatorMain(st)
-    Assert(ssOut == "SS", "Espera: si Stormstrike esta listo gana (la espera va despues en la prioridad)")
-    wowmock.setSpellCastTime("Lightning Bolt", nil)
 
     -- Doble Flametongue
     st.inCombat = false
@@ -5673,7 +5640,7 @@ local function SuiteWeaveBar()
     set.shaDoubleFT = nil
 
     wowmock.setSpellCastTime("Lightning Bolt", nil)
-    st.hasSpell, st.inCombat, st.gcdRemains, st.swingIn, st.latency, st.weaveNeed = oldHas, oldCombat, oldGcd, 0, 0, 0
+    st.hasSpell, st.inCombat, st.gcdRemains, st.swingIn, st.latency = oldHas, oldCombat, oldGcd, 0, 0
     st.sha.mainImbue, st.sha.offImbue, st.sha.dualWield = nil, nil, nil
     sw.mh, sw.oh, sw.last = 0, 0, 0
     _G.UnitAttackSpeed, _G.GetNetStats = oldAS, oldNet
@@ -5685,8 +5652,8 @@ local function SuiteEnhVariants()
     print("\n[Suite] Mejora: orden de Ouro, Chain Lightning de reserva, reloj con haste y /rota castlog")
     local P, State, st = RotaCore.Profiles, RotaCore.State, RotaCore.State.data
     local function ids(p) local t = {} for _, r in ipairs(p.lists.main) do t[#t + 1] = r.id end return table.concat(t, ",") end
-    Assert(ids(P.presets.sha_enhancement_pve):find("enh_maelstrom,enh_weave,enh_weave_hold,enh_ss,enh_fs,enh_es", 1, true),
-        "Mejora: con 3-4 stacks el weave (y la espera corta del golpe) va antes que Stormstrike")
+    Assert(ids(P.presets.sha_enhancement_pve):find("enh_maelstrom,enh_weave,enh_ss,enh_fs,enh_es", 1, true),
+        "Mejora: con 3-4 stacks el weave va antes que Stormstrike")
     local ck = RotaCore:GetCharKey()
     _G.RotaCoreDB.charBuilds = _G.RotaCoreDB.charBuilds or {}
     local oldSel = _G.RotaCoreDB.charBuilds[ck]
@@ -5697,76 +5664,50 @@ local function SuiteEnhVariants()
 
     local rule
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
-    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_cl" }, spells = P.presets.sha_enhancement_pve.spells,
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_cl" }, vars = { weaveMargin = 0.3 },
+        spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = {} } })
     local old = { st.hasSpell, st.inCombat, st.gcdRemains, st.latency, st.swingIn }
     st.hasSpell, st.inCombat, st.gcdRemains, st.latency = function() return true end, true, 0, 0
     st.isAoE, st.aoeMode = false, false
     st.sha = st.sha or {}
     st.sha.maelstrom, st.sha.moving = 3, false
-    local swg = State.swing
-    st.now, swg.last, swg.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
     wowmock.setSpellCastTime("Lightning Bolt", 2500)    -- sin descontar: 1.0 s con 3 stacks
     wowmock.setSpellCastTime("Chain Lightning", 2000)   -- sin descontar: 0.8 s con 3 stacks
     st.swingIn = 1.2
-    Assert(ev.evaluatorMain(st) == "CL", "Weave: Lightning Bolt (1.0 + 0.3) no entra en 1.2 s; Chain Lightning (0.8 + 0.3) si")
+    Assert(ev.evaluatorMain(st) == nil, "Weave: 1.0 + 0.3 de margen no entra en 1.2 s (y no salta a Chain Lightning)")
     st.swingIn = 1.5
-    Assert(ev.evaluatorMain(st) == "LB", "Weave: si Lightning Bolt entra, Lightning Bolt")
-    wowmock.setSpellCastTime("Lightning Bolt", 1700)    -- sin descontar con haste: 0.68 s (antes no se descontaba)
+    Assert(ev.evaluatorMain(st) == "LB", "Weave: si entra, Lightning Bolt")
+    wowmock.setSpellCastTime("Lightning Bolt", 1700)    -- sin descontar con haste: 0.68 s
     st.swingIn = 1.1
     Assert(ev.evaluatorMain(st) == "LB", "Weave: con haste el casteo sin descontar (1.7 s) igual se descuenta")
-    wowmock.setSpellCastTime("Lightning Bolt", 800)     -- ya descontado por el juego (con haste): no descontar otra vez
-    st.swingIn = 1.0
-    Assert(ev.evaluatorMain(st) == nil and math.abs(st.weaveNeed - 1.1) < 0.01,
-        "Weave: un casteo ya descontado (0.8 s) no se descuenta dos veces: 0.8 + 0.3 no entra en 1.0 s")
-    st.sha.moving = true
-    st.swingIn = 3
+    wowmock.setSpellCastTime("Lightning Bolt", 800)     -- ya descontado por el juego (con haste)
+    Assert(ev.evaluatorMain(st) == nil, "Weave: un casteo ya descontado (0.8 s) no se descuenta dos veces")
+    st.sha.moving, st.swingIn = true, 3
     Assert(ev.evaluatorMain(st) == nil, "Weave: moviendote no (Ouro)")
     st.sha.moving = false
-    -- Se decide al abrirse la ventana y se mantiene: no aparece a mitad del golpe ni cambia de LB a CL
-    wowmock.setSpellCastTime("Lightning Bolt", 2500)
-    st.now, st.swingIn = 901.2, 1.6                    -- 1.2 s despues del golpe (llego una carga a mitad del golpe)
-    Assert(ev.evaluatorMain(st) == "LB", "Weave: una carga que llega a mitad del golpe se usa si el casteo entra")
-    RotaCore.lastMainAction = "LB"                     -- ya lo venia pidiendo desde que se abrio la ventana
-    Assert(ev.evaluatorMain(st) == "LB", "Weave: si ya lo venia pidiendo, se mantiene durante la ventana")
-    st.swingIn = 1.2                                   -- LB ya no entra, CL si: no cambia a CL a mitad de la ventana
-    Assert(ev.evaluatorMain(st) == nil, "Weave: no pasa de Lightning Bolt a Chain Lightning en la misma ventana")
-    RotaCore.lastMainAction = "SS"
-    Assert(ev.evaluatorMain(st) == nil, "Weave: ni un tick despues, a mitad del golpe")
 
     -- La lista entera: los stacks mandan
+    wowmock.setSpellCastTime("Lightning Bolt", 2500)
     local full = RotaCore.Compiler:Compile(P.presets.sha_enhancement_pve)
-    local oldCd, oldAS2 = st.spellCooldown, _G.UnitAttackSpeed
-    st.spellCooldown = function() return 0 end
-    _G.UnitAttackSpeed = function() return 1.9, 1.9 end
+    local oldCd, cds = st.spellCooldown, 0
+    st.spellCooldown = function() return cds end
     st.sha.flameShock, st.sha.fireTotem, st.sha.lightningShield = 10, true, 10
-    local function Pide(stacks, falta, gcd)      -- las dos armas pegan en `falta` segundos
-        st.now, st.gcdRemains, st.sha.maelstrom, st.swingIn = 1000, gcd or 0, stacks, falta
-        swg.mh, swg.oh, swg.last, swg.gcdAt, swg.mhSpd, swg.ohSpd = 1000 + falta, 1000 + falta, 999, 0, 1.9, 1.9
-        st.isWaiting, st.waitTime, st.weaveNeed, RotaCore.lastMainAction = false, nil, 0, "SS"
-        return full.evaluatorMain(st), st.isWaiting, st.waitTime
+    local function Pide(stacks, falta, gcd)
+        st.gcdRemains, st.sha.maelstrom, st.swingIn, st.isWaiting = gcd or 0, stacks, falta, false
+        return full.evaluatorMain(st), st.isWaiting
     end
-    local a, w = Pide(2, 1.8)
-    Assert(a == "SS" and not w, "Stacks: con 2, Stormstrike")
-    a, w = Pide(3, 1.8)
-    Assert(a == "LB" and not w, "Stacks: con 3 y tiempo, Lightning Bolt antes que Stormstrike")
-    local t
-    a, w, t = Pide(3, 0.4)
-    Assert(a == "LB" and w and math.abs(t - 0.4) < 0.01, "Stacks: con 3 y el golpe por llegar, esperar (no Stormstrike)")
-    a, w = Pide(3, 1.0)
-    Assert(a == "SS" and not w, "Stacks: con 3 y el golpe lejos, Stormstrike (esperar tanto pierde mas de lo que gana)")
-    a, w, t = Pide(3, 0.2, 0.5)
-    Assert(a == "LB" and w and math.abs(t - 0.5) < 0.01, "Espera: cuenta hasta que termina el GCD si termina despues del golpe")
-    a = Pide(3, 0.1, 1.4)
-    Assert(a == "SS", "Espera: si el GCD se come la ventana no espera")
-    _G.UnitAttackSpeed = function() return 1.2, 1.2 end
-    a, w = Pide(3, 0.3)
-    Assert(a == "CL" and w, "Espera: con mucho haste Lightning Bolt no entra en la ventana siguiente; Chain Lightning si")
-    st.spellCooldown, _G.UnitAttackSpeed = oldCd, oldAS2
+    Assert(Pide(2, 1.8) == "SS", "Stacks: con 2, Stormstrike")
+    Assert(Pide(3, 1.8) == "LB", "Stacks: con 3 y tiempo, Lightning Bolt antes que Stormstrike")
+    Assert(Pide(3, 0.4) == "SS", "Stacks: con 3 y el golpe por llegar, Stormstrike (no esperar quieto)")
+    Assert(Pide(3, 1.2, 0.5) == "SS", "Stacks: cuenta el GCD que falta")
+    cds = 5                                            -- nada listo (el video del autor: 4 s quieto con 3 cargas)
+    local a, w = Pide(3, 0.2)
+    Assert(a == "LB" and not w, "Stacks: con 3 y nada para apretar, Lightning Bolt igual, nunca quieto")
+    a, w = Pide(2, 0.2)
+    Assert(a == "SS" and w, "Stacks: con 2 y nada para apretar, esperar Stormstrike")
+    st.spellCooldown, st.isWaiting, st.gcdRemains = oldCd, false, 0
     st.sha.flameShock, st.sha.fireTotem, st.sha.lightningShield = nil, nil, nil
-    st.isWaiting, st.waitTime, st.gcdRemains = false, nil, 0
-    swg.mh, swg.oh, swg.mhSpd, swg.ohSpd = 0, 0, 0, 0
-    st.now, swg.last, swg.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
     wowmock.setSpellCastTime("Lightning Bolt", nil)
     wowmock.setSpellCastTime("Chain Lightning", nil)
     st.hasSpell, st.inCombat, st.gcdRemains, st.latency, st.swingIn = old[1], old[2], old[3], old[4], old[5]
