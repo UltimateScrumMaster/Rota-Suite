@@ -138,7 +138,11 @@ local function UpdateTotem(state, isMagma, start, now)
         Totem.far = novaMiss or quiet > grace
         Totem.replace = Totem.far and melee and now - start > grace
     else
-        Totem.far, Totem.replace = novaMiss and novaAge < NOVA_RETRY, false
+        -- Fire Elemental: la unica prueba es tirar Fire Nova (cara). Con poco mana no se prueba; si la tiras tu y pega,
+        -- vuelve a pedirla
+        local unsure = Totem.hit == 0 or novaMiss
+        local saveMana = unsure and (state.powerPct or 100) < Var(state, "novaProbeMana", 40)
+        Totem.far, Totem.replace = (novaMiss and novaAge < NOVA_RETRY) or saveMana, false
     end
 end
 

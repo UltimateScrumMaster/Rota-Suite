@@ -5778,6 +5778,7 @@ local function SuiteTotemHitting()
         lists = { main = { { id = "a", type = "customLua", enabled = true, code = 'if totemHitting() then return "FN" end' } },
             off = { { id = "b", type = "customLua", enabled = true, code = 'if needMagma() then return "MAGMA" end' } } } })
     local old = { st.now, st.inCombat, st.isAoE, sw.last, wowmock.totems[1], _G.UnitGUID, st.hasSpell }
+    local oldPct, oldVars = st.powerPct, st.vars
     _G.UnitGUID = function(u) return u == "player" and "yo" or u == "target" and "jefe" or nil end
     st.inCombat, st.isAoE, st.hasSpell = true, false, function() return true end
     local function Pone(nombre, t) wowmock.totems[1] = { name = nombre, start = t, duration = 120 } end
@@ -5828,9 +5829,24 @@ local function SuiteTotemHitting()
     Log("SPELL_CAST_SUCCESS", "yo", 0x511, "", "Fire Nova", 1073)
     Log("SPELL_DAMAGE", "yo", 0x511, "jefe", "Fire Nova", 1073.1)
     Assert(En(1075), "Totem: Fire Nova pego: seguir pidiendola")
+    -- Poco mana: no gastar Fire Nova solo para averiguar si el totem llega
+    st.powerPct, st.vars = 30, RotaCore.Profiles.presets.sha_enhancement_pve.vars
+    Assert(En(1080), "Totem: con 30% de mana, si ya se sabe que llega se sigue pidiendo")
+    Log("SPELL_CAST_SUCCESS", "yo", 0x511, "", "Fire Nova", 1081)
+    Assert(not En(1105), "Totem: con 30% de mana no vuelve a probar a los 20 s")
+    Log("SPELL_CAST_SUCCESS", "yo", 0x511, "", "Fire Nova", 1106)
+    Log("SPELL_DAMAGE", "yo", 0x511, "jefe", "Fire Nova", 1106.1)
+    Assert(En(1108), "Totem: la tiro el jugador y pego: se detecta solo y vuelve a pedirla")
+    Pone("Fire Elemental Totem", 1110)
+    Assert(not En(1110), "Totem: Fire Elemental nuevo con 30% de mana: no probar")
+    st.powerPct = 41
+    Assert(En(1111), "Totem: con 41% de mana si")
+    Pone("Magma Totem VII", 1112)
+    st.powerPct = 30
+    Assert(En(1112), "Totem: con Magma el mana no cambia nada (pega solo)")
 
     st.now, st.inCombat, st.isAoE, sw.last, wowmock.totems[1] = old[1], old[2], old[3], old[4], old[5]
-    _G.UnitGUID, st.hasSpell = old[6], old[7]
+    _G.UnitGUID, st.hasSpell, st.powerPct, st.vars = old[6], old[7], oldPct, oldVars
     T.start, T.hit, T.nova, T.since, T.far, T.replace, T.again, T.target = 0, 0, 0, 0, false, false, false, nil
 end
 SuiteTotemHitting()

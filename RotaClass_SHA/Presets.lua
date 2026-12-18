@@ -79,6 +79,7 @@ Presets.SHA_ELEMENTAL_PVE = {
         aoeTargets = 3,
         thunderstormMana = 60,    -- Thunderstorm por mana debajo de este %
         fireElemental = 1,        -- 1: sugerir Fire Elemental Totem con Burst ON
+        novaProbeMana = 40,        -- Fire Elemental: con menos mana (%) no probar con Fire Nova si el totem llega
     },
     lists = {
         main = {
@@ -156,6 +157,7 @@ Presets.SHA_ENHANCEMENT_PVE = {
         weaveMargin = 0,           -- segundos de sobra antes del golpe, ademas de la latencia
         shamanisticRageMana = 100, -- Shamanistic Rage con mana <= este %; 100 = a cooldown (Wowhead)
         fireElemental = 1,
+        novaProbeMana = 40,        -- Fire Elemental: con menos mana (%) no probar con Fire Nova si el totem llega
     },
     lists = {
         main = {

@@ -126,7 +126,9 @@ largas, desmárcalo.
 
 **Tótem de fuego lejos (Chamán Mejora):** el juego no dice a qué distancia está un tótem, así que el addon mira si
 pega. Si estás golpeando a tu objetivo y Magma Totem no lo toca en 4.5 segundos, te pide ponerlo de nuevo. Si Fire Nova
-no pega, deja de pedirla hasta que el tótem sirva. El Fire Elemental nunca se reemplaza.
+no pega, deja de pedirla hasta que el tótem sirva. El Fire Elemental nunca se reemplaza, y con menos de 40% de maná no
+te pide Fire Nova solo para averiguar si llega (variable `novaProbeMana`); si la tiras tú y pega, lo detecta y vuelve a
+pedirla.
 
 `/rota castlog` muestra qué tiraste en combate, qué pedía el addon, con cuántas cargas, y cuántos golpes blancos
 llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de
