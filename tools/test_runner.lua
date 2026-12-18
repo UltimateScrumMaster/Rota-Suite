@@ -5769,6 +5769,72 @@ local function SuiteEnhVariants()
 end
 SuiteEnhVariants()
 
+-- Totem de fuego lejos: se mira en el registro de combate si le pega al objetivo
+local function SuiteTotemHitting()
+    print("\n[Suite] Chaman: totem de fuego que no le pega al objetivo")
+    local SHA, State, st = _G.RotaClass_SHA, RotaCore.State, RotaCore.State.data
+    local T, sw = SHA.Totem, State.swing
+    local ev = RotaCore.Compiler:Compile({ meta = { id = "t_totem" }, spells = RotaCore.Profiles.presets.sha_enhancement_pve.spells,
+        lists = { main = { { id = "a", type = "customLua", enabled = true, code = 'if totemHitting() then return "FN" end' } },
+            off = { { id = "b", type = "customLua", enabled = true, code = 'if needMagma() then return "MAGMA" end' } } } })
+    local old = { st.now, st.inCombat, st.isAoE, sw.last, wowmock.totems[1], _G.UnitGUID, st.hasSpell }
+    _G.UnitGUID = function(u) return u == "player" and "yo" or u == "target" and "jefe" or nil end
+    st.inCombat, st.isAoE, st.hasSpell = true, false, function() return true end
+    local function Pone(nombre, t) wowmock.totems[1] = { name = nombre, start = t, duration = 120 } end
+    local function En(t, sinGolpes)
+        st.now = t
+        if not sinGolpes then sw.last = t end
+        SHA.UpdateState(st)
+        return ev.evaluatorMain(st) == "FN", ev.evaluatorOff(st) == "MAGMA"
+    end
+    local Log = SHA.OnTotemLog
+    T.start, T.hit, T.nova, T.since, T.far, T.replace, T.again, T.target = 0, 0, 0, 0, false, false, false, "jefe"
+
+    wowmock.totems[1] = nil
+    local pega, falta = En(1000)
+    Assert(not pega and falta, "Totem: sin totem, pedir Magma")
+    Pone("Magma Totem VII", 1001)
+    En(1001)
+    Assert(st.sha.magma, "Totem: reconoce Magma con el rango en el nombre, como lo da el juego")
+    Log("SPELL_DAMAGE", "totem", 0x2111, "jefe", "Magma Totem", 1003)
+    pega, falta = En(1007)
+    Assert(pega and not falta, "Totem: Magma le pega al objetivo: no pedir otro")
+    Log("SPELL_DAMAGE", "totem", 0x2111, "otro", "Magma Totem", 1008)
+    Log("SPELL_DAMAGE", "ajeno", 0x2148, "jefe", "Magma Totem", 1008)
+    pega, falta = En(1008)
+    Assert(not pega and falta, "Totem: 5 s sin pegarle al objetivo (pega a otro, o es de otro chaman): pedirlo de nuevo")
+    Pone("Magma Totem VII", 1009)
+    pega, falta = En(1009)
+    Assert(pega and not falta, "Totem: recien puesto, esperar a ver si pega")
+    En(1012)
+    local _, pronto = En(1015)
+    local _, despues = En(1025)
+    Assert(not pronto and despues, "Totem: si el nuevo tampoco llega, no pedir uno tras otro (15 s)")
+
+    Pone("Magma Totem VII", 1030)
+    En(1030); Log("SPELL_MISSED", "totem", 0x2111, "jefe", "Magma Totem", 1032); En(1032)
+    _, falta = En(1040, true)
+    Assert(not falta, "Totem: corriendo lejos del jefe no pide otro (caeria a tus pies)")
+
+    Pone("Fire Elemental Totem", 1050)
+    pega, falta = En(1050)
+    Assert(pega and not falta, "Totem: Fire Elemental puesto: Fire Nova si, Magma no")
+    Log("SPELL_CAST_SUCCESS", "yo", 0x511, "", "Fire Nova", 1051)
+    Log("SPELL_DAMAGE", "elemental", 0x2111, "jefe", "Fire Nova", 1051.2)
+    pega, falta = En(1053)
+    Assert(not pega and not falta, "Totem: tu Fire Nova no pego desde el Fire Elemental: no pedirla, y nunca reemplazarlo")
+    pega, falta = En(1072)
+    Assert(pega and not falta, "Totem: a los 20 s vuelve a probar Fire Nova")
+    Log("SPELL_CAST_SUCCESS", "yo", 0x511, "", "Fire Nova", 1073)
+    Log("SPELL_DAMAGE", "yo", 0x511, "jefe", "Fire Nova", 1073.1)
+    Assert(En(1075), "Totem: Fire Nova pego: seguir pidiendola")
+
+    st.now, st.inCombat, st.isAoE, sw.last, wowmock.totems[1] = old[1], old[2], old[3], old[4], old[5]
+    _G.UnitGUID, st.hasSpell = old[6], old[7]
+    T.start, T.hit, T.nova, T.since, T.far, T.replace, T.again, T.target = 0, 0, 0, 0, false, false, false, nil
+end
+SuiteTotemHitting()
+
 -- Rebuffed 2026-12-15: Kill Command sin mascota falla, no pedirlo
 local function SuiteKillCommandPet()
     print("\n[Suite] Cazador: Kill Command solo con mascota")

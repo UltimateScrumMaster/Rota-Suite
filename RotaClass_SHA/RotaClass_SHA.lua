@@ -33,6 +33,7 @@ local NAME = {
     WS = SN(57960, "Water Shield"),             FS = SN(49233, "Flame Shock"),
     EM = SN(16166, "Elemental Mastery"),        CC = SN(16246, "Clearcasting"),
     FET = SN(2894, "Fire Elemental Totem"),     MAGMA = SN(58734, "Magma Totem"),
+    FN = SN(61657, "Fire Nova"),
 }
 
 local function ShaHas(state, alias)
@@ -93,6 +94,54 @@ local function ScanTalents()
     end
 end
 
+-- El totem de fuego, ¿le pega a tu objetivo? 3.3.5 no dice a que distancia esta un totem: se mira el registro de
+-- combate. Magma pega cada 2 s; Fire Nova sale del totem. Un golpe fallado o resistido tambien cuenta: llega.
+-- far = no llega; replace = es Magma, estas pegando cuerpo a cuerpo y conviene tirar otro (el Fire Elemental nunca)
+local Totem = { start = 0, hit = 0, nova = 0, since = 0, far = false, replace = false, again = false, target = nil }
+RotaClass_SHA.Totem = Totem
+local MAGMA_GRACE = 4.5     -- dos pulsos de Magma y la latencia
+local AGAIN_GRACE = 15      -- si el totem anterior tampoco llegaba (jefe enorme): no pedir uno tras otro
+local NOVA_RETRY = 20       -- Fire Elemental u otro totem: cuanto tiempo no pedir Fire Nova despues de que no pego
+
+function RotaClass_SHA.OnTotemLog(subEvent, sourceGUID, sourceFlags, destGUID, spellName, now)
+    local nova = spellName == NAME.FN
+    if not nova and spellName ~= NAME.MAGMA then return end
+    local me = _G.UnitGUID and _G.UnitGUID("player")
+    -- el Fire Elemental tira su propia Fire Nova: solo cuenta la del jugador
+    if nova and sourceGUID ~= me then return end
+    if subEvent == "SPELL_CAST_SUCCESS" then
+        if nova then Totem.nova = now end
+    elseif subEvent == "SPELL_DAMAGE" or subEvent == "SPELL_MISSED" then
+        if not nova and (not sourceFlags or _G.bit.band(sourceFlags, 1) == 0) then return end   -- 1 = mio
+        local st = RotaCore.State and RotaCore.State.data
+        if (st and st.isAoE) or destGUID == (_G.UnitGUID and _G.UnitGUID("target")) then Totem.hit = now end
+    end
+end
+
+local function UpdateTotem(state, isMagma, start, now)
+    if start ~= Totem.start then
+        Totem.again = Totem.replace
+        Totem.start, Totem.hit, Totem.nova = start, 0, 0
+    end
+    local guid = _G.UnitGUID and _G.UnitGUID("target")
+    local swing = RotaCore.State and RotaCore.State.swing
+    local melee = state.inCombat and swing and swing.last > 0 and now - swing.last < 2.5
+    if guid ~= Totem.target or not melee then Totem.target, Totem.since = guid, now end
+    if Totem.hit > 0 then Totem.again = false end
+    local grace = Totem.again and AGAIN_GRACE or MAGMA_GRACE
+    local quiet = now - math.max(start, Totem.since, Totem.hit)
+    local novaAge = now - Totem.nova
+    local novaMiss = Totem.nova > Totem.hit and novaAge > 1
+    if start <= 0 then
+        Totem.far, Totem.replace = false, false
+    elseif isMagma then
+        Totem.far = novaMiss or quiet > grace
+        Totem.replace = Totem.far and melee and now - start > grace
+    else
+        Totem.far, Totem.replace = novaMiss and novaAge < NOVA_RETRY, false
+    end
+end
+
 -- Provider de estado (cada update; state.sha se aloca una sola vez)
 local function UpdateShamanState(state, _)
     local sha = state.sha
@@ -134,11 +183,11 @@ local function UpdateShamanState(state, _)
     sha.flameShock = fs
 
     -- Totem de fuego (slot 1)
-    local fireName, fireRem = nil, 0
+    local fireName, fireRem, fireStart = nil, 0, 0
     if _G.GetTotemInfo then
         local have, tName, start, dur = _G.GetTotemInfo(1)
         if have and tName and tName ~= "" then
-            fireName = tName
+            fireName, fireStart = tName, start or 0
             fireRem = (start or 0) + (dur or 0) - now
             if fireRem < 0 then fireRem = 0 end
         end
@@ -146,7 +195,8 @@ local function UpdateShamanState(state, _)
     sha.fireTotem = fireName
     sha.fireTotemRemaining = fireRem
     sha.fireElemental = (fireName == NAME.FET)
-    sha.magma = (fireName == NAME.MAGMA)
+    sha.magma = fireName ~= nil and fireName:find(NAME.MAGMA, 1, true) ~= nil   -- el juego agrega el rango: "Magma Totem VII"
+    UpdateTotem(state, sha.magma, fireStart, now)
 
     -- Imbues de arma
     local hasMH, hasOH = false, false
@@ -304,6 +354,20 @@ end
 
 RotaClass_SHA.UpdateState = UpdateShamanState
 
+if RotaCore.Sandbox and RotaCore.Sandbox.AddHelper then
+    local Sandbox = RotaCore.Sandbox
+    -- hay totem de fuego y le pega al objetivo (o todavia no se sabe)
+    Sandbox:AddHelper("totemHitting", function()
+        local sha = Sandbox.current and Sandbox.current.sha
+        return sha and sha.fireTotem and not Totem.far or false
+    end)
+    -- no hay totem de fuego, o es un Magma que no le pega al objetivo
+    Sandbox:AddHelper("needMagma", function()
+        local sha = Sandbox.current and Sandbox.current.sha
+        return sha and (not sha.fireTotem or Totem.replace) or false
+    end)
+end
+
 if RotaCore.RegisterClassModule then
     RotaCore:RegisterClassModule({
         class = "SHAMAN",
@@ -333,6 +397,11 @@ if _G.CreateFrame and not RotaClass_SHA.eventFrame then
     f:RegisterEvent("CHARACTER_POINTS_CHANGED")
     f:SetScript("OnEvent", function() RotaClass_SHA:DetectBuild() end)
     RotaClass_SHA.eventFrame = f
+    local cf = _G.CreateFrame("Frame")
+    cf:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+    cf:SetScript("OnEvent", function(_, _, _, subEvent, sourceGUID, _, sourceFlags, destGUID, _, _, _, spellName)
+        RotaClass_SHA.OnTotemLog(subEvent, sourceGUID, sourceFlags, destGUID, spellName, _G.GetTime())
+    end)
 end
 
 return RotaClass_SHA

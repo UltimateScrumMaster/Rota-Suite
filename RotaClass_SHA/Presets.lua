@@ -90,8 +90,8 @@ end
 ]]),
             R("ele_aoe", "CL", "AoE: Magma > Fire Nova > Chain Lightning > Flame Shock > Lava Burst > Thunderstorm > Lightning Bolt", [[
 if aoe() then
-    if not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
-    if sha.fireTotem and ready("FN") then return "FN" end
+    if needMagma() and ready("MAGMA") then return "MAGMA" end
+    if totemHitting() and ready("FN") then return "FN" end
     if ready("CL") then return "CL" end
     if sha.flameShock <= gcd() and ready("ES") and known("FS") then return "FS" end
     if sha.flameShock > gcd() + 1.5 and ready("LVB") then return "LVB" end
@@ -161,8 +161,8 @@ Presets.SHA_ENHANCEMENT_PVE = {
         main = {
             R("enh_aoe_totems", "MAGMA", "AoE: Magma Totem, despues Fire Nova", [[
 if aoe() then
-    if not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
-    if sha.fireTotem and ready("FN") then return "FN" end
+    if needMagma() and ready("MAGMA") then return "MAGMA" end
+    if totemHitting() and ready("FN") then return "FN" end
 end
 ]]),
             R("enh_maelstrom", "LB", "Maelstrom Weapon lleno: Lightning Bolt (Chain Lightning en AoE)", [[
@@ -196,8 +196,8 @@ if ready("ES") and sha.flameShock <= gcd() and known("FS") then return "FS" end
             R("enh_es", "ES", "Earth Shock (antes que Magma y Lightning Shield, como wowsims)", [[
 if ready("ES") then return "ES" end
 ]]),
-            R("enh_magma", "MAGMA", "Magma Totem", [[
-if combat() and not sha.fireTotem and ready("MAGMA") then return "MAGMA" end
+            R("enh_magma", "MAGMA", "Magma Totem (si no hay, o si el que hay no le pega al objetivo)", [[
+if combat() and needMagma() and ready("MAGMA") then return "MAGMA" end
 ]]),
             R("enh_ls", "LS", "Lightning Shield (con buffs equivalentes: Water Shield o tu Earth Shield alcanzan)", [[
 if sha.lightningShield <= 0 and known("LS")
@@ -206,7 +206,7 @@ if sha.lightningShield <= 0 and known("LS")
 end
 ]]),
             R("enh_fn", "FN", "Fire Nova (sale de cualquier totem de fuego, tambien del Fire Elemental)", [[
-if sha.fireTotem and ready("FN") then return "FN" end
+if totemHitting() and ready("FN") then return "FN" end
 ]]),
             R("enh_ll", "LL", "Lava Lash", [[
 if ready("LL") then return "LL" end

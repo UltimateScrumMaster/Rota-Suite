@@ -124,6 +124,10 @@ Lightning en AoE) con 3 o 4 cargas de Maelstrom Weapon, entre golpe y golpe. **L
 La cuenta incluye el GCD y tu latencia. Mientras te mueves no pide weave. Gasta más maná: si te quedas corto en peleas
 largas, desmárcalo.
 
+**Tótem de fuego lejos (Chamán Mejora):** el juego no dice a qué distancia está un tótem, así que el addon mira si
+pega. Si estás golpeando a tu objetivo y Magma Totem no lo toca en 4.5 segundos, te pide ponerlo de nuevo. Si Fire Nova
+no pega, deja de pedirla hasta que el tótem sirva. El Fire Elemental nunca se reemplaza.
+
 `/rota castlog` muestra qué tiraste en combate, qué pedía el addon, con cuántas cargas, y cuántos golpes blancos
 llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de
 cero solo.
