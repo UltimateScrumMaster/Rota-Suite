@@ -1133,6 +1133,26 @@ local function CheckUnitPlateRange(unit, itemId)
     return false
 end
 
+-- Controles que se cortan al pegarle al enemigo (por nombre, en el idioma del cliente). UnitIsControlled no sirve: da
+-- true con un silencio (docs/REBUFFED_API.md, seccion 6)
+local BREAKABLE_CC = {}
+for _, id in ipairs({ 12826, 51514, 51724, 2094, 1776, 14309, 60210, 49012, 20066, 10955, 18658, 6215, 6358, 10326 }) do
+    -- Polymorph, Hex, Sap, Blind, Gouge, Freezing Trap, Freezing Arrow, Wyvern Sting, Repentance, Shackle Undead,
+    -- Hibernate, Fear, Seduction, Turn Evil
+    local name = _G.GetSpellInfo and _G.GetSpellInfo(id)
+    if name then BREAKABLE_CC[name] = true end
+end
+
+local function HasBreakableCC(unit)
+    if not _G.UnitDebuff then return false end
+    for i = 1, 40 do
+        local name = _G.UnitDebuff(unit, i)
+        if not name then return false end
+        if BREAKABLE_CC[name] then return true end
+    end
+    return false
+end
+
 local function EvaluatePlateUnit(unit, playerClass, rangeItem)
     if not _G.UnitExists(unit) then return false end
     local guid = _G.UnitGUID and _G.UnitGUID(unit)
@@ -1151,10 +1171,9 @@ local function EvaluatePlateUnit(unit, playerClass, rangeItem)
         return false
     end
 
-    local Compat = RotaCore.Compat
-    local isCC = (Compat and Compat.UnitIsControlled and Compat.UnitIsControlled(unit))
     local isTarget = (_G.UnitIsUnit and _G.UnitIsUnit(unit, "target"))
-    if isCC and not isTarget and (_G.RotaCoreDB and _G.RotaCoreDB.useCCExclusion == true) then
+    local isCC = not isTarget and HasBreakableCC(unit)
+    if isCC and (_G.RotaCoreDB and _G.RotaCoreDB.useCCExclusion == true) then
         return false, guid, true, false
     end
 

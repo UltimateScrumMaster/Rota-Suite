@@ -32,6 +32,9 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
+- **Cartel `[CC CERCANO]`:** solo si otro enemigo cercano (no tu objetivo) tiene un control que se corta al pegarle
+  (Polymorph, Hex, Sap, Freezing Trap...; lista `BREAKABLE_CC` en `State.lua`). Antes usaba `UnitIsControlled`, que
+  también da true con un silencio, y contaba al propio objetivo: salía casi siempre contra el muñeco.
 - **Weave: las cargas mandan** (pedido del autor): con 3-4 Maelstrom, `enh_weave` pide LB antes que Stormstrike si
   termina antes del próximo golpe (casteo + GCD + latencia + `weaveMargin` 0). Si no entra, habilidades normales; si no
   queda ninguna, `enh_weave_fill` pide LB igual. Sin cuentas regresivas. CL solo en AoE (de reserva no rendía más).
@@ -129,7 +132,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1215 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1218 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

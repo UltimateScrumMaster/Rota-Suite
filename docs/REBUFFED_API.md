@@ -87,7 +87,7 @@ Cadena recomendada: `IsItemInRange` (1 cuenta, 0 no cuenta) -> si da `nil`, `Che
 | `target` silenciado | **true** | **true** | false |
 
 - **\[MEDIDO\]** Devuelven booleanos `true` / `false` (no `1` / `nil`).
-- **\[MEDIDO\]** `UnitIsControlled` también fue `true` con un silencio. No es un detector de crowd control puro (stun, fear, sheep). No lo uses solo para excluir un mob de un AoE: un mob silenciado sigue siendo un blanco válido.
+- **\[MEDIDO\]** `UnitIsControlled` también fue `true` con un silencio. No es un detector de crowd control puro (stun, fear, sheep). No lo uses solo para excluir un mob de un AoE: un mob silenciado sigue siendo un blanco válido. El addon ya no la usa para eso: busca el debuff por nombre.
 - **No probado:** stun, root, fear, polymorph, un desarme positivo, qué silencio concreto se usó, y estas funciones con tokens `nameplateN` u otras unidades que no sean `player` y `target`.
 
 ## 7. GetSpellBaseCooldown

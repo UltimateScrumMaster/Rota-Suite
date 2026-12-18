@@ -2625,12 +2625,24 @@ do
 
     -- Test with 6 nameplates, 1 in CC (non-target) with useCCExclusion enabled:
     _G.RotaCoreDB.useCCExclusion = true
-    wowmock.controlledUnits["nameplate4"] = true
+    local poly = _G.GetSpellInfo(12826)
+    wowmock.setDebuff("nameplate4", 1, poly, "Magic", 50, 20050)
     local s6cc = RotaCore.State:Update(20004.0)
     Assert(s6cc.aoeCount == 5, "6 nameplates with 1 CC'd non-target results in aoeCount = 5")
     Assert(s6cc.ccNearby == true, "ccNearby is true when crowd-controlled enemy is nearby")
     _G.RotaCoreDB.useCCExclusion = false
+    wowmock.clearAuras("nameplate4")
+    -- UnitIsControlled solo (silencio, muñeco de practica): no es un CC que se corte, sin cartel
+    wowmock.controlledUnits["nameplate4"] = true
+    Assert(RotaCore.State:Update(20004.1).ccNearby == false, "ccNearby ignores UnitIsControlled alone (silence, dummy)")
     wowmock.controlledUnits["nameplate4"] = nil
+    -- Tu propio objetivo no es "CC cercano"
+    local oldIsUnit = _G.UnitIsUnit
+    _G.UnitIsUnit = function(a, b) return a == "nameplate4" and b == "target" end
+    wowmock.setDebuff("nameplate4", 1, poly, "Magic", 50, 20050)
+    Assert(RotaCore.State:Update(20004.2).ccNearby == false, "ccNearby ignores your own target")
+    _G.UnitIsUnit = oldIsUnit
+    wowmock.clearAuras("nameplate4")
 
     -- Test DK nameplates disease tracking:
     wowmock.setTime(20005.0)
@@ -3160,10 +3172,14 @@ do
     Assert(s1.aoePlateCount == 1 and s1.aoeCount == 1,
         "(h) Silenced & Controlled mob STILL counts for AoE when useCCExclusion = false")
 
-    -- When useCCExclusion = true: excluded
+    -- useCCExclusion = true: un silencio no excluye; un control que se corta al pegarle, si
     _G.RotaCoreDB.useCCExclusion = true
     local s2 = RotaCore.State:Update(30040.0)
-    Assert(s2.aoePlateCount == 0, "(h) Controlled mob excluded only when useCCExclusion = true explicitly")
+    Assert(s2.aoePlateCount == 1, "(h) Silenced mob still counts with useCCExclusion = true")
+    wowmock.setDebuff("nameplate1", 1, _G.GetSpellInfo(12826), "Magic", 50, 30090)
+    s2 = RotaCore.State:Update(30040.0)
+    Assert(s2.aoePlateCount == 0, "(h) Polymorphed mob excluded only when useCCExclusion = true explicitly")
+    wowmock.clearAuras("nameplate1")
     _G.RotaCoreDB.useCCExclusion = false
 end
 
