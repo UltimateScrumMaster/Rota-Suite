@@ -154,6 +154,7 @@ Presets.SHA_ENHANCEMENT_PVE = {
         maelstromMin = 5,          -- stacks de Maelstrom Weapon para Lightning Bolt / Chain Lightning instantaneo
         weaveMin = 3,              -- lightning weaving (opcion en Ajustes): desde cuantos stacks castear entre golpes
         weaveMargin = 0.3,         -- segundos de sobra antes del golpe (reaccion + latencia)
+        weaveStart = 0.5,          -- el weave se pide solo en los primeros segundos de la ventana (despues del golpe)
         shamanisticRageMana = 100, -- Shamanistic Rage con mana <= este %; 100 = a cooldown (Wowhead)
         fireElemental = 1,
     },
@@ -182,22 +183,26 @@ if ready("ES") and sha.flameShock <= gcd() and known("FS") then return "FS" end
                 .. "del proximo golpe blanco", [[
 local m = sha.maelstrom
 if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() and not sha.moving then
-    local spell = (aoe() and ready("CL")) and "CL" or "LB"
+    -- ya lo venia pidiendo en esta ventana: se mantiene el mismo (sin pasar de LB a CL ni volver a aparecer)
+    local prev = lastMain()
+    local held = prev == "LB" or prev == "CL"
+    local spell = held and prev or ((aoe() and ready("CL")) and "CL" or "LB")
     local ct = castTime(spell)
     -- descontado por el juego, nunca pasa de base * (1 - 0.2 * stacks) (el haste solo lo baja); si pasa, el juego no
     -- descuenta el Maelstrom y se descuenta aca
     if ct > (spell == "CL" and 2.0 or 2.5) * (1 - 0.2 * m) + 0.01 then ct = ct * (1 - 0.2 * m) end
     local extra = var("weaveMargin", 0.3) + latency()
     -- Lightning Bolt no entra: Chain Lightning castea mas rapido (Ouro, WeakAura de Ralgathor)
-    if spell == "LB" and gcd() + ct + extra >= swingIn() and ready("CL") then
+    if not held and spell == "LB" and gcd() + ct + extra >= swingIn() and ready("CL") then
         local c2 = castTime("CL")
         if c2 > 2.0 * (1 - 0.2 * m) + 0.01 then c2 = c2 * (1 - 0.2 * m) end
         if c2 > 0 and gcd() + c2 + extra < swingIn() then spell, ct = "CL", c2 end
     end
     -- la espera (enh_weave_wait) usa la misma cuenta: su 0 es cuando esta regla pide el casteo
     if ct > 0 then showWeave(ct + extra, spell) end
-    -- el casteo arranca cuando termina el GCD
-    if ct > 0 and gcd() + ct + extra < swingIn() then
+    -- el casteo arranca cuando termina el GCD. Se decide solo al abrirse la ventana (Ouro: "apenas pegan las armas");
+    -- si una carga llega a mitad del golpe no aparece de la nada: la espera (cuenta regresiva) lo anuncia
+    if ct > 0 and gcd() + ct + extra < swingIn() and (held or openFor() <= var("weaveStart", 0.5)) then
         say("Lightning weaving: el casteo termina antes del proximo golpe")
         return spell
     end

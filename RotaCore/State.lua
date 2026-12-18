@@ -708,7 +708,8 @@ RotaCore.AoERange = RotaCore.AoERange or {
 -- el golpe: se le asigna a la mano que lo esperaba mas cerca.
 -- mhSpd/ohSpd: velocidad del arma cuando se calculo el golpe; si cambia el haste a mitad del golpe (Flurry, Bloodlust)
 -- lo que falta se escala. late: golpes que llegaron mas de 0.3 s tarde (cortados por un casteo, /rota castlog)
-State.swing = { mh = 0, oh = 0, last = 0, mhSpd = 0, ohSpd = 0, late = 0, lateAt = 0 }
+-- gcdAt: GCD que faltaba cuando pego el ultimo golpe (la ventana para castear se abre cuando termina)
+State.swing = { mh = 0, oh = 0, last = 0, mhSpd = 0, ohSpd = 0, late = 0, lateAt = 0, gcdAt = 0 }
 
 function State:OnPlayerSwing(now)
     local sw = self.swing
@@ -718,6 +719,7 @@ function State:OnPlayerSwing(now)
     if not ohSpeed or ohSpeed <= 0 then
         if sw.mh > 0 and now - sw.last < 2 * mhSpeed and now - sw.mh > 0.3 then sw.late, sw.lateAt = sw.late + 1, now end
         sw.mh, sw.oh, sw.last, sw.mhSpd = now + mhSpeed, 0, now, mhSpeed
+        sw.gcdAt = stateData.gcdRemains or 0
         return
     end
     -- ataque extra (Windfury) justo despues de un golpe: las dos manos todavia lejos de golpear, no mueve el reloj
@@ -732,7 +734,7 @@ function State:OnPlayerSwing(now)
     local due = isMain and sw.mh or sw.oh
     if due > 0 and now - sw.last < 2 * mhSpeed and now - due > 0.3 then sw.late, sw.lateAt = sw.late + 1, now end
     if isMain then sw.mh, sw.mhSpd = now + mhSpeed, mhSpeed else sw.oh, sw.ohSpd = now + ohSpeed, ohSpeed end
-    sw.last = now
+    sw.last, sw.gcdAt = now, stateData.gcdRemains or 0
 end
 
 --- Segundos hasta el proximo golpe blanco (cualquier mano). 0 si no se sabe (sin golpes recientes, fuera de rango

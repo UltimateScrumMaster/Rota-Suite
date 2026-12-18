@@ -115,7 +115,9 @@ daño sin darte cuenta.
 **Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Marcado, con 3 o 4 cargas de
 Maelstrom Weapon el icono grande pide Lightning Bolt (Chain Lightning en AoE) solo cuando el casteo termina antes de
 tu próximo golpe blanco, así no lo pierdes. Si Lightning Bolt no entra pero Chain Lightning sí (castea más rápido),
-pide Chain Lightning. Mientras te mueves no lo pide. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
+pide Chain Lightning. Mientras te mueves no lo pide. Se decide solo al abrirse la ventana, apenas pega tu golpe: si
+entra, queda a color fijo hasta que lo tires o deje de entrar (no cambia a otra cosa en el medio). Si una carga llega
+a mitad del golpe, no aparece de la nada: sale la cuenta regresiva hasta el próximo golpe. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
 golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
 la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
 

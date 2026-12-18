@@ -73,6 +73,10 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Ralgathor y el changelog. También: CL de reserva si LB no entra, sin weave en movimiento, descuento de Maelstrom
   corregido (descontado nunca pasa de base * (1 - 0.2 * stacks)), reloj de golpes que escala lo que falta si cambia
   el haste (Flurry) y Lava Lash ya no es obligatorio.
+- **Weave sin parpadeo** (reporte del autor: "alterna demasiado rápido, de la nada"): `enh_weave` se decide solo al
+  abrirse la ventana (`openFor() <= weaveStart`, 0.5 s; la ventana arranca en el golpe + el GCD que faltaba) y, si
+  ya lo pedía (`lastMain()`), se mantiene con el mismo hechizo hasta que no entre (no pasa de LB a CL en el medio).
+  Una carga que llega a mitad del golpe la anuncia la cuenta regresiva de `enh_weave_wait`.
 - **`/rota burstlog`:** los últimos 30 cambios del icono chico (qué mostró, si esperaba, modo Burst, si había jefe,
   tipo de instancia y motivo), para revisar con datos un "recomendó mal el burst".
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
@@ -129,7 +133,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1216 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1219 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

@@ -289,6 +289,17 @@ function SafeEnv.showWeave(need, spell)
     local s = S()
     if s and type(need) == "number" then s.weaveNeed, s.weaveSpell = need, spell end
 end
+--- Segundos desde que se abrio la ventana actual (ultimo golpe blanco + el GCD que faltaba entonces); 99 sin golpes
+function SafeEnv.openFor()
+    local s = S()
+    local sw = RotaCore.State.swing
+    if not s or sw.last <= 0 then return 99 end
+    return (s.now or 0) - sw.last - (sw.gcdAt or 0)
+end
+--- Lo que mostro el icono grande en el tick anterior (para no cambiar de idea a mitad de una ventana)
+function SafeEnv.lastMain()
+    return RotaCore.lastMainAction
+end
 --- Ventana despues del proximo golpe blanco: segundos hasta que se abre y cuanto dura (0, 0 si no se sabe)
 function SafeEnv.nextWindow()
     local s = S()

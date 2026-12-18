@@ -5559,6 +5559,7 @@ local function SuiteWeave()
     st.isAoE, st.aoeMode, st.inCombat = false, false, true
     st.sha = st.sha or {}
     st.sha.maelstrom = 3
+    st.now, sw.last, sw.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil   -- recien pego un golpe: ventana abierta
     wowmock.setSpellCastTime("Lightning Bolt", 2500)   -- el juego sin descontar Maelstrom: 3 stacks = 1.0 s
     local set = _G.RotaCoreDB.settings
     st.swingIn = 1.3
@@ -5619,6 +5620,7 @@ local function SuiteWeaveBar()
     st.isAoE, st.aoeMode, st.inCombat, st.gcdRemains = false, false, true, 0
     st.sha = st.sha or {}
     st.sha.maelstrom = 4
+    st.now, sw.last, sw.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
     wowmock.setSpellCastTime("Lightning Bolt", 500)
     st.latency, st.swingIn, st.weaveNeed = 0.25, 1.0, 0
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 0.25 s de latencia, 0.5 + 0.3 + 0.25 no entra en 1.0 s")
@@ -5651,7 +5653,7 @@ local function SuiteWeaveBar()
     Assert(evW.evaluatorMain(st) == "LB" and st.isWaiting and math.abs(st.waitTime - 0.52) < 0.01,
         "Espera: no entra antes del golpe: Lightning Bolt esperando 0.52 s (hasta que peguen las dos)")
     st.isWaiting = false
-    sw.mh, sw.oh, st.swingIn, st.now = 501.8, 501.82, 1.3, 500.5   -- pegaron las dos: se abrio la ventana
+    sw.mh, sw.oh, st.swingIn, st.now, sw.last = 501.8, 501.82, 1.3, 500.5, 500.5   -- pegaron las dos: ventana abierta
     Assert(evW.evaluatorMain(st) == "LB" and not st.isWaiting, "Espera: en 0 la regla de weaving lo pide a color")
     sw.mh, sw.oh, st.swingIn, st.now, st.latency = 500.5, 500.52, 0.5, 500, 0.5   -- casteo 0.5 + 0.3 + 0.5 = 1.3
     Assert(evW.evaluatorMain(st) == nil, "Espera: si la ventana siguiente (1.28 s) no alcanza, no espera")
@@ -5702,6 +5704,8 @@ local function SuiteEnhVariants()
     st.isAoE, st.aoeMode = false, false
     st.sha = st.sha or {}
     st.sha.maelstrom, st.sha.moving = 3, false
+    local swg = State.swing
+    st.now, swg.last, swg.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
     wowmock.setSpellCastTime("Lightning Bolt", 2500)    -- sin descontar: 1.0 s con 3 stacks
     wowmock.setSpellCastTime("Chain Lightning", 2000)   -- sin descontar: 0.8 s con 3 stacks
     st.swingIn = 1.2
@@ -5719,6 +5723,15 @@ local function SuiteEnhVariants()
     st.swingIn = 3
     Assert(ev.evaluatorMain(st) == nil, "Weave: moviendote no (Ouro)")
     st.sha.moving = false
+    -- Se decide al abrirse la ventana y se mantiene: no aparece a mitad del golpe ni cambia de LB a CL
+    wowmock.setSpellCastTime("Lightning Bolt", 2500)
+    st.now, st.swingIn = 901.2, 1.6                    -- 1.2 s despues del golpe (llego una carga a mitad del golpe)
+    Assert(ev.evaluatorMain(st) == nil, "Weave: a mitad del golpe no aparece de la nada (espera al proximo golpe)")
+    RotaCore.lastMainAction = "LB"                     -- ya lo venia pidiendo desde que se abrio la ventana
+    Assert(ev.evaluatorMain(st) == "LB", "Weave: si ya lo venia pidiendo, se mantiene durante la ventana")
+    st.swingIn = 1.2                                   -- LB ya no entra, CL si: no cambia a CL a mitad de la ventana
+    Assert(ev.evaluatorMain(st) == nil, "Weave: no pasa de Lightning Bolt a Chain Lightning en la misma ventana")
+    st.now, swg.last, swg.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
     wowmock.setSpellCastTime("Lightning Bolt", nil)
     wowmock.setSpellCastTime("Chain Lightning", nil)
     st.hasSpell, st.inCombat, st.gcdRemains, st.latency, st.swingIn = old[1], old[2], old[3], old[4], old[5]
