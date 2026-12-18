@@ -26,7 +26,13 @@ function RotaCore:GetSelectedBuild()
     local db = _G.RotaCoreDB
     local key = self:GetCharKey()
     if db and key and db.charBuilds and db.charBuilds[key] then
-        return db.charBuilds[key]
+        local b = db.charBuilds[key]
+        -- variantes de Mejora que ya no existen (se probaron y quedo una): volver a Enhancement
+        if b == "enh_ouro" or b == "enh_cl" or b == "enh_4" or b == "enh_noweave" then
+            db.charBuilds[key] = "enhancement"
+            return "enhancement"
+        end
+        return b
     end
     return "auto"
 end

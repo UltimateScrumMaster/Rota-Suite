@@ -126,17 +126,12 @@ abierta; si se vuelve gris con otra cuenta, ya no llegabas y espera el próximo 
 el golpe. Si Stormstrike, Earth Shock o Flame Shock están listos, los pide antes. La cuenta ya descuenta un margen de
 0.3 s y tu latencia (la del juego). El addon no puede castear por ti: solo te avisa.
 
-**Variantes de Mejora para probar el weaving:** con el botón de build (o `/rota build`) puedes elegir, además de
-**Enhancement** (weave arriba de Stormstrike, como Wowhead):
-- **Enh weave Ouro:** el weave va debajo de Stormstrike y Flame Shock, y la espera del weave antes que Earth Shock
-  (como el video de Ouro).
-- **Enh weave CL:** igual, pero Chain Lightning primero cuando está listo, también en un solo objetivo y con 5 cargas.
-- **Enh weave a 4:** igual que Ouro, pero el weave solo con 4 cargas (Holderhek: "mucho más fácil a 4 que a 3").
-- **Enh sin weave:** solo con 5 cargas, para comparar.
+**Orden del weave:** va después de Stormstrike y Flame Shock, y la espera del weave antes que Earth Shock (como el
+video de Ouro). Se eligió probando en muñecos contra otras 4 variantes: rindió más y no te deja sin maná.
 
-Para comparar: `/rota castlog reset` antes de la pelea, y después `/rota castlog` muestra qué tiraste, qué pedía el
-addon, con cuántas cargas, y cuántos golpes blancos llegaron tarde (cortados por un casteo, aproximado). Junto con
-el daño de Details, se ve cuál variante rinde más. El resumen empieza de cero solo cuando cambias de build.
+`/rota castlog` muestra qué tiraste en combate, qué pedía el addon, con cuántas cargas, y cuántos golpes blancos
+llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de
+cero solo.
 
 **Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
 renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra

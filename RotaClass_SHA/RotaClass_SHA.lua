@@ -313,14 +313,10 @@ if RotaCore.RegisterClassModule then
             { key = "auto", name = "AUTO", color = {1.0, 0.9, 0.0} },
             { key = "elemental", name = "Elemental", color = {0.2, 0.6, 1.0}, preset = "sha_elemental_pve" },
             { key = "enhancement", name = "Enhancement", color = {0.4, 0.8, 1.0}, preset = "sha_enhancement_pve" },
-            { key = "enh_ouro", name = "Enh weave Ouro", color = {0.4, 1.0, 0.8}, preset = "sha_enh_ouro_pve" },
-            { key = "enh_cl", name = "Enh weave CL", color = {0.7, 0.6, 1.0}, preset = "sha_enh_cl_pve" },
-            { key = "enh_4", name = "Enh weave a 4", color = {0.3, 0.7, 1.0}, preset = "sha_enh_4_pve" },
-            { key = "enh_noweave", name = "Enh sin weave", color = {0.6, 0.6, 0.6}, preset = "sha_enh_noweave_pve" },
         },
         detectBuild = function() return RotaClass_SHA:DetectBuild() end,
         getIdlePreviewAction = function(buildKey)
-            if buildKey ~= "elemental" and buildKey ~= "auto" then return "SS" end
+            if buildKey == "enhancement" then return "SS" end
             return "LB"
         end,
         stateProvider = UpdateShamanState,

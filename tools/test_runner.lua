@@ -3584,7 +3584,7 @@ SetBuild("auto")
 Assert(LoadAddOn("RotaClass_SHA") == true, "LoadAddOn('RotaClass_SHA') carga el modulo")
 local SHA = _G.RotaClass_SHA
 local shaMod = RotaCore:GetClassModule("SHAMAN")
-Assert(shaMod ~= nil and #shaMod.builds == 7, "Modulo SHAMAN registrado con AUTO, Elemental, Enhancement y 4 variantes de Mejora")
+Assert(shaMod ~= nil and #shaMod.builds == 3, "Modulo SHAMAN registrado con AUTO, Elemental, Enhancement")
 Assert(RotaCore.Profiles:GetPreset("sha_elemental_pve") ~= nil, "Preset sha_elemental_pve registrado")
 Assert(RotaCore.Profiles:GetPreset("sha_enhancement_pve") ~= nil, "Preset sha_enhancement_pve registrado")
 
@@ -5680,15 +5680,17 @@ SuiteWeaveBar()
 
 -- Variantes de Mejora, Chain Lightning de reserva, reloj de golpes con haste y registro de casteos
 local function SuiteEnhVariants()
-    print("\n[Suite] Mejora: variantes del weaving, reloj con haste y /rota castlog")
+    print("\n[Suite] Mejora: orden de Ouro, Chain Lightning de reserva, reloj con haste y /rota castlog")
     local P, State, st = RotaCore.Profiles, RotaCore.State, RotaCore.State.data
     local function ids(p) local t = {} for _, r in ipairs(p.lists.main) do t[#t + 1] = r.id end return table.concat(t, ",") end
-    local ouro = P.presets.sha_enh_ouro_pve
-    Assert(ouro and ids(ouro):find("enh_ss,enh_fs,enh_weave,enh_weave_wait,enh_es", 1, true),
-        "Variante Ouro: weave debajo de Stormstrike y Flame Shock, la espera antes que Earth Shock")
-    Assert(P.presets.sha_enh_cl_pve.vars.weaveCL == 1 and P.presets.sha_enh_4_pve.vars.weaveMin == 4,
-        "Variantes CL (Chain Lightning primero) y a 4 stacks")
-    Assert(not ids(P.presets.sha_enh_noweave_pve):find("weave", 1, true), "Variante sin weave: sin reglas de weave")
+    Assert(ids(P.presets.sha_enhancement_pve):find("enh_ss,enh_fs,enh_weave,enh_weave_wait,enh_es", 1, true),
+        "Mejora (orden de Ouro): weave debajo de Stormstrike y Flame Shock, la espera del weave antes que Earth Shock")
+    local ck = RotaCore:GetCharKey()
+    _G.RotaCoreDB.charBuilds = _G.RotaCoreDB.charBuilds or {}
+    local oldSel = _G.RotaCoreDB.charBuilds[ck]
+    _G.RotaCoreDB.charBuilds[ck] = "enh_cl"
+    Assert(RotaCore:GetSelectedBuild() == "enhancement", "Una variante de Mejora borrada elegida antes vuelve a Enhancement")
+    _G.RotaCoreDB.charBuilds[ck] = oldSel
     Assert(#P.presets.sha_enhancement_pve.meta.requires == 1, "Mejora: Lava Lash no es obligatorio (hay builds sin el)")
 
     local rule

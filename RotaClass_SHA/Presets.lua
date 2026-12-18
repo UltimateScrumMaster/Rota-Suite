@@ -167,15 +167,22 @@ end
 ]]),
             R("enh_maelstrom", "LB", "Maelstrom Weapon lleno: Lightning Bolt (Chain Lightning en AoE)", [[
 if sha.maelstrom >= var("maelstromMin", 5) then
-    if (aoe() or var("weaveCL", 0) == 1) and ready("CL") then return "CL" end
+    if aoe() and ready("CL") then return "CL" end
     return "LB"
 end
 ]]),
-            R("enh_weave", "LB", "Lightning weaving (opcion en Ajustes): 3-4 Maelstrom, solo si el casteo termina antes "
+            R("enh_ss", "SS", "Stormstrike", [[
+if ready("SS") then return "SS" end
+]]),
+            R("enh_fs", "FS", "Flame Shock", [[
+if ready("ES") and sha.flameShock <= gcd() and known("FS") then return "FS" end
+]]),
+            R("enh_weave", "LB", "Lightning weaving (opcion en Ajustes; debajo de Stormstrike y Flame Shock, como Ouro): 3-4 "
+                .. "Maelstrom, solo si el casteo termina antes "
                 .. "del proximo golpe blanco", [[
 local m = sha.maelstrom
 if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() and not sha.moving then
-    local spell = ((aoe() or var("weaveCL", 0) == 1) and ready("CL")) and "CL" or "LB"
+    local spell = (aoe() and ready("CL")) and "CL" or "LB"
     local ct = castTime(spell)
     -- descontado por el juego, nunca pasa de base * (1 - 0.2 * stacks) (el haste solo lo baja); si pasa, el juego no
     -- descuenta el Maelstrom y se descuenta aca
@@ -196,11 +203,15 @@ if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat
     end
 end
 ]]),
-            R("enh_ss", "SS", "Stormstrike", [[
-if ready("SS") then return "SS" end
-]]),
-            R("enh_fs", "FS", "Flame Shock", [[
-if ready("ES") and sha.flameShock <= gcd() and known("FS") then return "FS" end
+            R("enh_weave_wait", "LB", "Lightning weaving: nada para apretar y la ventana despues del proximo golpe "
+                .. "alcanza: esperar el golpe (cuenta regresiva) y castear en 0", [[
+if weaveNeed > 0 and combat() and not sha.moving then
+    local open, len = nextWindow()
+    if open > 0 and len > weaveNeed then
+        say("Lightning weaving: castea cuando la cuenta llegue a 0 (despues del golpe)")
+        return wait(weaveSpell or "LB", open)
+    end
+end
 ]]),
             R("enh_es", "ES", "Earth Shock (antes que Magma y Lightning Shield, como wowsims)", [[
 if ready("ES") then return "ES" end
@@ -219,16 +230,6 @@ if sha.fireTotem and not sha.fireElemental and ready("FN") then return "FN" end
 ]]),
             R("enh_ll", "LL", "Lava Lash", [[
 if ready("LL") then return "LL" end
-]]),
-            R("enh_weave_wait", "LB", "Lightning weaving: nada para apretar y la ventana despues del proximo golpe "
-                .. "alcanza: esperar el golpe (cuenta regresiva) y castear en 0", [[
-if weaveNeed > 0 and combat() and not sha.moving then
-    local open, len = nextWindow()
-    if open > 0 and len > weaveNeed then
-        say("Lightning weaving: castea cuando la cuenta llegue a 0 (despues del golpe)")
-        return wait(weaveSpell or "LB", open)
-    end
-end
 ]]),
             R("enh_wait", "SS", "Nada listo: esperar Stormstrike", [[
 return wait("SS")
@@ -287,46 +288,11 @@ Presets.SHA_ENHANCEMENT_PVE.meta.prepullNote = "Feral Spirit y poción unos 3 s 
 Presets.SHA_ELEMENTAL_PVE.meta.requires = { "TS" }
 Presets.SHA_ENHANCEMENT_PVE.meta.requires = { "SS" }   -- Lava Lash no: hay builds sin el talento
 
--- Variantes de Mejora para probar el weaving (las ideas del consejo con los 4 videos, Wowhead y la WeakAura). Misma
--- base; cambia el orden de las reglas y algunas variables. /rota castlog compara lo que pidio con lo que tiraste.
-local function DeepCopy(t)
-    if type(t) ~= "table" then return t end
-    local c = {}
-    for k, v in pairs(t) do c[k] = DeepCopy(v) end
-    return c
-end
-local function EnhVariant(id, name, short, order, vars)
-    local p = DeepCopy(Presets.SHA_ENHANCEMENT_PVE)
-    p.meta.id, p.meta.name, p.meta.shortName = id, name, short
-    local byId = {}
-    for _, r in ipairs(p.lists.main) do byId[r.id] = r end
-    p.lists.main = {}
-    for _, rid in ipairs(order) do p.lists.main[#p.lists.main + 1] = byId[rid] end
-    for k, v in pairs(vars or {}) do p.vars[k] = v end
-    return p
-end
--- Ouro: weave debajo de Stormstrike y Flame Shock; la espera del weave antes que Earth Shock
-local OURO = { "enh_aoe_totems", "enh_maelstrom", "enh_ss", "enh_fs", "enh_weave", "enh_weave_wait", "enh_es",
-    "enh_magma", "enh_ls", "enh_fn", "enh_ll", "enh_wait" }
-Presets.SHA_ENH_OURO_PVE = EnhVariant("sha_enh_ouro_pve", "Enhancement Shaman PvE (weave Ouro)", "[EOU]", OURO)
--- Chain Lightning primero (tambien en single target y con 5 stacks): castea mas rapido, entra mas seguido
-Presets.SHA_ENH_CL_PVE = EnhVariant("sha_enh_cl_pve", "Enhancement Shaman PvE (weave CL)", "[ECL]", OURO,
-    { weaveCL = 1 })
--- Weave solo con 4 stacks (Holderhek: "mucho mas facil a 4 que a 3")
-Presets.SHA_ENH_4_PVE = EnhVariant("sha_enh_4_pve", "Enhancement Shaman PvE (weave a 4)", "[EW4]", OURO,
-    { weaveMin = 4 })
--- Sin weave: solo con 5 stacks (para comparar)
-Presets.SHA_ENH_NOWEAVE_PVE = EnhVariant("sha_enh_noweave_pve", "Enhancement Shaman PvE (sin weave)", "[ENW]",
-    { "enh_aoe_totems", "enh_maelstrom", "enh_ss", "enh_fs", "enh_es", "enh_magma", "enh_ls", "enh_fn", "enh_ll",
-        "enh_wait" })
 
 if RotaCore.Profiles and RotaCore.Profiles.RegisterPreset then
     for _, key in ipairs({ "SHA_ELEMENTAL_PVE", "SHA_ENHANCEMENT_PVE" }) do
         RotaCore.Profiles:RegisterPreset(Presets[key])
         RotaCore.Profiles:RegisterPreset(Presets[key .. "_V1"])
-    end
-    for _, key in ipairs({ "SHA_ENH_OURO_PVE", "SHA_ENH_CL_PVE", "SHA_ENH_4_PVE", "SHA_ENH_NOWEAVE_PVE" }) do
-        RotaCore.Profiles:RegisterPreset(Presets[key])
     end
 end
 
