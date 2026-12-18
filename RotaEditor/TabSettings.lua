@@ -138,7 +138,6 @@ function TabSettings:Init(parent)
     Below(self.doubleFtCb, self.weaveLatCb)
     Tooltip(self.doubleFtCb, "Doble Flametongue", {
         "Marcada: fuera de combate pide Flametongue Weapon en las dos armas, en vez de Windfury en la principal.",
-        "En Rebuffed el +25% de Flametongue va solo a Flametongue Attack.",
     })
     local hDot = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     hDot:SetFontObject(GameFontNormal)

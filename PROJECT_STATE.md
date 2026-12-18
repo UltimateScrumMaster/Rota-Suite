@@ -45,7 +45,8 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   empezar. Immolate (Demo y Destro) ahora se renueva cuando le queda el casteo + GCD (antes con 2 s + GCD: cortaba
   el último tick).
 - **Doble Flametongue** (Chamán Mejora, Ajustes, `shaDoubleFT`): fuera de combate pide Flametongue también en la
-  principal. Viene de la build que topea en Rebuffed (Details: Flametongue Attack 22% sin Windfury Attack).
+  principal. Viene de la build que topea en Rebuffed (Details: Flametongue Attack 22% sin Windfury Attack). Ojo: el
+  +25% de Flametongue es el bonus de Lava Lash (solo a Lava Lash desde 2026-11-04), no de Flametongue Attack.
 - **Changelog de Rebuffed revisado hasta 2026-12-15** (issue `changelog` del workflow): lo único que cambia una
   rotación es Kill Command sin mascota (ahora falla): el Cazador lo pide solo con la mascota viva (`hun.pet`).
 - **Chamán Mejora:** Earth Shock va antes que Magma Totem y Lightning Shield, como en la APL de wowsims.

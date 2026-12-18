@@ -132,8 +132,7 @@ DoT nuevo llega justo después del último tick; antes, lo corta y pierdes ese t
 1.2 s"** o **"castea ya"**.
 
 **Doble Flametongue (Chamán Mejora):** en Ajustes (desmarcado por defecto). Marcado, fuera de combate pide Flametongue
-Weapon también en la mano principal, en vez de Windfury. En Rebuffed el +25% de Flametongue va solo a Flametongue
-Attack.
+Weapon también en la mano principal, en vez de Windfury.
 
 ### Esperar buffs
 

@@ -49,7 +49,8 @@ Todas las clases (2026-11-04): menos crítico contra criaturas de nivel más alt
 
 ## Chamán
 - Static Shock solo con ataques de arma (no hechizos ni Fire Nova).
-- Flametongue: el +25% de daño de arma solo aplica a Flametongue Attack.
+- Flametongue Weapon: el +25% de daño de arma (el bonus de Lava Lash con Flametongue en la otra mano) aplica solo a
+  Lava Lash; Stormstrike y Windfury Attack ya no lo reciben (2026-11-04).
 - Lightning Shield: escala de spell power original (0.147 / 0.227 / 0.267).
 - Fire Elemental: Fire Nova cada 8-10 s; vida y daño escalan con el chamán.
 
