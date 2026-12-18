@@ -1440,7 +1440,8 @@ function State:Update(now)
     stateData.suggestedOff = nil
     stateData.swingIn = State:SwingIn(stateData.now)
     stateData.latency = State:Latency(stateData.now)
-    stateData.weaveNeed, stateData.weaveSpell = 0, nil   -- los pone la regla de weaving (showWeave) para la espera
+    -- los pone la regla de weaving (showWeave) para las reglas de espera
+    stateData.weaveNeed, stateData.weaveSpell, stateData.weaveNeedCL = 0, nil, 0
     stateData.dotAlias1, stateData.dotAlias2 = nil, nil   -- los pone el modulo de clase (State:ShowDot)
 
     local playerClass = nil

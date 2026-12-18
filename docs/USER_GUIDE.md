@@ -112,24 +112,21 @@ defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Se
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
 
-**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Marcado, con 3 o 4 cargas de
-Maelstrom Weapon el icono grande pide Lightning Bolt (Chain Lightning en AoE) solo cuando el casteo termina antes de
-tu próximo golpe blanco, así no lo pierdes. Si Lightning Bolt no entra pero Chain Lightning sí (castea más rápido),
-pide Chain Lightning. Mientras te mueves no lo pide. Se decide solo al abrirse la ventana, apenas pega tu golpe: si
-entra, queda a color fijo hasta que lo tires o deje de entrar (no cambia a otra cosa en el medio). Si una carga llega
-a mitad del golpe, no aparece de la nada: sale la cuenta regresiva hasta el próximo golpe. Con 5 cargas lo pide siempre, como antes. Aparece justo después de un
-golpe y dura poco: si no llegas a tiempo, sigue con la rotación. Gasta más maná. Funciona mejor con las dos armas a
-la misma velocidad, que golpean juntas y dejan más tiempo entre golpes.
+**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Con 3 o 4 cargas de Maelstrom
+Weapon pide Lightning Bolt (Chain Lightning en AoE) si el casteo termina antes de tu próximo golpe blanco, así no lo
+pierdes. Si Lightning Bolt no entra pero Chain Lightning sí (castea más rápido), puede pedir Chain Lightning. Mientras
+te mueves no pide weave. **Las cargas mandan:**
+- **0 a 2:** habilidades normales (Stormstrike, Flame Shock, Earth Shock...).
+- **3 o 4 y el casteo entra antes del golpe:** Lightning Bolt a color, antes que Stormstrike. Castéalo.
+- **3 o 4 y falta medio segundo o menos para poder castear:** Lightning Bolt **en gris con la cuenta regresiva**. No
+  aprietes nada: en 0 se pone a color y lo casteas. Si aprietas antes, cortas el golpe.
+- **3 o 4 y falta más:** una habilidad normal. Esperar tanto pierde más daño del que gana.
+- **5:** Lightning Bolt instantáneo.
 
-Cuando no hay nada para apretar y la ventana después de tu próximo golpe alcanza para el casteo, el icono grande
-muestra **Lightning Bolt en gris con la cuenta regresiva** hasta ese golpe (si las dos armas golpean juntas, hasta
-que peguen las dos). Cuando la cuenta llega a 0 se pone a color: **castéalo**. Mientras está a color la ventana sigue
-abierta; si se vuelve gris con otra cuenta, ya no llegabas y espera el próximo golpe. No apretes antes del 0: corta
-el golpe. Si Stormstrike, Earth Shock o Flame Shock están listos, los pide antes. La cuenta ya descuenta un margen de
-0.3 s y tu latencia (la del juego). El addon no puede castear por ti: solo te avisa.
-
-**Orden del weave:** va después de Stormstrike y Flame Shock, y la espera del weave antes que Earth Shock (como el
-video de Ouro). Se eligió probando en muñecos contra otras 4 variantes: rindió más y no te deja sin maná.
+La cuenta ya incluye el GCD, un margen de 0.3 s y tu latencia. Con mucho haste (Heroism) hay pocas ventanas: es normal
+que casi todo salga con 5 cargas. Funciona mejor con dos armas de la misma velocidad que golpean juntas: sueltas, hay
+la mitad de ventanas o menos. Para esperar más o menos, cambia la variable `weaveHold` (0.5 s). El addon no puede
+castear por ti: solo te avisa.
 
 `/rota castlog` muestra qué tiraste en combate, qué pedía el addon, con cuántas cargas, y cuántos golpes blancos
 llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de

@@ -5685,8 +5685,8 @@ local function SuiteEnhVariants()
     print("\n[Suite] Mejora: orden de Ouro, Chain Lightning de reserva, reloj con haste y /rota castlog")
     local P, State, st = RotaCore.Profiles, RotaCore.State, RotaCore.State.data
     local function ids(p) local t = {} for _, r in ipairs(p.lists.main) do t[#t + 1] = r.id end return table.concat(t, ",") end
-    Assert(ids(P.presets.sha_enhancement_pve):find("enh_ss,enh_fs,enh_weave,enh_weave_wait,enh_es", 1, true),
-        "Mejora (orden de Ouro): weave debajo de Stormstrike y Flame Shock, la espera del weave antes que Earth Shock")
+    Assert(ids(P.presets.sha_enhancement_pve):find("enh_maelstrom,enh_weave,enh_weave_hold,enh_ss,enh_fs,enh_es", 1, true),
+        "Mejora: con 3-4 stacks el weave (y la espera corta del golpe) va antes que Stormstrike")
     local ck = RotaCore:GetCharKey()
     _G.RotaCoreDB.charBuilds = _G.RotaCoreDB.charBuilds or {}
     local oldSel = _G.RotaCoreDB.charBuilds[ck]
@@ -5726,11 +5726,46 @@ local function SuiteEnhVariants()
     -- Se decide al abrirse la ventana y se mantiene: no aparece a mitad del golpe ni cambia de LB a CL
     wowmock.setSpellCastTime("Lightning Bolt", 2500)
     st.now, st.swingIn = 901.2, 1.6                    -- 1.2 s despues del golpe (llego una carga a mitad del golpe)
-    Assert(ev.evaluatorMain(st) == nil, "Weave: a mitad del golpe no aparece de la nada (espera al proximo golpe)")
+    Assert(ev.evaluatorMain(st) == "LB", "Weave: una carga que llega a mitad del golpe se usa si el casteo entra")
     RotaCore.lastMainAction = "LB"                     -- ya lo venia pidiendo desde que se abrio la ventana
     Assert(ev.evaluatorMain(st) == "LB", "Weave: si ya lo venia pidiendo, se mantiene durante la ventana")
     st.swingIn = 1.2                                   -- LB ya no entra, CL si: no cambia a CL a mitad de la ventana
     Assert(ev.evaluatorMain(st) == nil, "Weave: no pasa de Lightning Bolt a Chain Lightning en la misma ventana")
+    RotaCore.lastMainAction = "SS"
+    Assert(ev.evaluatorMain(st) == nil, "Weave: ni un tick despues, a mitad del golpe")
+
+    -- La lista entera: los stacks mandan
+    local full = RotaCore.Compiler:Compile(P.presets.sha_enhancement_pve)
+    local oldCd, oldAS2 = st.spellCooldown, _G.UnitAttackSpeed
+    st.spellCooldown = function() return 0 end
+    _G.UnitAttackSpeed = function() return 1.9, 1.9 end
+    st.sha.flameShock, st.sha.fireTotem, st.sha.lightningShield = 10, true, 10
+    local function Pide(stacks, falta, gcd)      -- las dos armas pegan en `falta` segundos
+        st.now, st.gcdRemains, st.sha.maelstrom, st.swingIn = 1000, gcd or 0, stacks, falta
+        swg.mh, swg.oh, swg.last, swg.gcdAt, swg.mhSpd, swg.ohSpd = 1000 + falta, 1000 + falta, 999, 0, 1.9, 1.9
+        st.isWaiting, st.waitTime, st.weaveNeed, RotaCore.lastMainAction = false, nil, 0, "SS"
+        return full.evaluatorMain(st), st.isWaiting, st.waitTime
+    end
+    local a, w = Pide(2, 1.8)
+    Assert(a == "SS" and not w, "Stacks: con 2, Stormstrike")
+    a, w = Pide(3, 1.8)
+    Assert(a == "LB" and not w, "Stacks: con 3 y tiempo, Lightning Bolt antes que Stormstrike")
+    local t
+    a, w, t = Pide(3, 0.4)
+    Assert(a == "LB" and w and math.abs(t - 0.4) < 0.01, "Stacks: con 3 y el golpe por llegar, esperar (no Stormstrike)")
+    a, w = Pide(3, 1.0)
+    Assert(a == "SS" and not w, "Stacks: con 3 y el golpe lejos, Stormstrike (esperar tanto pierde mas de lo que gana)")
+    a, w, t = Pide(3, 0.2, 0.5)
+    Assert(a == "LB" and w and math.abs(t - 0.5) < 0.01, "Espera: cuenta hasta que termina el GCD si termina despues del golpe")
+    a = Pide(3, 0.1, 1.4)
+    Assert(a == "SS", "Espera: si el GCD se come la ventana no espera")
+    _G.UnitAttackSpeed = function() return 1.2, 1.2 end
+    a, w = Pide(3, 0.3)
+    Assert(a == "CL" and w, "Espera: con mucho haste Lightning Bolt no entra en la ventana siguiente; Chain Lightning si")
+    st.spellCooldown, _G.UnitAttackSpeed = oldCd, oldAS2
+    st.sha.flameShock, st.sha.fireTotem, st.sha.lightningShield = nil, nil, nil
+    st.isWaiting, st.waitTime, st.gcdRemains = false, nil, 0
+    swg.mh, swg.oh, swg.mhSpd, swg.ohSpd = 0, 0, 0, 0
     st.now, swg.last, swg.gcdAt, RotaCore.lastMainAction = 900, 900, 0, nil
     wowmock.setSpellCastTime("Lightning Bolt", nil)
     wowmock.setSpellCastTime("Chain Lightning", nil)

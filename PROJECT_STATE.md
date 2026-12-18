@@ -32,12 +32,15 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
-- **Espera del weaving** (regla `enh_weave_wait`, justo antes de `enh_wait`): con 3-4 Maelstrom, si no hay nada para
-  apretar y la ventana después del próximo golpe (`nextWindow()` / `State:SwingWindow`; armas a < 0.15 s cuentan como
-  un golpe) alcanza para el casteo, devuelve `wait("LB", hasta el golpe)`: icono gris con cuenta regresiva; en 0
-  `enh_weave` lo pide a color (misma cuenta: `showWeave(need)` deja `weaveNeed`). Idea del autor después de probar
-  (sin jugar) 4 pantallas: barrita en el icono, panel tipo WeakAura, barras del tiempo para castear; todas borradas.
-  Consejo de 5 asesores: la cuenta regresiva se anticipa (el problema era la sorpresa, no la info).
+- **Weave: las cargas mandan** (pedido del autor): con 3-4 Maelstrom, `enh_weave` y `enh_weave_hold` van antes que
+  Stormstrike. LB a color si entra; si falta `weaveHold` (0.5 s) o menos para poder castear, `wait()` con cuenta
+  regresiva en el icono grande; si falta más, habilidades normales. `enh_weave_wait` (sin tope) queda al final, antes
+  de `enh_wait`. La espera cuenta el GCD y pide CL si LB no entra en la ventana siguiente. CL de reserva solo al
+  abrirse la ventana (`weaveStart`) para que el icono no salte de LB a CL. Misma cuenta en las tres (`showWeave()`).
+  Elegido con una simulación aproximada (64 peleas de 5 min por regla, 300 ms de latencia, daño de los tooltips del
+  autor), swing 1.9 s y armas juntas: sin weave 0%, orden de Ouro +0.5%, weave antes de SS sin esperar +1.2%, con
+  espera <= 0.5 s +1.4%, esperando siempre -0.3%. Armas sueltas: +0.4%. Compara reglas, no predice DPS real.
+  Pantallas probadas y borradas: barrita en el icono, panel tipo WeakAura, barras del tiempo para castear.
 - **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): arriba del HUD. El módulo
   de clase llama `State:ShowDot(slot, alias, queda, empezarA)` (UA o Immolate en el Brujo, Vampiric Touch en el
   Sacerdote; no mientras ya lo castea). Barra violeta que se llena hasta que el DoT vence, zona verde = el tiempo de
@@ -66,17 +69,11 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   casteos, % como pedía, LB/CL con < 5 MW, golpes tarde y la build activa. Para comparar variantes con Details.
   Cuenta una vez los casteos que el juego avisa dos veces (Stormstrike, Fire Nova, Totemic Recall) y empieza de cero
   al cambiar de build.
-- **Mejora, orden de Ouro** (elegido por el autor después de probar 5 variantes en muñecos: Enhancement 4.2k, Ouro
-  4.3k, CL primero 4.0k sin maná y 10% de golpes tarde, weave a 4 3.9k sin maná, sin weave 4.2k): weave debajo de
-  SS y FS, espera del weave antes de ES. Las variantes se borraron (sin weave = desmarcar el weaving en Ajustes).
-  Fuentes del consejo: los 4 videos (Ouro, Jeb, Holderhek, BRETTY; subtítulos con yt-dlp), Wowhead, la WeakAura de
-  Ralgathor y el changelog. También: CL de reserva si LB no entra, sin weave en movimiento, descuento de Maelstrom
-  corregido (descontado nunca pasa de base * (1 - 0.2 * stacks)), reloj de golpes que escala lo que falta si cambia
-  el haste (Flurry) y Lava Lash ya no es obligatorio.
-- **Weave sin parpadeo** (reporte del autor: "alterna demasiado rápido, de la nada"): `enh_weave` se decide solo al
-  abrirse la ventana (`openFor() <= weaveStart`, 0.5 s; la ventana arranca en el golpe + el GCD que faltaba) y, si
-  ya lo pedía (`lastMain()`), se mantiene con el mismo hechizo hasta que no entre (no pasa de LB a CL en el medio).
-  Una carga que llega a mitad del golpe la anuncia la cuenta regresiva de `enh_weave_wait`.
+- **Mejora, fuentes:** 4 videos (Ouro, Jeb, Holderhek, BRETTY; subtítulos con yt-dlp), Wowhead, la WeakAura de Ralgathor
+  y el changelog. Ninguno explica weaving durante el burst. Ouro pone SS y FS antes del weave; acá va al revés (ver
+  arriba). Se probaron y borraron variantes (CL primero: sin maná). Además: sin weave en movimiento, descuento de
+  Maelstrom corregido (descontado nunca pasa de base * (1 - 0.2 * stacks)), reloj de golpes que escala lo que falta
+  si cambia el haste (Flurry) y Lava Lash ya no es obligatorio.
 - **`/rota burstlog`:** los últimos 30 cambios del icono chico (qué mostró, si esperaba, modo Burst, si había jefe,
   tipo de instancia y motivo), para revisar con datos un "recomendó mal el burst".
 - **Aviso de talentos:** si la build elegida necesita un hechizo de talento que el personaje no tiene, avisa una
@@ -133,7 +130,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1219 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1227 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

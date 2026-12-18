@@ -285,9 +285,9 @@ function SafeEnv.latency()
 end
 --- Lo que tarda el casteo del weaving (con margen y latencia)
 -- La lee la regla de espera (weaveNeed) para que su 0 coincida con el momento en que la de weaving pide el casteo
-function SafeEnv.showWeave(need, spell)
+function SafeEnv.showWeave(need, spell, needCL)
     local s = S()
-    if s and type(need) == "number" then s.weaveNeed, s.weaveSpell = need, spell end
+    if s and type(need) == "number" then s.weaveNeed, s.weaveSpell, s.weaveNeedCL = need, spell or "LB", needCL or 0 end
 end
 --- Segundos desde que se abrio la ventana actual (ultimo golpe blanco + el GCD que faltaba entonces); 99 sin golpes
 function SafeEnv.openFor()

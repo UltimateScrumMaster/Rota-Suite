@@ -47,7 +47,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
 | `weave()` | el jugador prendió el lightning weaving del Chamán Mejora (Editar rotación > Ajustes; prendido por defecto) |
 | `latency()` | tu latencia en segundos (la del juego), para sumar al margen; 0 si se desmarcó "Sumar tu latencia" en Ajustes |
-| `showWeave(seg, hechizo)` | deja lo que tarda el casteo del weaving (con margen y latencia) en `weaveNeed` y el hechizo en `weaveSpell`, para la regla de espera |
+| `showWeave(seg, hechizo, segCL)` | deja lo que tarda el casteo del weaving (con margen y latencia) en `weaveNeed`, el hechizo en `weaveSpell` y lo de Chain Lightning en `weaveNeedCL`, para las reglas de espera |
 | `openFor()` | segundos desde que se abrió la ventana actual (último golpe blanco + el GCD que faltaba entonces); 99 sin golpes |
 | `lastMain()` | lo que mostró el icono grande en el tick anterior (para no cambiar de idea a mitad de una ventana) |
 | `nextWindow()` | segundos hasta que se abre la ventana después del próximo golpe blanco y cuánto dura (0, 0 si no se sabe) |
