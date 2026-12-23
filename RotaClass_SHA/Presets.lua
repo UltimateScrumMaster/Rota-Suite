@@ -158,6 +158,9 @@ Presets.SHA_ENHANCEMENT_PVE = {
         { name = "Lightning weaving", old = "lightningWeave",
             desc = "Marcada: con 3 o 4 cargas de Maelstrom Weapon pide Lightning Bolt (Chain Lightning en AoE) entre "
                 .. "golpe y golpe. Gasta más maná. Desmarcada: solo con 5 cargas." },
+        { name = "Siempre con 3 cargas",
+            desc = "Marcada: con 3 o 4 cargas pide Lightning Bolt siempre, antes que Stormstrike y los shocks, aunque "
+                .. "atrase un golpe. Desmarcada: solo si entra entre golpes (variable weaveMargin)." },
         { name = "Sumar latencia", old = "weaveLatency",
             desc = "Marcada: el lightning weaving suma tu latencia al tiempo de casteo para calcular si entra antes del "
                 .. "golpe." },
@@ -191,11 +194,15 @@ if sha.maelstrom >= var("maelstromMin", 5) then
     return "LB"
 end
 ]]),
-            R("enh_weave", "LB", "Lightning weaving (casilla de la build): con 3-4 Maelstrom va antes que Stormstrike, si el "
-                .. "casteo termina antes del proximo golpe blanco o lo atrasa poco (weaveMargin)", [[
+            R("enh_weave", "LB", "Lightning weaving (casilla de la build): con 3-4 Maelstrom va antes que Stormstrike. "
+                .. "Sin la casilla Siempre con 3 cargas, solo si atrasa poco el golpe (weaveMargin)", [[
 local m = sha.maelstrom
 if option("Lightning weaving") and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() and not sha.moving then
     local spell = (aoe() and ready("CL")) and "CL" or "LB"
+    if option("Siempre con 3 cargas") then
+        say("Lightning weaving: 3 cargas o más")
+        return spell
+    end
     local ct = castTime(spell)
     -- descontado por el juego, nunca pasa de base * (1 - 0.2 * stacks) (el haste solo lo baja); si pasa, el juego no
     -- descuenta el Maelstrom y se descuenta aca

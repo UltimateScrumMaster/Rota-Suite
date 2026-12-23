@@ -20,7 +20,7 @@ clase (puedes copiar todas: solo se usa la de tu clase). Entra al juego o escrib
   - **Burst** (cooldowns largos): ON los usa siempre; AUTO solo contra jefes (naranja = hay jefe, celeste = esperando
     jefe); OFF los guarda. Cuenta como jefe: en banda, solo lo que el juego marca como jefe (el trash de banda es
     élite de nivel alto y no cuenta); en mazmorra, el jefe, el nivel calavera o un élite 2 niveles por encima del
-    tuyo; afuera, el jefe o el nivel calavera. En el editor de rotación, pestaña Ajustes: "En Burst AUTO: si uso un cooldown a mano contra
+    tuyo; afuera, el jefe o el nivel calavera. Los muñecos de entrenamiento también cuentan. En el editor de rotación, pestaña Ajustes: "En Burst AUTO: si uso un cooldown a mano contra
     un enemigo común, sugerir los demás" (apagado por defecto: si usas uno a mano, el resto sigue guardado). Vale
     hasta salir de combate.
   - **Botón de la derecha:** abre las opciones.
@@ -119,6 +119,8 @@ daño sin darte cuenta.
 **Lightning weaving (Chamán Mejora):** opción de la build (marcada por defecto). Es castear Lightning Bolt (Chain
 Lightning en AoE) con 3 o 4 cargas de Maelstrom Weapon, entre golpe y golpe. **Las cargas mandan:**
 - **0 a 2:** habilidades normales (Stormstrike, Flame Shock, Earth Shock...).
+- **3 o 4:** Lightning Bolt siempre, antes que Stormstrike y los shocks, aunque atrase un golpe (casilla "Siempre con 3
+  cargas", marcada por defecto). Si la desmarcas, valen los tres puntos que siguen:
 - **3 o 4 y el casteo termina antes de tu próximo golpe, o lo atrasa menos de 0.3 s:** Lightning Bolt, antes que
   Stormstrike.
 - **3 o 4 y no entra:** una habilidad normal.
@@ -162,7 +164,8 @@ poder al usarlos, como la Gárgola.
   máximo, vuelve a color con borde verde y pide el cooldown. Espera una sola vez cada vez que el cooldown queda listo:
   si no lo usas, no vuelve a esperar hasta que lo uses o empiece otra pelea. Un cooldown que espera no frena a los demás. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
   grande aparece en celeste el motivo del icono chico: "esperando un buff elegido".
-- También se puede escribir en una regla, en Código: `alignWait("GARG", "Unholy Strength; 71401", 5)` da los segundos que
+- "Esperar a que estén todos a la vez" espera a tener juntos todos los buffs de la lista, por ejemplo los dos trinkets.
+- También se puede escribir en una regla, en Código: `alignWait("GARG", "Unholy Strength; 71401", 5)` (o `..., 5, true)` para todos a la vez) da los segundos que
   faltan (0 = usarlo ya), con esos buffs y ese máximo. Esa regla maneja su propia espera.
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de

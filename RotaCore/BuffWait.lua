@@ -7,6 +7,7 @@
 --   - si no, los segundos que quedan de espera, hasta el maximo elegido (5 s por defecto). Al vencer, 0.
 -- Lo aplica el compilador (HoldForBuff) a cualquier regla. Una regla que llama alignWait maneja su propia espera:
 -- alignWait("GARG") usa lo elegido en el editor; alignWait("AW", "Unholy Strength; 71401", 5) lo dice ahi mismo.
+-- Con "todos a la vez" (all) espera a tener juntos todos los de la lista, por ejemplo los dos trinkets.
 -- Si no reconoce nada, no espera. Los buffs se leen en UNIT_AURA (no en cada tick) y la espera no crea tablas.
 -- Medicion (simulacion de 2000 peleas): esperar <= 5 s solo si el buff puede llegar da de 0 a +1% del dano de la
 -- Gargola y nunca pierde; esperar 15 s llega a perder 4% porque atrasa las Gargolas siguientes.
@@ -15,7 +16,7 @@ _G.RotaCore = RotaCore
 
 local BuffWait = {
     entries = {},   -- todos los buffs que se miran: { label, name, ids = { [id] = true }, expires, lastGain, icd }
-    rules = {},     -- [alias] = { on, max, entries }: lo elegido en el editor para la build activa
+    rules = {},     -- [alias] = { on, max, all, entries }: lo elegido en el editor para la build activa
     specs = {},     -- [texto] = { entries }: listas escritas en el codigo de una regla
     starts = {},    -- [alias] = cuando empezo a esperar
     DEFAULT_MAX = 5,
@@ -57,7 +58,7 @@ local function BuildId()
 end
 BuffWait.BuildId = BuildId
 
---- Ajustes de este personaje para la build activa: { [alias] = { on, max, text } }, un ajuste por cooldown
+--- Ajustes de este personaje para la build activa: { [alias] = { on, max, text, all } }, un ajuste por cooldown
 -- (RotaCoreDB.charBuffWait[pj][build].cds): a Frost puede no interesarle y a UH Morb+SS si.
 function BuffWait:Build()
     local db = Settings()
@@ -130,7 +131,8 @@ function BuffWait:Reload()
     for _, e in ipairs(self.entries) do old[e.label] = e end
     self.entries, self.rules, self.specs, self.waitingFor = {}, {}, {}, nil
     for alias, cfg in pairs(self:Build()) do
-        self.rules[alias] = { on = cfg.on == true, max = cfg.max or self.DEFAULT_MAX, entries = self:Watch(cfg.text, old) }
+        self.rules[alias] = { on = cfg.on == true, max = cfg.max or self.DEFAULT_MAX,
+            all = cfg.all == true, entries = self:Watch(cfg.text, old) }
     end
     self:Scan()
 end
@@ -142,6 +144,12 @@ end
 
 function BuffWait:SetEnabled(alias, on)
     self:Config(alias).on = on and true or false
+    self:Reload()
+end
+
+--- Esperar a que esten todos los buffs de la lista a la vez (false: alcanza con uno)
+function BuffWait:SetAll(alias, on)
+    self:Config(alias).all = on and true or nil
     self:Reload()
 end
 
@@ -192,8 +200,8 @@ function BuffWait:Scan(now)
 end
 
 --- Segundos que conviene esperar antes de usar `alias` (0 = usarlo ya). Sin crear tablas, salvo la primera vez que
--- aparece un `text`. text / max: buffs y espera maxima escritos en la regla; sin ellos, lo elegido en el editor.
-function BuffWait:Wait(alias, now, text, max)
+-- aparece un `text`. text / max / all: buffs, espera maxima y "todos a la vez" escritos en la regla; sin ellos, lo elegido en el editor.
+function BuffWait:Wait(alias, now, text, max, all)
     local rule = self.rules[alias]
     if text then
         rule = self.specs[text]
@@ -208,13 +216,26 @@ function BuffWait:Wait(alias, now, text, max)
     local entries = rule.entries
     if #entries == 0 then return 0 end
     now = now or Now()
-    local canCome = false
+    if not text then all = rule.all end
+    local limit = max or rule.max or self.DEFAULT_MAX
+    local active, canCome, cannotCome = 0, false, false
     for i = 1, #entries do
         local e = entries[i]
-        if (e.expires or 0) > now + 0.5 then return 0 end -- ya esta: usarlo ahora
-        if (e.icd or 0) == 0 or not e.lastGain or now - e.lastGain >= e.icd then canCome = true end
+        if (e.expires or 0) > now + 0.5 then
+            active = active + 1
+        else
+            local icdLeft = ((e.icd or 0) > 0 and e.lastGain) and (e.lastGain + e.icd - now) or 0
+            if icdLeft <= 0 then canCome = true end
+            if icdLeft > limit then cannotCome = true end
+        end
     end
-    if not canCome then return 0 end -- ninguno puede llegar a tiempo: no tiene sentido esperar
+    if active == #entries or (active > 0 and not all) then return 0 end -- ya esta: usarlo ahora
+    -- ninguno puede llegar a tiempo (con "todos a la vez": falta uno que no llega): no tiene sentido esperar
+    if all then
+        if cannotCome then return 0 end
+    elseif not canCome then
+        return 0
+    end
     -- Una sola espera por cada vez que el cooldown queda listo: no se reinicia aunque la regla deje de preguntar un
     -- rato (antes se reiniciaba cada vez que una plaga bajaba de 4.5 s). Una ventana nueva recien cuando el jugador
     -- usa ese hechizo o al entrar / salir de combate (antes tambien cada 60 s: si la Gargola seguia lista sin
@@ -224,7 +245,7 @@ function BuffWait:Wait(alias, now, text, max)
         start = now
         self.starts[alias] = now
     end
-    local left = (max or rule.max or self.DEFAULT_MAX) - (now - start)
+    local left = limit - (now - start)
     if left <= 0 then return 0 end
     self.waitingFor = rule
     return left
@@ -294,10 +315,10 @@ end
 
 if RotaCore.Sandbox and RotaCore.Sandbox.AddHelper then
     --- segundos que conviene esperar un buff antes de usar `alias` (0 = usarlo ya). Sin mas datos, los buffs elegidos en
-    -- el editor; con buffs ("Nombre; 71401, 71541") y max (segundos), los de la regla. Ver RotaCore/BuffWait.lua
-    RotaCore.Sandbox:AddHelper("alignWait", function(alias, buffs, max)
+    -- el editor; con buffs ("Nombre; 71401, 71541") y max (segundos), los de la regla; all = true: todos a la vez.
+    RotaCore.Sandbox:AddHelper("alignWait", function(alias, buffs, max, all)
         local st = RotaCore.Sandbox.current
-        return BuffWait:Wait(alias, st and st.now, buffs, max)
+        return BuffWait:Wait(alias, st and st.now, buffs, max, all)
     end)
 end
 

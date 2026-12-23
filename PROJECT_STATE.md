@@ -25,7 +25,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
   the Viper (Cazador).
 - **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): se elige por cooldown de la build qué buff espera y cuánto (antes solo servía para la Gárgola;
-  lo guardado pasa a ella). También desde una regla: `alignWait("ALIAS", "buffs", max)`. Espera una vez (por cada
+  lo guardado pasa a ella). Casilla para esperar todos los buffs a la vez. También desde una regla: `alignWait("ALIAS", "buffs", max, todos)`. Espera una vez (por cada
   vez que queda lista; en el icono chico se ve el buff esperado, no el cooldown; los otros cooldowns salen igual) hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
   lo pide ya. Mientras espera, el icono chico queda gris con borde ámbar y los segundos encima (no apretar); listo
@@ -57,6 +57,10 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   contra no hacer weave: margen 0 +2.8% a +3.1% de promedio; la anterior (margen 0.3 y espera) +0.4%.
   Segunda simulación (daños del Details del autor): tolerar 0 a 0.5 s de atraso rinde igual (diferencia de 0.3% o menos);
   "3 cargas siempre" rinde 0.8% menos. Se eligió 0.3 s: menos Stormstrike con 3 cargas, sin costo.
+- **"Siempre con 3 cargas"** (opción de Mejora, marcada por defecto; pedido del autor y de otros jugadores): LB con 3-4 cargas sin
+  mirar el golpe. Con los daños de raid de su Details (LB pega más en proporción) la simulación da 0.3% menos que tolerar
+  0.3 s: ruido, a cambio de una regla que se puede seguir. Desmarcada vuelve a la cuenta de golpes.
+- **Burst AUTO** toma a los muñecos de entrenamiento como jefe (el de nivel 80 no lo era: nunca pedía Fire Elemental ni lobos).
 - **Reloj de golpes:** al cambiar la velocidad (Flurry) se escala lo que falta una sola vez, en ese momento. Antes se
   escalaba desde el golpe y se corría hasta 0.3 s.
   Descartado: esperar el golpe en gris, barrita en el icono, panel tipo WeakAura, barras del tiempo para castear.
@@ -149,7 +153,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1259 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1268 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

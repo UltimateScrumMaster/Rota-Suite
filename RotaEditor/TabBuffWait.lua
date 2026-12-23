@@ -135,6 +135,11 @@ function TabBuffWait:Init(parent)
         function(v) if self.alias then BW():SetEnabled(self.alias, v) end; self:Refresh() end)
     self.waitCb:SetPoint("TOPLEFT", cdLabel, "BOTTOMLEFT", 0, -12)
 
+    self.allCb = RotaEditor.CreateCheck(c, "Esperar a que estén todos a la vez",
+        function() local r = BW() and BW().rules[self.alias]; return r and r.all end,
+        function(v) if self.alias then BW():SetAll(self.alias, v) end; self:Refresh() end)
+    self.allCb:SetPoint("TOPLEFT", self.waitCb, "TOPLEFT", 390, 0)
+
     local listLabel = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     listLabel:SetFontObject(GameFontNormal)
     listLabel:SetText("Buffs a esperar, separados por punto y coma: un nombre, o uno o más IDs separados por coma")
@@ -235,6 +240,7 @@ function TabBuffWait:Refresh()
         .. "  |cFFAAAAAAEsperan un buff: " .. (#waiting > 0 and table.concat(waiting, ", ") or "ninguno") .. "|r")
     self.cdDropDown.Refresh()
     self.waitCb.Refresh()
+    self.allCb.Refresh()
     self.maxDropDown.Refresh()
     if not (self.edit.HasFocus and self.edit:HasFocus()) then
         local saved = self.alias and bw:Build()[self.alias]

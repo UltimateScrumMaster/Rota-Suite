@@ -79,7 +79,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Desmarcada, la regla tiene que dar lo mismo que antes.
 - Esperar buffs (apagado por defecto): el jugador elige por cooldown qué buff espera. El compilador lo aplica solo a lo que
   pida cualquier regla (`HoldForBuff`): en `main` sigue con la regla que viene; en `off` prueba los otros cooldowns y, si no
-  hay, muestra `WAITBUFF`. Una regla que llama `alignWait("ALIAS"[, buffs, max])` maneja su propia espera (hoy solo
+  hay, muestra `WAITBUFF`. Una regla que llama `alignWait("ALIAS"[, buffs, max, all])` maneja su propia espera (hoy solo
   `uh_off_garg`, que espera antes de Unholy Presence). Apagado, todo da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
   (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`). Se guarda en
   `RotaCoreDB.charBuffWait[pj][build].cds[alias]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva. La ventana

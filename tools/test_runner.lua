@@ -5569,6 +5569,7 @@ local function SuiteWeave()
     local rule
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
     P:SetActiveProfile("sha_enhancement_pve")
+    P:SetOption(P:GetActiveProfile(), "Siempre con 3 cargas", false)
     local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave" }, vars = { weaveMargin = 0.3 },
         spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = {} } })
@@ -5629,6 +5630,7 @@ local function SuiteWeaveBar()
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.off) do if r.id == "enh_imbues" then imbues = r end end
     P:SetActiveProfile("sha_enhancement_pve")
+    P:SetOption(P:GetActiveProfile(), "Siempre con 3 cargas", false)
     local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_lat" }, vars = { weaveMargin = 0.3 },
         spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = { imbues } } })
@@ -5678,6 +5680,7 @@ local function SuiteEnhVariants()
 
     local rule
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
+    P.options["Siempre con 3 cargas"] = false
     local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_cl" }, vars = { weaveMargin = 0.3 },
         spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = {} } })
@@ -5723,6 +5726,14 @@ local function SuiteEnhVariants()
     cds = 5                                            -- nada listo (el video del autor: 4 s quieto con 3 cargas)
     local a, w = Pide(3, 0.2)
     Assert(a == "LB" and not w, "Stacks: con 3 y nada para apretar, Lightning Bolt igual, nunca quieto")
+    P.options["Siempre con 3 cargas"] = nil            -- marcada por defecto: 3 cargas, Lightning Bolt
+    cds = 0
+    Assert(Pide(3, 0.1) == "LB" and Pide(4, 0) == "LB", "Siempre con 3 cargas: Lightning Bolt aunque el golpe este por salir")
+    Assert(Pide(2, 0.1) == "SS", "Siempre con 3 cargas: con 2, habilidad normal")
+    st.sha.moving = true
+    Assert(Pide(3, 1.8) == "SS", "Siempre con 3 cargas: en movimiento no (no se puede castear)")
+    st.sha.moving = false
+    cds = 5
     st.spellCooldown = function(x) return x == "FN" and 0 or 5 end
     st.sha.fireElemental = true
     Assert(Pide(1, 0.2) == "FN", "Fire Nova: tambien sale del totem del Fire Elemental")
@@ -6280,6 +6291,27 @@ local function SuitePerCooldownAndOptions()
     local dm = collectgarbage("count") - m0
     collectgarbage("restart")
     Assert(dm <= 0.0001, "Esperar buffs: no crea basura por tick")
+
+    -- Todos a la vez: los dos trinkets juntos
+    BW:SetText("FET", "Dying Curse; Reflection of Torment"); BW:SetAll("FET", true); BW:SetMax("FET", 10)
+    BW:ResetWindows()
+    wowmock.setAura("player", { name = "Dying Curse", duration = 10, expirationTime = 510 }); BW:Scan(500)
+    Assert(math.abs(BW:Wait("FET", 500) - 10) < 0.01, "Todos a la vez: con uno solo sigue esperando")
+    Assert(BW:Wait("FET", 500, "Dying Curse; Reflection of Torment", 5) == 0, "Sin 'todos', en la regla alcanza con uno")
+    Assert(BW:Wait("FET", 500, "Dying Curse; Reflection of Torment", 10, true) > 0, "alignWait(..., true): todos a la vez desde la regla")
+    wowmock.setAura("player", { name = "Reflection of Torment", duration = 10, expirationTime = 512 }); BW:Scan(502)
+    Assert(BW:Wait("FET", 502) == 0, "Todos a la vez: con los dos, ya")
+    wowmock.clearAuras("player"); BW:Scan(520)
+    BW:ResetWindows()
+    BW:Wait("FET", 600)
+    Assert(BW:Wait("FET", 610.1) == 0, "Todos a la vez: pasado el maximo, lo pide igual")
+
+    -- Burst AUTO cuenta al muñeco de entrenamiento como jefe
+    local oldUN, oldUE = _G.UnitName, _G.UnitExists
+    _G.UnitExists = function() return true end
+    _G.UnitName = function(u) if u == "target" then return "Grandmaster's Training Dummy" end return oldUN(u) end
+    Assert(RotaCore.State:IsBossTarget() == true, "Burst AUTO: el muñeco de nivel 80 cuenta como jefe")
+    _G.UnitName, _G.UnitExists = oldUN, oldUE
 
     -- Migracion del ajuste por build (antes solo la Gargola)
     _G.RotaCoreDB.charBuffWait = { [P:GetCharKey()] = { sha_enhancement_pve = { on = true, max = 3, text = "Paragon" } } }

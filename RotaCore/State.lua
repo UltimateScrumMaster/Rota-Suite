@@ -915,6 +915,9 @@ function State:IsBossTarget()
     if not (_G.UnitExists and _G.UnitExists("target")) then return false end
     local c = _G.UnitClassification and _G.UnitClassification("target")
     if c == "worldboss" then return true end
+    -- muñeco de entrenamiento: se usa para practicar la rotacion entera (el de nivel 80 no figura como jefe)
+    local name = _G.UnitName and _G.UnitName("target")
+    if name and (name:find("Training Dummy", 1, true) or name:find("uñeco de entrenamiento", 1, true)) then return true end
     local instanceType
     if _G.IsInInstance then
         local _
