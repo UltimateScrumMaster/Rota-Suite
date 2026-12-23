@@ -154,7 +154,7 @@ Presets.SHA_ENHANCEMENT_PVE = {
         aoeTargets = 3,
         maelstromMin = 5,          -- stacks de Maelstrom Weapon para Lightning Bolt / Chain Lightning instantaneo
         weaveMin = 3,              -- lightning weaving (opcion en Ajustes): desde cuantos stacks castear entre golpes
-        weaveMargin = 0,           -- segundos de sobra antes del golpe, ademas de la latencia
+        weaveMargin = -0.3,        -- segundos de sobra antes del golpe; negativo = cuanto puede atrasar el golpe
         shamanisticRageMana = 100, -- Shamanistic Rage con mana <= este %; 100 = a cooldown (Wowhead)
         fireElemental = 1,
         novaMinMana = 10,          -- Fire Nova contra un solo objetivo: no pedirla con menos mana (%) que esto
@@ -175,7 +175,7 @@ if sha.maelstrom >= var("maelstromMin", 5) then
 end
 ]]),
             R("enh_weave", "LB", "Lightning weaving (opcion en Ajustes): con 3-4 Maelstrom va antes que Stormstrike, si el "
-                .. "casteo termina antes del proximo golpe blanco", [[
+                .. "casteo termina antes del proximo golpe blanco o lo atrasa poco (weaveMargin)", [[
 local m = sha.maelstrom
 if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() and not sha.moving then
     local spell = (aoe() and ready("CL")) and "CL" or "LB"
@@ -184,8 +184,8 @@ if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat
     -- descuenta el Maelstrom y se descuenta aca
     local top = (spell == "CL" and 2.0 or 2.5) * (1 - 0.2 * m) + 0.01
     if ct > top then ct = ct * (1 - 0.2 * m) end
-    if ct > 0 and gcd() + ct + var("weaveMargin", 0) + latency() < swingIn() then
-        say("Lightning weaving: el casteo termina antes del proximo golpe")
+    if ct > 0 and swingIn() > 0 and gcd() + ct + var("weaveMargin", 0) + latency() < swingIn() then
+        say("Lightning weaving: el casteo entra entre golpes")
         return spell
     end
 end

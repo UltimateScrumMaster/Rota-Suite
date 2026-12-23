@@ -115,7 +115,8 @@ daño sin darte cuenta.
 **Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Es castear Lightning Bolt (Chain
 Lightning en AoE) con 3 o 4 cargas de Maelstrom Weapon, entre golpe y golpe. **Las cargas mandan:**
 - **0 a 2:** habilidades normales (Stormstrike, Flame Shock, Earth Shock...).
-- **3 o 4 y el casteo termina antes de tu próximo golpe:** Lightning Bolt, antes que Stormstrike.
+- **3 o 4 y el casteo termina antes de tu próximo golpe, o lo atrasa menos de 0.3 s:** Lightning Bolt, antes que
+  Stormstrike.
 - **3 o 4 y no entra:** una habilidad normal.
 - **3 o 4, no entra y no hay nada más para apretar:** Lightning Bolt igual. En este servidor el golpe no se pierde, sale
   apenas termina el casteo: rinde más que quedarte quieto.

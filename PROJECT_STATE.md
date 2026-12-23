@@ -31,7 +31,7 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Lightning weaving** (Chamán Mejora, Editar rotación > Ajustes, prendido por defecto como en wowsims): con 3-4 Maelstrom pide
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
-  clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (0.3).
+  clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (-0.3).
 - **Tótem de fuego lejos** (Chamán): `totemHitting()` y `needMagma()` (`RotaClass_SHA.lua`) miran en el registro de
   combate si Magma (cada 2 s) o Fire Nova del jugador le pegan al objetivo (en AoE, a cualquiera). Magma sin pegar 4.5 s
   peleando cuerpo a cuerpo: se pide de nuevo; si el nuevo tampoco llega, recién a los 15 s. Fire Elemental u otro tótem:
@@ -45,12 +45,16 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   (Polymorph, Hex, Sap, Freezing Trap...; lista `BREAKABLE_CC` en `State.lua`). Antes usaba `UnitIsControlled`, que
   también da true con un silencio, y contaba al propio objetivo: salía casi siempre contra el muñeco.
 - **Weave: las cargas mandan** (pedido del autor): con 3-4 Maelstrom, `enh_weave` pide LB antes que Stormstrike si
-  termina antes del próximo golpe (casteo + GCD + latencia + `weaveMargin` 0). Si no entra, habilidades normales; si no
+  termina antes del próximo golpe o lo atrasa hasta 0.3 s (casteo + GCD + latencia + `weaveMargin` -0.3). Si no entra, habilidades normales; si no
   queda ninguna, `enh_weave_fill` pide LB igual. Sin cuentas regresivas. CL solo en AoE (de reserva no rendía más).
   **En Rebuffed un casteo con Maelstrom atrasa el golpe, no lo pierde** (Wowhead dice que se pierde): visto en 3
   casteos de un video del autor, donde el golpe sale apenas termina el casteo. Antes el icono lo dejaba más de 4 s
   esperando Stormstrike con 3 cargas. Simulación aproximada con sus velocidades (1.3-1.9 s), armas juntas y sueltas,
-  contra no hacer weave: esta regla +2.8% a +3.1% de promedio; la anterior (margen 0.3 y espera) +0.4%.
+  contra no hacer weave: margen 0 +2.8% a +3.1% de promedio; la anterior (margen 0.3 y espera) +0.4%.
+  Segunda simulación (daños del Details del autor): tolerar 0 a 0.5 s de atraso rinde igual (diferencia de 0.3% o menos);
+  "3 cargas siempre" rinde 0.8% menos. Se eligió 0.3 s: menos Stormstrike con 3 cargas, sin costo.
+- **Reloj de golpes:** al cambiar la velocidad (Flurry) se escala lo que falta una sola vez, en ese momento. Antes se
+  escalaba desde el golpe y se corría hasta 0.3 s.
   Descartado: esperar el golpe en gris, barrita en el icono, panel tipo WeakAura, barras del tiempo para castear.
 - **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): arriba del HUD. El módulo
   de clase llama `State:ShowDot(slot, alias, queda, empezarA)` (UA o Immolate en el Brujo, Vampiric Touch en el
@@ -141,7 +145,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1238 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1242 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.

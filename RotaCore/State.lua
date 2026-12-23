@@ -749,15 +749,21 @@ function State:SwingIn(now)
     return left > 0 and left or 0
 end
 
---- Cuando pega cada mano, escalando lo que falta si cambio la velocidad desde el ultimo golpe (0 = sin dato)
+--- Cuando pega cada mano (0 = sin dato). Si cambio la velocidad desde el ultimo tick, escala lo que falta y lo guarda:
+-- escalar siempre desde el golpe contaba el tiempo ya pasado y corria el reloj hasta 0.3 s con Flurry.
 function State:SwingTimes(now)
     local sw = self.swing
     local mhSpeed, ohSpeed = 0, nil
     if _G.UnitAttackSpeed then mhSpeed, ohSpeed = _G.UnitAttackSpeed("player") end
-    local mhAt, ohAt = sw.mh, sw.oh
-    if mhAt > now and sw.mhSpd > 0 and mhSpeed and mhSpeed > 0 then mhAt = now + (mhAt - now) * mhSpeed / sw.mhSpd end
-    if ohAt > now and sw.ohSpd > 0 and ohSpeed and ohSpeed > 0 then ohAt = now + (ohAt - now) * ohSpeed / sw.ohSpd end
-    return mhAt, ohAt
+    if mhSpeed and mhSpeed > 0 and mhSpeed ~= sw.mhSpd then
+        if sw.mh > now and sw.mhSpd > 0 then sw.mh = now + (sw.mh - now) * mhSpeed / sw.mhSpd end
+        sw.mhSpd = mhSpeed
+    end
+    if ohSpeed and ohSpeed > 0 and ohSpeed ~= sw.ohSpd then
+        if sw.oh > now and sw.ohSpd > 0 then sw.oh = now + (sw.oh - now) * ohSpeed / sw.ohSpd end
+        sw.ohSpd = ohSpeed
+    end
+    return sw.mh, sw.oh
 end
 
 --- Latencia del juego en segundos (GetNetStats), leida cada 2 s
