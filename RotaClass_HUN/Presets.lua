@@ -65,6 +65,10 @@ local function Preset(id, name, short, spec, buildType, mainFn, offFn, vars, mai
             interface = 30300,
         },
         spells = CommonSpells(),
+        options = {   -- casillas propias de la build (ver Profiles:OptionDefs)
+            { name = "Buffs de maná/defensa", on = false, old = "acceptEquivBuffs",
+                desc = "Marcada: con Aspect of the Viper puesto no te pide volver a Dragonhawk." },
+        },
         vars = vars,
         lists = { main = RotaCore.Flatten(main), off = RotaCore.Flatten(off) },
     }

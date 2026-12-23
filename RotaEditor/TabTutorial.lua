@@ -36,9 +36,8 @@ burst sale acá: lo tiras cuando te conviene y el icono grande sigue con la rota
 • |cFFFFFFFFEspiral y segundos sobre el icono:|r esa habilidad todavía no, pero viene (runas, energía, cooldown).
 • |cFFFFFFFFMini-barra debajo:|r Build (qué rotación usas), AoE (automático / siempre / nunca) y Burst
   (ON siempre / AUTO solo contra jefes / OFF nunca). El botón de la derecha abre las opciones.
-• |cFFFFFFFFPestañas Ajustes y Esperar buffs (en este editor):|r pedir o no pociones / guantes / racial, buffs
-  equivalentes, glifos de la build y rotación vieja; y, antes de la Gárgola,, espera unos segundos el buff de un trinket o de
-  Fallen Crusader (apagado por defecto).
+• |cFFFFFFFFPestañas Ajustes y Esperar buffs (en este editor):|r pedir o no pociones / guantes / racial, glifos
+  de la build y rotación vieja; y qué cooldown espera qué buff (de un trinket, de Fallen Crusader...) antes de usarse.
 
 La rotación de cada build es una lista de |cFFFFFFFFreglas|r. Se leen de arriba hacia abajo y la primera
 que sugiere algo gana. Las puedes ver, ordenar, apagar y editar en este editor.]],
@@ -65,7 +64,9 @@ Lo que cambies queda como rotación |cFFFFFFFFCustom|r de este personaje; "Resta
 |cFFFFFFFFHabilidades situacionales:|r la barra de casillas arriba de Reglas y de Código. Desmarcada, esa habilidad
 no se sugiere (ej. Army of the Dead si la guardas para defenderte). No vuelve Custom la rotación. Una regla nueva
 con "Situacional" marcado en Edit, o con [situacional] en su encabezado en Código, trae su casilla. Clic derecho
-en una casilla te lleva a la lista donde está su regla.]],
+en una casilla te lleva a la lista donde está su regla.
+|cFFFFFFFFOpciones de esta build:|r debajo de esa barra. Las lee la regla con |cFF88CCFFoption("Nombre")|r; si escribes una
+regla con option("Mi casilla"), aparece su casilla. Para elegir el buff en la regla: |cFF88CCFFalignWait("X", "Buff", 5)|r.]],
     },
     {
         title = "Funciones",

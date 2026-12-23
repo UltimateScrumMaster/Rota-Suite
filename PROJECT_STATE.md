@@ -18,17 +18,21 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
   depende de la raza): Blood Fury, Berserking o Arcane Torrent. Sin ninguna, no se pide.
 - **Textos del juego en español neutro** (con "tú"), para jugadores de toda Latinoamérica y España.
 - **Pociones, guantes y racial:** casillas en Editar rotación > Ajustes para no pedirlos nunca (todas las builds).
-- **Buffs equivalentes** (Editar rotación > Ajustes, apagado por defecto): marcada, no pide el buff de daño si tenés
+- **Opciones por build:** debajo de las situacionales, en Reglas y Código, casillas propias de la build activa
+  (`preset.options`, `option("Nombre")` en las reglas). Reemplazan las de clase que estaban en Ajustes: un Chamán ya no ve
+  las del Brujo. Lo que estaba marcado en Ajustes se respeta. Una regla custom con `option("X")` trae su casilla.
+- **Buffs equivalentes** (opción de build "Buffs de maná/defensa", desmarcada por defecto): marcada, no pide el buff de daño si tenés
   puesto uno de maná o defensa: Water Shield o tu Earth Shield (Chamán), Seal of Wisdom / Light (Paladín), Aspect of
   the Viper (Cazador).
-- **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): antes de la Gárgola, espera una vez (por cada
-  vez que queda lista; en el icono chico se ve el buff esperado, no la Gárgola) hasta 5 s un buff
+- **Esperar buffs** (Editar rotación > Esperar buffs, apagado por defecto): se elige por cooldown de la build qué buff espera y cuánto (antes solo servía para la Gárgola;
+  lo guardado pasa a ella). También desde una regla: `alignWait("ALIAS", "buffs", max)`. Espera una vez (por cada
+  vez que queda lista; en el icono chico se ve el buff esperado, no el cooldown; los otros cooldowns salen igual) hasta 5 s un buff
   elegido (por nombre, ID, varios IDs, tabla propia o "mis buffs actuales"); si el buff ya está o no puede llegar,
-  la tira ya. Mientras espera, el icono chico queda gris con borde ámbar y los segundos encima (no apretar); listo
+  lo pide ya. Mientras espera, el icono chico queda gris con borde ámbar y los segundos encima (no apretar); listo
   para usar, a color con borde verde. La espera arranca de nuevo al entrar y al salir de combate y cuando usás la Gárgola (no cada 60 s: si seguía lista sin usarse, volvía a esperar una y otra vez). Aprende solo el tiempo mínimo entre procs. Se guarda por personaje y por build. En el editor, cada
   buff de la lista muestra sus iconos como WeakAuras (por ID ese hechizo; por nombre, todos los que se llaman así,
   buscados de a poco en los IDs 1-90000 y en los propios de Rebuffed 9200000-9300000).
-- **Lightning weaving** (Chamán Mejora, Editar rotación > Ajustes, prendido por defecto como en wowsims): con 3-4 Maelstrom pide
+- **Lightning weaving** (Chamán Mejora, opción de build, prendido por defecto como en wowsims): con 3-4 Maelstrom pide
   Lightning Bolt (Chain Lightning en AoE) solo si el GCD que falta, el casteo y 0.3 s de margen terminan antes del
   próximo golpe blanco (reloj de golpes propio, del registro de combate). Fuente: Wowhead WotLK ("3+ stacks, do not
   clip white hits") y la APL "Default WF" de wowsims. Variables `weaveMin` (3) y `weaveMargin` (-0.3).
@@ -56,13 +60,13 @@ Rota Suite: addon de sugerencias de rotación para WoW 3.3.5a (Interface 30300),
 - **Reloj de golpes:** al cambiar la velocidad (Flurry) se escala lo que falta una sola vez, en ese momento. Antes se
   escalaba desde el golpe y se corría hasta 0.3 s.
   Descartado: esperar el golpe en gris, barrita en el icono, panel tipo WeakAura, barras del tiempo para castear.
-- **Panel de DoTs** (Brujo y Sacerdote Sombras, Ajustes `dotPanel`): arriba del HUD. El módulo
+- **Panel de DoTs** (Brujo y Sacerdote Sombras, opción de build): arriba del HUD. El módulo
   de clase llama `State:ShowDot(slot, alias, queda, empezarA)` (UA o Immolate en el Brujo, Vampiric Touch en el
   Sacerdote; no mientras ya lo castea). Barra violeta que se llena hasta que el DoT vence, zona verde = el tiempo de
   casteo: empezar ahí hace que llegue justo después del último tick. Se ve en combate cuando faltan <= 6 s para
   empezar. Immolate (Demo y Destro) ahora se renueva cuando le queda el casteo + GCD (antes con 2 s + GCD: cortaba
   el último tick).
-- **Doble Flametongue** (Chamán Mejora, Ajustes, `shaDoubleFT`): fuera de combate pide Flametongue también en la
+- **Doble Flametongue** (Chamán Mejora, opción de build): fuera de combate pide Flametongue también en la
   principal. Viene de la build que topea en Rebuffed (Details: Flametongue Attack 22% sin Windfury Attack). Ojo: el
   +25% de Flametongue es el bonus de Lava Lash (solo a Lava Lash desde 2026-11-04), no de Flametongue Attack.
 - **Changelog de Rebuffed revisado hasta 2026-12-15** (issue `changelog` del workflow): lo único que cambia una
@@ -145,7 +149,7 @@ DK y Paladín se juegan en el servidor. El resto de las clases sigue las guías 
 
 Todo se verifica offline, sin el juego (el CI de GitHub lo corre en cada PR):
 
-- `lua5.1 tools/test_runner.lua`: 1242 tests (incluye la basura que crea la pantalla por tick).
+- `lua5.1 tools/test_runner.lua`: 1259 tests (incluye la basura que crea la pantalla por tick).
 - `lua5.1 tools/golden.lua check`: cada build se compara con su referencia (200 situaciones: un tercio de un
   objetivo, un tercio con 2 enemigos y un tercio AoE) y se mide que no cree basura en memoria a 20 evaluaciones por
   segundo.
@@ -166,12 +170,11 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
 ## Pendiente
 
 1. Feedback de las clases que el autor no juega.
-2. Esperar buffs, siguientes pasos: usar `alignWait` en los cooldowns de otras clases (Avenging Wrath, Death Wish...),
-   armar la tabla propia con un script que lea la base de datos de Whitemane (API JSON con los hechizos; las fichas de
+2. Esperar buffs, siguientes pasos: probar en el juego la espera por cooldown en otras clases, armar la tabla propia con un script que lea la base de datos de Whitemane (API JSON con los hechizos; las fichas de
    objetos todavía no traen el efecto Use/Equip) y probar en el juego que los nombres de los buffs coinciden.
 3. Probar en el juego el lightning weaving: que `GetSpellInfo` dé el tiempo de casteo (con o sin el descuento de
    Maelstrom; la regla se arregla con los dos), que el reloj de golpes acierte con Windfury y doble arma, y que el
-   la espera del weaving (Lightning Bolt gris con cuenta, a color en 0) coincida con el golpe real (y la columna derecha de Ajustes). Panel de DoTs: probarlo con un
+   la espera del weaving (Lightning Bolt gris con cuenta, a color en 0) coincida con el golpe real. Panel de DoTs: probarlo con un
    Brujo o Sacerdote Sombras (feedback de un jugador).
 4. "Recomienda mal el burst" (reporte del autor con UH Morb): el `/rota burstlog` mostró el icono chico vacío después
    de la espera. Causa: `spellReady("BF")` daba true sin tener Blood Fury, la regla devolvía BF y el compilador la
@@ -182,7 +185,7 @@ Cuando un cambio modifica a propósito lo que sugiere una build, se actualiza so
    equivalentes (Mage Armor, Demon Armor).
 7. Versión 2.0.0: borrar las rotaciones viejas (presets `*_v1` y evaluadores `Evaluate*` de los módulos), que hoy
    quedan como respaldo con la casilla "Usar la rotación vieja".
-8. Ver en el cliente el editor más ancho con las pestañas Ajustes y Esperar buffs, la barra de situacionales, el tercer
+8. Ver en el cliente el editor más ancho con las pestañas Ajustes y Esperar buffs (elegir cooldown), la barra de situacionales con las opciones de build, el tercer
    destino "Pre-pull" de Edit y la mini-barra con el botón Burst más ancho, y ajustar lo que haga falta.
 9. Probar en el juego el pre-pull con DBM: se escucha el evento `DBM_TimerStart` del DBM 11.x que usa Rebuffed
    (sacado de su código, `DBM-Core.lua`), más los mensajes de addon `DBMv4-PT` y `D4` de otros jugadores.

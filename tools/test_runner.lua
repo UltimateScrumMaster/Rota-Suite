@@ -5568,6 +5568,7 @@ local function SuiteWeave()
     local P = RotaCore.Profiles
     local rule
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
+    P:SetActiveProfile("sha_enhancement_pve")
     local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave" }, vars = { weaveMargin = 0.3 },
         spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = {} } })
@@ -5578,14 +5579,11 @@ local function SuiteWeave()
     st.sha.maelstrom = 3
     st.now, sw.last = 900, 900   -- recien pego un golpe: ventana abierta
     wowmock.setSpellCastTime("Lightning Bolt", 2500)   -- el juego sin descontar Maelstrom: 3 stacks = 1.0 s
-    local set = _G.RotaCoreDB.settings
     st.swingIn = 1.3
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: prendido por defecto")
-    local opt = RotaEditor.TabSettings
-    opt.weaveCb:SetChecked(false); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
-    Assert(set.lightningWeave == false, "Weaving: la casilla de Ajustes guarda la opcion")
+    P:SetOption(P:GetActiveProfile(), "Lightning weaving", false)
     Assert(ev.evaluatorMain(st) == nil, "Weaving: desmarcado no pide Lightning Bolt con 3 Maelstrom")
-    opt.weaveCb:SetChecked(true); opt.weaveCb:GetScript("OnClick")(opt.weaveCb)
+    P:SetOption(P:GetActiveProfile(), "Lightning weaving", true)
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: 3 Maelstrom y el casteo (1.0 s) termina antes del golpe (1.3 s)")
     st.swingIn = 1.1
     Assert(ev.evaluatorMain(st) == nil, "Weaving: no alcanza con el margen: no castear (perderia el golpe)")
@@ -5603,7 +5601,8 @@ local function SuiteWeave()
     st.gcdRemains = oldGcd
     st.sha.maelstrom, st.swingIn = 2, 5
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 2 Maelstrom no")
-    set.lightningWeave = nil
+    _G.RotaCoreDB.charOptions = nil
+    P:RefreshOptions()
     wowmock.setSpellCastTime("Lightning Bolt", nil)
     st.hasSpell, st.inCombat, st.swingIn = oldHas, oldCombat, 0
     sw.mh, sw.oh, sw.last = 0, 0, 0
@@ -5615,7 +5614,6 @@ SuiteWeave()
 local function SuiteWeaveBar()
     print("\n[Suite] Weaving: latencia, y doble Flametongue")
     local State, st = RotaCore.State, RotaCore.State.data
-    local set = _G.RotaCoreDB.settings
     local oldAS, oldNet = _G.UnitAttackSpeed, _G.GetNetStats
     local mhS, ohS = 2.6, nil
     _G.UnitAttackSpeed = function() return mhS, ohS end
@@ -5630,6 +5628,7 @@ local function SuiteWeaveBar()
     local rule, imbues
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.main) do if r.id == "enh_weave" then rule = r end end
     for _, r in ipairs(P.presets.sha_enhancement_pve.lists.off) do if r.id == "enh_imbues" then imbues = r end end
+    P:SetActiveProfile("sha_enhancement_pve")
     local ev = RotaCore.Compiler:Compile({ meta = { id = "t_weave_lat" }, vars = { weaveMargin = 0.3 },
         spells = P.presets.sha_enhancement_pve.spells,
         lists = { main = { rule }, off = { imbues } } })
@@ -5642,18 +5641,17 @@ local function SuiteWeaveBar()
     wowmock.setSpellCastTime("Lightning Bolt", 500)
     st.latency, st.swingIn = 0.25, 1.0
     Assert(ev.evaluatorMain(st) == nil, "Weaving: con 0.25 s de latencia, 0.5 + 0.3 + 0.25 no entra en 1.0 s")
-    set.weaveLatency = false
+    P:SetOption(P:GetActiveProfile(), "Sumar latencia", false)
     Assert(ev.evaluatorMain(st) == "LB", "Weaving: sin compensar latencia, 0.8 s entra")
-    set.weaveLatency = nil
 
     -- Doble Flametongue
     st.inCombat = false
     st.sha.mainImbue, st.sha.offImbue, st.sha.dualWield = false, true, true
     Assert(ev.evaluatorOff(st) == "WFW", "Imbues: por defecto Windfury en la principal")
-    local opt = RotaEditor.TabSettings
-    opt.doubleFtCb:SetChecked(true); opt.doubleFtCb:GetScript("OnClick")(opt.doubleFtCb)
-    Assert(set.shaDoubleFT == true and ev.evaluatorOff(st) == "FTW", "Imbues: con doble Flametongue, Flametongue")
-    set.shaDoubleFT = nil
+    P:SetOption(P:GetActiveProfile(), "Doble Flametongue", true)
+    Assert(ev.evaluatorOff(st) == "FTW", "Imbues: con doble Flametongue, Flametongue")
+    _G.RotaCoreDB.charOptions = nil
+    P:RefreshOptions()
 
     wowmock.setSpellCastTime("Lightning Bolt", nil)
     st.hasSpell, st.inCombat, st.gcdRemains, st.swingIn, st.latency = oldHas, oldCombat, oldGcd, 0, 0
@@ -5891,7 +5889,6 @@ SuiteKillCommandPet()
 local function SuiteDotPanel()
     print("\n[Suite] Panel de DoTs y Immolate")
     local P, st, UI = RotaCore.Profiles, RotaCore.State.data, RotaCore.UI
-    local set = _G.RotaCoreDB.settings
     local rule
     for _, r in ipairs(P.presets.wl_destruction_pve.lists.main) do if r.id == "dest_imm" then rule = r end end
     local ev = RotaCore.Compiler:Compile({ meta = { id = "t_imm" }, spells = P.presets.wl_destruction_pve.spells,
@@ -5928,10 +5925,10 @@ local function SuiteDotPanel()
         UI:UpdateDotPanel(st)
         Assert(not UI.dotPanel:IsShown(), "Panel de DoTs: lejos de renovar no se muestra")
         RotaCore.State:ShowDot(1, "UA", 1.0, 1.5)
-        set.dotPanel = false
+        RotaCore.Profiles.options["Panel de DoTs"] = false
         UI:UpdateDotPanel(st)
-        Assert(not UI.dotPanel:IsShown(), "Panel de DoTs: se apaga desde Ajustes")
-        set.dotPanel = nil
+        Assert(not UI.dotPanel:IsShown(), "Panel de DoTs: se apaga con la casilla de la build")
+        RotaCore.Profiles.options["Panel de DoTs"] = nil
         st.dotAlias1 = nil
         UI:UpdateDotPanel(st)
     else
@@ -5941,7 +5938,8 @@ local function SuiteDotPanel()
 end
 SuiteDotPanel()
     print("\n[Suite] Buffs equivalentes")
-    local set, P, opt = _G.RotaCoreDB.settings, RotaCore.Profiles, RotaEditor.TabSettings
+    local P = RotaCore.Profiles
+    local EQ = "Buffs de maná/defensa"
     local function rule(preset, id)
         for _, list in pairs(P.presets[preset].lists) do
             for _, r in ipairs(list) do if r.id == id then return r end end
@@ -5957,7 +5955,7 @@ SuiteDotPanel()
     local oldHas, oldReady, oldAoe = st.hasSpell, st.spellReady, st.isAoE
     st.hasSpell = function() return true end
     st.isAoE, st.aoeMode = false, false
-    Assert(opt.equivCb and not opt.equivCb:GetChecked(), "Equivalentes: la casilla arranca apagada")
+    P.options[EQ] = nil
 
     -- Chaman Enhancement: Lightning Shield
     wowmock.setClass("Shaman", "SHAMAN")
@@ -5965,8 +5963,7 @@ SuiteDotPanel()
     st.sha.lightningShield, st.sha.waterShield = 0, 600
     wowmock.clearAuras("player")
     Assert(run("sha_enhancement_pve", "enh_ls", st) == "LS", "Chaman: sin la opcion, con Water Shield pide Lightning Shield")
-    opt.equivCb:SetChecked(true); opt.equivCb:GetScript("OnClick")(opt.equivCb)
-    Assert(set.acceptEquivBuffs == true, "Equivalentes: la casilla guarda la opcion")
+    P.options[EQ] = true
     Assert(run("sha_enhancement_pve", "enh_ls", st) == nil, "Chaman: con la opcion, Water Shield alcanza")
     st.sha.waterShield = 0
     wowmock.setAura("player", { name = "Earth Shield", duration = 600, unitCaster = "party1" })
@@ -5981,7 +5978,7 @@ SuiteDotPanel()
     wowmock.setClass("Paladin", "PALADIN")
     wowmock.setAura("player", { name = "Seal of Wisdom", duration = 1800 })
     Assert(run("pal_retribution_pve", "ret_seal_st", st) == nil, "Paladin: con la opcion, Seal of Wisdom alcanza")
-    set.acceptEquivBuffs = nil
+    P.options[EQ] = nil
     Assert(run("pal_retribution_pve", "ret_seal_st", st) == "SOV", "Paladin: sin la opcion pide Seal of Vengeance")
     wowmock.clearAuras("player")
 
@@ -5992,11 +5989,11 @@ SuiteDotPanel()
     local oldPct = st.powerPct
     st.powerPct = 100
     Assert(run("hun_marksmanship_pve", "mm_aspect", st) == "DRAGONHAWK", "Cazador: sin la opcion, con mana lleno vuelve a Dragonhawk")
-    set.acceptEquivBuffs = true
+    P.options[EQ] = true
     Assert(run("hun_marksmanship_pve", "mm_aspect", st) == nil, "Cazador: con la opcion, Viper puesto se respeta")
     st.powerPct = oldPct
 
-    set.acceptEquivBuffs = nil
+    P.options[EQ] = nil
     st.hasSpell, st.spellReady, st.isAoE = oldHas, oldReady, oldAoe
     wowmock.setClass("Death Knight", "DEATHKNIGHT")
 end
@@ -6011,13 +6008,14 @@ local function SuiteBuffWait()
         "Lista: un nombre, o varios IDs separados por coma ('es uno de estos')")
 
     wowmock.setClass("Death Knight", "DEATHKNIGHT")
+    RotaCore.Profiles:SetActiveProfile("dk_unholy_morb_pve")
     wowmock.clearAuras("player")
     local t = 7000
     wowmock.setTime(t)
     _G.RotaCoreDB.charBuffWait = nil
-    BW:SetText("Unholy Strength; 71401, 71541")
+    BW:SetText("GARG", "Unholy Strength; 71401, 71541")
     Assert(BW:Wait("GARG", t) == 0, "Apagado por defecto: no espera")
-    BW:SetEnabled(true)
+    BW:SetEnabled("GARG", true)
     Assert(math.abs(BW:Wait("GARG", t) - 5) < 0.01, "Prendido, sin el buff: espera hasta 5 s")
     for x = 0.5, 1.5, 0.5 do BW:Wait("GARG", t + x) end   -- la regla pregunta en cada tick
     Assert(math.abs(BW:Wait("GARG", t + 2) - 3) < 0.01, "La espera baja con el tiempo")
@@ -6064,15 +6062,15 @@ local function SuiteBuffWait()
     Assert(wbName == "Unholy Strength" and wbIcon == "Interface\\Icons\\INV_Misc_PocketWatch_01",
         "WAITBUFF: el icono chico muestra el buff que se espera (sin ID conocido: un reloj), no la Gargola")
     wowmock.registerSpell(71541, "Icy Rage", nil, "Interface\\Icons\\Ability_Rogue_Rupture")
-    BW:SetText("71541")
+    BW:SetText("GARG", "71541")
     wbName, _, wbIcon = RotaCore.Spells:GetInfo("WAITBUFF")
     Assert(wbName == "Icy Rage" and wbIcon == "Interface\\Icons\\Ability_Rogue_Rupture",
         "WAITBUFF: con el ID del buff, su nombre e icono")
-    BW:SetText("Unholy Strength; 71401, 71541")
+    BW:SetText("GARG", "Unholy Strength; 71401, 71541")
 
     -- Aprende el tiempo minimo entre procs: si no puede llegar, no espera
-    BW:SetText("Greatness")
-    BW:SetEnabled(true)
+    BW:SetText("GARG", "Greatness")
+    BW:SetEnabled("GARG", true)
     wowmock.clearAuras("player")
     wowmock.setAura("player", { name = "Greatness", duration = 15 }); BW:Scan(t + 300)
     wowmock.clearAuras("player"); BW:Scan(t + 315)
@@ -6093,26 +6091,27 @@ local function SuiteBuffWait()
     RotaCore.Spells.HasSpell = realHas
 
     -- Regla de la Gargola: con la opcion, espera mostrando la Gargola; con el buff, la pide
-    BW:SetText("Unholy Strength")
+    BW:SetText("GARG", "Unholy Strength")
     wowmock.clearAuras("player")
     local rule
     for _, r in ipairs(RotaCore.Profiles.presets.dk_unholy_morb_pve.lists.off) do if r.id == "uh_off_garg" then rule = r end end
     Assert(rule and rule.code:find("alignWait", 1, true) and rule.code:find('wait("WAITBUFF"', 1, true),
         "La regla de la Gargola pregunta alignWait y, mientras espera, muestra el buff (WAITBUFF)")
-    BW:SetEnabled(false)
+    BW:SetEnabled("GARG", false)
     _G.RotaCoreDB.charBuffWait = nil
     -- Editor > Esperar buffs: casilla, agregar de los buffs actuales y escribir la lista
     local opt = RotaEditor.TabBuffWait
+    opt.alias = "GARG"
     opt:Refresh()
     Assert(opt.waitCb and not opt.waitCb:GetChecked(), "Esperar buffs: casilla 'Esperar un buff' apagada por defecto")
     opt.waitCb:SetChecked(true); opt.waitCb:GetScript("OnClick")(opt.waitCb)
-    Assert(BW:Config().on == true, "Esperar buffs: la casilla prende la espera")
+    Assert(BW:Config("GARG").on == true, "Esperar buffs: la casilla prende la espera")
     wowmock.setAura("player", { name = "Unholy Strength", duration = 15 })
     opt.Add("Unholy Strength")
-    Assert(BW:Config().text == "Unholy Strength" and opt.edit:GetText() == "Unholy Strength",
+    Assert(BW:Config("GARG").text == "Unholy Strength" and opt.edit:GetText() == "Unholy Strength",
         "Esperar buffs: agregar de mis buffs actuales")
     opt.Add("Unholy Strength")
-    Assert(BW:Config().text == "Unholy Strength", "Esperar buffs: no repite")
+    Assert(BW:Config("GARG").text == "Unholy Strength", "Esperar buffs: no repite")
     opt.edit:SetText("Paragon; 60229")
     opt.edit:GetScript("OnEnterPressed")(opt.edit)
     Assert(#BW.entries == 2 and BW.entries[2].ids[60229], "Esperar buffs: escribir la lista a mano (nombre o IDs)")
@@ -6156,20 +6155,21 @@ local function SuiteBuffWaitPerBuild()
     SetBuild("unholy_dw_ss")
     P:SetActiveProfile("dk_unholy_dw_ss_pve")
     local saved = _G.RotaCoreDB.charBuffWait[ck]
-    Assert(saved.dk_unholy_dw_ss_pve and saved.dk_unholy_dw_ss_pve.text == "Unholy Strength" and saved.text == nil,
-        "Migracion: el ajuste viejo del personaje pasa a la build activa")
-    Assert(BW.cfg.on == true and BW.cfg.max == 8 and #BW.entries == 1, "UH Morb+SS: lista y espera de 8 s")
+    Assert(saved.dk_unholy_dw_ss_pve and saved.dk_unholy_dw_ss_pve.cds.GARG.text == "Unholy Strength" and saved.text == nil,
+        "Migracion: el ajuste viejo del personaje pasa a la Gargola de la build activa")
+    Assert(BW.rules.GARG.on and BW.rules.GARG.max == 8 and #BW.entries == 1, "UH Morb+SS: lista y espera de 8 s")
     BW:ResetWindows()
     Assert(BW:Wait("GARG", 9000) > 0, "UH Morb+SS: espera el buff")
     SetBuild("frost")
     P:SetActiveProfile("dk_frost_pve")
-    Assert(BW.cfg.on == false and #BW.entries == 0 and BW:Wait("GARG", 9100) == 0,
+    Assert(BW.rules.GARG == nil and #BW.entries == 0 and BW:Wait("GARG", 9100) == 0,
         "Frost: su propia configuracion (apagada, sin lista): no espera")
-    BW:SetText("Icy Rage")
+    BW:SetText("GARG", "Icy Rage")
     SetBuild("unholy_dw_ss")
     P:SetActiveProfile("dk_unholy_dw_ss_pve")
     Assert(BW.entries[1].label == "Unholy Strength", "Volver a UH Morb+SS: vuelve su lista (Frost no la piso)")
     local TB = RotaEditor.TabBuffWait
+    TB.alias = "GARG"
     TB:Refresh()
     Assert(TB.buildLabel:GetText():find("Morb+SS", 1, true) and TB.edit:GetText() == "Unholy Strength",
         "Editor > Esperar buffs: dice que build se esta configurando y muestra su lista")
@@ -6192,7 +6192,8 @@ local function SuiteBuffWaitPreview()
     local oldRanges = TB.SEARCH_RANGES
     TB.SEARCH_RANGES = { { 53360, 53370 }, { 9260230, 9260240 } }  -- rangos chicos para el test
     TB.found = {}
-    BW:SetText("Unholy Strength; 71541; Nada Con Este Nombre")
+    BW:SetText("GARG", "Unholy Strength; 71541; Nada Con Este Nombre")
+    TB.alias = "GARG"
     TB:Refresh()
     Assert(TB.cursor ~= nil and TB.rows[1].more:GetText():find("buscando", 1, true), "Por nombre: busca de a poco y lo dice")
     Assert(TB.rows[2].label:GetText() == "Icy Rage (71541)" and TB.rows[2].icons[1]:IsShown()
@@ -6212,6 +6213,122 @@ local function SuiteBuffWaitPreview()
     SetBuild("auto")
 end
 SuiteBuffWaitPreview()
+
+-- Esperar buffs por cooldown, y opciones propias de cada build
+local function SuitePerCooldownAndOptions()
+    print("\n[Suite] Que cooldown espera que buff, y opciones por build")
+    local BW, P, C, TB = RotaCore.BuffWait, RotaCore.Profiles, RotaCore.Compiler, RotaEditor.TabBuffWait
+    wowmock.setClass("Shaman", "SHAMAN")
+    wowmock.clearAuras("player")
+    _G.RotaCoreDB.charBuffWait, _G.RotaCoreDB.charOptions = nil, nil
+    P:SetActiveProfile("sha_enhancement_pve")
+
+    -- Editor: el desplegable tiene los cooldowns de ESTA build y cada uno guarda lo suyo
+    local names = {}
+    for _, item in ipairs(TB.Cooldowns()) do names[item.value] = true end
+    Assert(names.FSPIRIT and names.FET and not names.GARG, "Esperar buffs: lista los cooldowns de la build (Mejora: lobos, Fire Elemental)")
+    TB.alias = nil
+    TB:Refresh()
+    TB.cdDropDown.Select("FET")
+    TB.edit:SetText("Dying Curse")
+    TB.edit:GetScript("OnEnterPressed")(TB.edit)
+    TB.waitCb:SetChecked(true); TB.waitCb:GetScript("OnClick")(TB.waitCb)
+    TB.cdDropDown.Select("FSPIRIT")
+    Assert(TB.edit:GetText() == "" and not TB.waitCb:GetChecked(), "Esperar buffs: otro cooldown tiene su propia lista")
+    Assert(BW:Build().FET.text == "Dying Curse" and BW:Build().FSPIRIT == nil, "Esperar buffs: se guarda por cooldown; mirar no guarda")
+
+    -- El compilador lo aplica a cualquier regla, sin tocarla, y no frena a los otros cooldowns
+    local function Blk(id, action, code)
+        return { id = id, enabled = true, type = "customLua", action = action, code = code or ('return "' .. action .. '"') }
+    end
+    local function Off(...) return C:Compile({ meta = { id = "t_cd" }, spells = {}, lists = { main = {}, off = { ... } } }) end
+    local st = { now = 100, burstMode = true, hasSpell = function() return true end }
+    BW:ResetWindows()
+    local ev = Off(Blk("a", "FET"), Blk("b", "FSPIRIT"))
+    Assert(ev.evaluatorOff(st) == "FSPIRIT" and not st.isWaiting, "El Fire Elemental espera su buff; los lobos salen igual")
+    ev = Off(Blk("a", "FET"))
+    Assert(ev.evaluatorOff(st) == "WAITBUFF" and st.isWaiting and math.abs(st.waitTime - 5) < 0.01,
+        "Sin otro cooldown para usar, muestra la espera")
+    Assert(RotaCore.Spells:GetInfo("WAITBUFF") == "Dying Curse", "El icono de espera es el buff de ese cooldown")
+    st.isWaiting, st.now = false, 102
+    Assert(C:Compile({ meta = { id = "t_cd2" }, spells = {}, lists = { off = {}, main = { Blk("a", "FET"), Blk("b", "SS") } } })
+        .evaluatorMain(st) == "SS", "En la lista principal, mientras espera sigue la rotacion")
+    st.now = 105.5
+    Assert(ev.evaluatorOff(st) == "FET", "Pasado el maximo, lo pide igual")
+    BW:ResetWindows()
+    st.now = 200
+    wowmock.setAura("player", { name = "Dying Curse", duration = 10, expirationTime = 210 })
+    BW:Scan(200)
+    Assert(ev.evaluatorOff(st) == "FET", "Con el buff, lo pide ya")
+    wowmock.clearAuras("player"); BW:Scan(201)
+
+    -- Desde el codigo de una regla: que buff y cuanto, sin tocar el editor
+    local own = Off(Blk("c", "FSPIRIT", 'local h = alignWait("FSPIRIT", "Reflection of Torment", 3)\n'
+        .. 'if h > 0 then return wait("WAITBUFF", h) end\nreturn "FSPIRIT"'))
+    st.now = 300
+    Assert(own.evaluatorOff(st) == "WAITBUFF" and math.abs(st.waitTime - 3) < 0.01, "alignWait en la regla: su buff y su maximo")
+    st.isWaiting = false
+    wowmock.setAura("player", { name = "Reflection of Torment", duration = 10, expirationTime = 311 })
+    BW:Scan(301)
+    Assert(own.evaluatorOff(st) == "FSPIRIT", "alignWait en la regla: con el buff, lo pide")
+    wowmock.clearAuras("player")
+    st.now = 302
+    own.evaluatorOff(st); ev.evaluatorOff(st)   -- la primera vez anota el arranque de la espera
+    collectgarbage("collect"); collectgarbage("stop")
+    local m0 = collectgarbage("count")
+    for _ = 1, 500 do own.evaluatorOff(st); st.isWaiting = false; ev.evaluatorOff(st); st.isWaiting = false end
+    local dm = collectgarbage("count") - m0
+    collectgarbage("restart")
+    Assert(dm <= 0.0001, "Esperar buffs: no crea basura por tick")
+
+    -- Migracion del ajuste por build (antes solo la Gargola)
+    _G.RotaCoreDB.charBuffWait = { [P:GetCharKey()] = { sha_enhancement_pve = { on = true, max = 3, text = "Paragon" } } }
+    Assert(BW:Build().GARG.text == "Paragon" and BW:Build().GARG.max == 3, "Migracion: el ajuste por build pasa a la Gargola")
+    _G.RotaCoreDB.charBuffWait = nil
+    BW:Reload()
+
+    -- Opciones de la build: solo las suyas, en la barra de Reglas y Codigo
+    local function Names(id)
+        local t = {}
+        for _, d in ipairs(P:OptionDefs(P.presets[id])) do t[d.name] = d end
+        return t
+    end
+    local enh, dk, wl = Names("sha_enhancement_pve"), Names("dk_unholy_morb_pve"), Names("wl_affliction_pve")
+    Assert(enh["Lightning weaving"] and enh["Doble Flametongue"] and not enh["Panel de DoTs"],
+        "Opciones: Mejora ve las suyas y ninguna de Brujo o Sacerdote")
+    Assert(next(dk) == nil and wl["Panel de DoTs"] and not wl["Lightning weaving"], "Opciones: cada build, las suyas")
+    local bar = RotaEditor.TabBlocks.toggleBar
+    RotaEditor.TabBlocks:Refresh()
+    local cb
+    for _, x in ipairs(bar.checks) do if x:IsShown() and x.optionName == "Doble Flametongue" then cb = x end end
+    Assert(cb and not cb:GetChecked(), "Opciones: casilla en Reglas, con su valor por defecto")
+    cb:SetChecked(true); cb:GetScript("OnClick")(cb)
+    Assert(P.options["Doble Flametongue"] == true and not P:GetActiveProfile().meta.custom,
+        "Opciones: marcarla vale al instante y no vuelve Custom la rotacion")
+    local set = _G.RotaCoreDB.settings
+    _G.RotaCoreDB.charOptions, set.shaDoubleFT = nil, true
+    P:RefreshOptions()
+    Assert(P.options["Doble Flametongue"] == true, "Opciones: respeta lo que estaba marcado en Ajustes antes")
+    set.shaDoubleFT = nil
+    P:RefreshOptions()
+
+    -- Una regla escrita por el jugador trae su propia casilla
+    local TC = RotaEditor.TabCode
+    TC:SyncFromIR()
+    TC.editBox:SetText(TC.editBox:GetText() .. '\n-- [customLua: mia] -- Mi regla\nif option("Mi casilla", false) then return "SS" end\n')
+    TC:RefreshBarFromText()
+    local mine
+    for _, x in ipairs(TC.toggleBar.checks) do if x:IsShown() and x.optionName == "Mi casilla" then mine = x end end
+    Assert(mine and not mine:GetChecked(), "Opciones: option(\"Mi casilla\", false) en Codigo crea la casilla, desmarcada")
+    TC:SyncFromIR()
+
+    local back = RotaCore.ParserLua:Parse(RotaCore.CodeGen:ProfileToLua(P.presets.sha_enhancement_pve))
+    Assert(back.vars.weaveMargin == -0.3, "Codigo: una variable negativa sobrevive ida y vuelta")
+    _G.RotaCoreDB.charOptions = nil
+    P:RefreshOptions()
+    SetBuild("auto")
+end
+SuitePerCooldownAndOptions()
 
 -- La pantalla (HUD y mini-barra) corre 20 veces por segundo: no puede armar textos nuevos en cada tick
 local function SuiteUIGarbage()

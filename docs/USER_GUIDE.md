@@ -80,10 +80,9 @@ Se abre con clic derecho en el botón del minimapa o con `/rota edit`.
   El botón "Lista" pasa por la lista principal, la de fuera del GCD y la de pre-pull (lo que muestra el botón
   Pre-Pull).
 - **Código:** todas las reglas como texto. "Guardar cambios" las aplica; "Recargar" descarta lo no guardado.
-- **Ajustes:** lo que cambia lo que sugiere sin tocar las reglas: el uso a mano en Burst AUTO, pedir o no pociones /
-  guantes / racial, buffs equivalentes, lightning weaving, latencia y doble Flametongue
-  (Chamán Mejora), panel de DoTs (Brujo y Sacerdote Sombras), glifos de la build y la rotación vieja (v1).
-- **Esperar buffs:** esperar unos segundos un buff antes de la Gárgola (ver abajo).
+- **Ajustes:** lo general: el uso a mano en Burst AUTO, pedir o no pociones / guantes / racial, glifos de la build y la
+  rotación vieja (v1). Lo propio de una clase o build está arriba de Reglas y de Código.
+- **Esperar buffs:** qué cooldown espera qué buff, y cuánto (ver abajo).
 - **IDs de hechizos:** si en el servidor un hechizo tiene otro ID (icono gris o con otro nombre), escribe el ID
   correcto en su fila.
 - **Ayuda:** cómo se escribe una regla y qué funciones hay (lista completa en `docs/FUNCIONES.md`).
@@ -99,6 +98,11 @@ Reglas, la regla apagada dice "(apagada en la barra)". Con el mouse sobre una ca
 con clic derecho, Reglas te lleva a esa lista. Una regla que agregues con "Situacional" marcado (en Edit),
 o marcada `[situacional]` en Código, trae su casilla.
 
+**Opciones de esta build:** debajo de las situacionales, casillas propias de la build que estás usando (por ejemplo,
+Lightning weaving en Chamán Mejora). Solo ves las de tu build. Se guardan para ese personaje y esa build y no vuelven
+Custom la rotación. Si escribes una regla con `option("Mi casilla")`, aparece aquí su casilla; con
+`option("Mi casilla", false)` arranca desmarcada.
+
 **Racial:** en Rebuffed la racial se elige sin importar la raza, así que el addon usa la racial ofensiva que tengas en
 el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tienes ninguna, no la pide y en el editor dice
 "Racial (no tienes)".
@@ -107,12 +111,12 @@ el libro de hechizos (Blood Fury, Berserking o Arcane Torrent). Si no tienes nin
 racial" valen para todas las builds. Desmarcados, el addon no los sugiere nunca (tampoco dentro de otras reglas, como
 la racial antes de la Gárgola).
 
-**Buffs equivalentes:** en la pestaña Ajustes, "Aceptar buffs de maná o defensa en lugar del de daño" (apagado por
+**Buffs equivalentes (Chamán, Paladín y Cazador):** la opción de build "Buffs de maná/defensa" (desmarcada por
 defecto). Marcada, si tienes puesto Water Shield o tu Earth Shield (Chamán), Seal of Wisdom o Seal of Light
 (Paladín), o Aspect of the Viper (Cazador), no te pide el de daño. Desmarcada te lo pide siempre, para que no pierdas
 daño sin darte cuenta.
 
-**Lightning weaving (Chamán Mejora):** en la pestaña Ajustes (marcado por defecto). Es castear Lightning Bolt (Chain
+**Lightning weaving (Chamán Mejora):** opción de la build (marcada por defecto). Es castear Lightning Bolt (Chain
 Lightning en AoE) con 3 o 4 cargas de Maelstrom Weapon, entre golpe y golpe. **Las cargas mandan:**
 - **0 a 2:** habilidades normales (Stormstrike, Flame Shock, Earth Shock...).
 - **3 o 4 y el casteo termina antes de tu próximo golpe, o lo atrasa menos de 0.3 s:** Lightning Bolt, antes que
@@ -122,7 +126,7 @@ Lightning en AoE) con 3 o 4 cargas de Maelstrom Weapon, entre golpe y golpe. **L
   apenas termina el casteo: rinde más que quedarte quieto.
 - **5:** Lightning Bolt instantáneo.
 
-La cuenta incluye el GCD y tu latencia. Mientras te mueves no pide weave. Gasta más maná: si te quedas corto en peleas
+La cuenta incluye el GCD y tu latencia (opción "Sumar latencia"). Mientras te mueves no pide weave. Gasta más maná: si te quedas corto en peleas
 largas, desmárcalo.
 
 **Tótem de fuego lejos (Chamán Mejora):** el juego no dice a qué distancia está un tótem, así que el addon mira si
@@ -135,28 +139,31 @@ pedirla. Con menos de 10% de maná no pide Fire Nova contra un solo objetivo, se
 llegaron tarde (cortados por un casteo, aproximado). `/rota castlog reset` lo vacía; al cambiar de build empieza de
 cero solo.
 
-**Panel de DoTs (Brujo y Sacerdote Sombras):** en Ajustes (marcado por defecto). En combate, cuando falta poco para
+**Panel de DoTs (Brujo y Sacerdote Sombras):** opción de la build (marcada por defecto). En combate, cuando falta poco para
 renovar un DoT con casteo (Unstable Affliction, Immolate o Vampiric Touch), aparece arriba de los iconos una barra
 que se llena hasta el momento de empezar a castearlo. Si empiezas el casteo en la **zona verde** de la derecha, el
 DoT nuevo llega justo después del último tick; antes, lo corta y pierdes ese tick. A la derecha dice **"castea en
 1.2 s"** o **"castea ya"**.
 
-**Doble Flametongue (Chamán Mejora):** en Ajustes (desmarcado por defecto). Marcado, fuera de combate pide Flametongue
+**Doble Flametongue (Chamán Mejora):** opción de la build (desmarcada por defecto). Marcada, fuera de combate pide Flametongue
 Weapon también en la mano principal, en vez de Windfury.
 
 ### Esperar buffs
 
-En la pestaña Esperar buffs del editor (apagado por defecto). Antes de un cooldown largo que copia tu poder de ataque al
-usarlo (hoy: la Gárgola del DK Unholy), el addon puede esperar unos segundos a que aparezca un buff tuyo, por
-ejemplo el proc de un trinket de fuerza o Rune of the Fallen Crusader:
+En la pestaña Esperar buffs del editor (apagado por defecto). Eliges un **cooldown de tu build** y qué buff tuyo esperar
+antes de usarlo; cada cooldown tiene su propia casilla, su lista de buffs y su espera máxima. Por ejemplo: la Gárgola
+espera Unholy Strength, y Fire Elemental Totem espera el proc de Dying Curse. Se nota más en los cooldowns que copian tu
+poder al usarlos, como la Gárgola.
 
 - Si el buff ya está, usa el cooldown ya. Si no puede llegar a tiempo (el trinket todavía no puede volver a
   activarse) o pasa la espera máxima (5 s recomendado), lo usa igual. Si no reconoce el buff, no espera.
 - Mientras espera, el icono chico muestra **el buff que espera** (o un reloj, si todavía no conoce su icono) en
   gris, con borde ámbar, la espiral y los segundos que faltan: no es para apretar. Cuando aparece el buff o pasa el
-  máximo, vuelve a color con borde verde y pide Unholy Presence, la racial y la Gárgola. Espera una sola vez cada
-  vez que la Gárgola queda lista: si no la usas, no vuelve a esperar hasta que la uses o empiece otra pelea. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
-  grande aparece en celeste el motivo del icono chico: "Gárgola: esperando un buff elegido".
+  máximo, vuelve a color con borde verde y pide el cooldown. Espera una sola vez cada vez que el cooldown queda listo:
+  si no lo usas, no vuelve a esperar hasta que lo uses o empiece otra pelea. Un cooldown que espera no frena a los demás. El icono grande sigue con la rotación normal. Con "Mostrar por qué sugiere cada habilidad", debajo del icono
+  grande aparece en celeste el motivo del icono chico: "esperando un buff elegido".
+- También se puede escribir en una regla, en Código: `alignWait("GARG", "Unholy Strength; 71401", 5)` da los segundos que
+  faltan (0 = usarlo ya), con esos buffs y ese máximo. Esa regla maneja su propia espera.
 - Los buffs se eligen de tres formas: escribiendo el nombre o uno o más IDs (separados por coma, cuando sabes que
   es uno de varios), desde "Agregar de la tabla" (trinkets de fuerza y poder de ataque de WotLK) o desde "Agregar de
   mis buffs actuales". Los IDs se pueden buscar en https://db.whitemane.gg/en/frostmourne/browse/spell.

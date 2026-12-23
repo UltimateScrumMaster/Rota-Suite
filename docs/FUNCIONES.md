@@ -45,14 +45,13 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `debuffStacks("Nombre")` | stacks de un debuff tuyo |
 | `debuffAny("Nombre")` | segundos de un debuff de cualquiera (ej. Faerie Fire de otro druida) |
 | `myBuff("Nombre")` | segundos de un buff tuyo puesto por vos (ej. tu Earth Shield, no el de otro chamán) |
-| `weave()` | el jugador prendió el lightning weaving del Chamán Mejora (Editar rotación > Ajustes; prendido por defecto) |
-| `latency()` | tu latencia en segundos (la del juego), para sumar al margen; 0 si se desmarcó "Sumar tu latencia" en Ajustes |
+| `option("Nombre")` | casilla propia de la build, arriba de Reglas y Código (`option("Nombre", false)` arranca desmarcada). Usarla en una regla ya crea la casilla; para darle explicación, declararla en `preset.options`. Hoy: "Lightning weaving", "Sumar latencia", "Doble Flametongue" (Chamán Mejora). `weave()` y `doubleFT()` siguen andando en rotaciones custom viejas |
+| `latency()` | tu latencia en segundos (la del juego) |
 | `wl.immolate` (Brujo) | lo que le queda a tu Immolate; la regla lo renueva cuando le queda el casteo (`castTime("IMM")`) más el GCD, sin cortar el último tick |
 | `totemHitting()` | hay tótem de fuego del Chamán y le pega a tu objetivo (o todavía no se sabe). Falso si Magma no lo toca en 4.5 s o si tu última Fire Nova no pegó |
 | `needMagma()` | no hay tótem de fuego, o es un Magma que no le pega a tu objetivo mientras peleas cuerpo a cuerpo. Con el Fire Elemental afuera siempre es falso |
-| `doubleFT()` | el jugador marcó doble Flametongue del Chamán Mejora (Ajustes; desmarcado por defecto) |
 | `swingIn()` | segundos hasta tu próximo golpe blanco, de cualquier mano; 0 si no se sabe (sin golpes recientes o fuera de rango) |
-| `equivBuffs()` | el jugador acepta buffs de maná o defensa en lugar del de daño (Editar rotación > Ajustes; prendido por defecto) |
+| `equivBuffs()` | la build tiene marcada la opción "Buffs de maná/defensa": aceptar uno de esos en lugar del de daño (desmarcada por defecto) |
 | `aoe()` | modo AoE activo |
 | `enemies()` | enemigos contados para el AoE |
 | `combat()` | en combate |
@@ -60,7 +59,7 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
 | `channeling()` | estás canalizando (Army of the Dead, Mind Flay...) |
 | `itemCount(ID)` | cuántos tenés de un objeto en las bolsas, ej. `itemCount(40211)` para Potion of Speed |
 | `potion("SPEED_POT")` / `potion("WILD_POT")` | la poción si está lista (la tenés, sin cooldown y sin su buff), si no `nil`: `local p = potion("SPEED_POT") if p then return p end` |
-| `alignWait("ALIAS")` | segundos que conviene esperar un buff elegido por el jugador antes de usar esa habilidad (0 = usarla ya). Editar rotación > Esperar buffs, apagado por defecto: `local h = alignWait("GARG") if h > 0 then return wait("WAITBUFF", h) end` (WAITBUFF muestra el buff que se espera) |
+| `alignWait("ALIAS")` | segundos que conviene esperar un buff antes de usar esa habilidad (0 = usarla ya). Así, usa lo elegido para ese cooldown en Editar rotación > Esperar buffs; `alignWait("ALIAS", "Unholy Strength; 71401, 71541", 5)` lleva en la regla los buffs y el máximo en segundos. `local h = alignWait("GARG") if h > 0 then return wait("WAITBUFF", h) end`. Solo hace falta si la regla quiere manejar su propia espera: a las demás se la aplica el compilador sola |
 | `burst()` | usar cooldowns largos ahora: Burst ON, o AUTO con un jefe en el objetivo (o con un cooldown tirado a mano, si está esa opción) |
 | `gloves()` | guantes de ingeniero listos |
 | `glyph("Nombre")` | tenés el glifo puesto (sin importar los toggles) |

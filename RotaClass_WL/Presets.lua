@@ -63,6 +63,12 @@ local function Preset(id, name, short, spec, mainFn, offFn, mainAction, curse, s
             interface = 30300,
         },
         spells = CommonSpells(),
+        options = {   -- casillas propias de la build (ver Profiles:OptionDefs)
+            { name = "Panel de DoTs", old = "dotPanel",
+                desc = "Arriba de los iconos, en combate: una barra que se llena hasta el momento de renovar Unstable "
+                    .. "Affliction o Immolate. Si empiezas "
+                    .. "el casteo en la zona verde, llega justo después del último tick; antes, lo corta y lo pierdes." },
+        },
         vars = {
             aoeTargets = 4,
             curse = curse,       -- "auto" (Doom en bosses, Agony en el resto), "doom", "agony" o "elements"

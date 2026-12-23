@@ -1099,9 +1099,9 @@ end
 function UI:UpdateDotPanel(state)
     local dp = UI.dotPanel
     if not dp then return end
-    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
+    local opts = RotaCore.Profiles and RotaCore.Profiles.options
     local any = false
-    if state and state.inCombat and state.hasTarget and not (st and st.dotPanel == false) then
+    if state and state.inCombat and state.hasTarget and not (opts and opts["Panel de DoTs"] == false) then
         local rows = UI.dotRows
         if DotRow(rows[1], state.dotAlias1, state.dotRem1 or 0, state.dotStart1 or 0) then any = true
         else HideDotRow(rows[1]) end

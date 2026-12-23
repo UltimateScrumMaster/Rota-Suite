@@ -88,7 +88,7 @@ db.settings.burstMode = (BURST == "AUTO" and "AUTO") or (BURST ~= "OFF")
 SetBuild(BUILD[PRESET] or "auto")
 RC.State:ScanTalentsAndGlyphs()
 RC.Profiles:SetActiveProfile(PRESET)
-if WAITBUFF then RC.BuffWait:SetText("Unholy Strength"); RC.BuffWait:SetEnabled(true) end
+if WAITBUFF then RC.BuffWait:SetText("GARG", "Unholy Strength"); RC.BuffWait:SetEnabled("GARG", true) end
 
 local function now() return wm.now end
 local function rp() return wm.power.player[6] or 0 end

@@ -218,7 +218,7 @@ Spells.POTIONS = {
 }
 
 function Spells:GetInfo(aliasOrName)
-    -- WAITBUFF: el icono chico esperando un buff elegido (RotaCore/BuffWait.lua) muestra ese buff, no la Gargola
+    -- WAITBUFF: el icono chico esperando un buff elegido (RotaCore/BuffWait.lua) muestra ese buff, no el cooldown
     if aliasOrName == "WAITBUFF" and RotaCore.BuffWait then return RotaCore.BuffWait:Info() end
     local pot = Spells.POTIONS[aliasOrName]
     if pot and _G.GetItemInfo then

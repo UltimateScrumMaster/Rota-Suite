@@ -31,8 +31,9 @@ Abrí un issue con la plantilla **Rotación**. Lo más útil:
    `isBurst`), así el jugador puede apagarlas desde la barra del editor. Si juntás varias en una regla, todas
    quedan bajo la misma casilla.
 7. Cooldowns de burst (Gárgola, Avenging Wrath...) van en la lista `off` (icono chico) aunque usen el GCD: el
-   jugador decide cuándo tirarlos y `main` sigue con la rotación. Si conviene alinearlos con un buff, usá
-   `alignWait("ALIAS")` (ver `docs/FUNCIONES.md`); con la opción apagada la build tiene que dar lo mismo.
+   jugador decide cuándo tirarlos y `main` sigue con la rotación. La espera de un buff
+   elegido por el jugador se aplica sola; `alignWait("ALIAS")` es para reglas que manejan su propia espera (ver
+   `docs/FUNCIONES.md`). Lo propio de una clase va en `preset.options`, no en Ajustes.
 8. Pre-pull: cada build tiene su lista `prepull`, solo para antes del pull (termina al entrar en combate). Para la
    poción usá `RotaCore.PrepullPotion("melee")` o `("caster")`.
 

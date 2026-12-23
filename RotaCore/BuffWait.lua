@@ -1,10 +1,12 @@
 -- RotaCore/BuffWait.lua — Esperar un buff antes de un cooldown largo (opcional, apagado por defecto)
 --
--- El jugador elige que buffs esperar (editor de rotacion > Esperar buffs): por nombre, por ID o por varios IDs ("es uno de
--- estos"), o de la tabla propia de abajo. Una regla de burst pregunta alignWait("GARG"):
+-- El jugador elige, para cada cooldown de la build, que buffs esperar (editor de rotacion > Esperar buffs): por nombre,
+-- por ID o por varios IDs ("es uno de estos"), o de la tabla propia de abajo. Cuando una regla pide ese cooldown:
 --   - si uno de esos buffs esta activo, 0 (usarlo ya: la Gargola copia el AP al invocarla);
 --   - si ninguno puede llegar (el trinket esta en su tiempo minimo entre procs, aprendido mirando los buffs), 0;
 --   - si no, los segundos que quedan de espera, hasta el maximo elegido (5 s por defecto). Al vencer, 0.
+-- Lo aplica el compilador (HoldForBuff) a cualquier regla. Una regla que llama alignWait maneja su propia espera:
+-- alignWait("GARG") usa lo elegido en el editor; alignWait("AW", "Unholy Strength; 71401", 5) lo dice ahi mismo.
 -- Si no reconoce nada, no espera. Los buffs se leen en UNIT_AURA (no en cada tick) y la espera no crea tablas.
 -- Medicion (simulacion de 2000 peleas): esperar <= 5 s solo si el buff puede llegar da de 0 a +1% del dano de la
 -- Gargola y nunca pierde; esperar 15 s llega a perder 4% porque atrasa las Gargolas siguientes.
@@ -12,14 +14,16 @@ local RotaCore = _G.RotaCore or {}
 _G.RotaCore = RotaCore
 
 local BuffWait = {
-    entries = {},   -- { label, name, ids = { [id] = true }, expires, lastGain, icd }
+    entries = {},   -- todos los buffs que se miran: { label, name, ids = { [id] = true }, expires, lastGain, icd }
+    rules = {},     -- [alias] = { on, max, entries }: lo elegido en el editor para la build activa
+    specs = {},     -- [texto] = { entries }: listas escritas en el codigo de una regla
     starts = {},    -- [alias] = cuando empezo a esperar
     DEFAULT_MAX = 5,
     MAX_LIMIT = 10,
 }
 RotaCore.BuffWait = BuffWait
 
--- Tabla propia: buffs de AP / fuerza que conviene tener al invocar (verificados en la base de datos de Whitemane).
+-- Tabla propia: buffs de AP / fuerza / poder con hechizos que conviene tener (verificados en la base de datos de Whitemane).
 -- text = lo que se agrega a la lista del jugador: el nombre, o los IDs si el nombre se repite en otros hechizos.
 BuffWait.KNOWN = {
     { label = "Rune of the Fallen Crusader (Unholy Strength)", text = "Unholy Strength" },
@@ -30,6 +34,8 @@ BuffWait.KNOWN = {
     { label = "Whispering Fanged Skull (Icy Rage)", text = "Icy Rage" },
     { label = "Sharpened Twilight Scale (Piercing Twilight)", text = "Piercing Twilight" },
     { label = "Banner of Victory (Fury)", text = "67671" },
+    { label = "Mirror of Truth (Reflection of Torment)", text = "Reflection of Torment" },
+    { label = "Dying Curse (poder con hechizos)", text = "Dying Curse" },
 }
 
 local function Settings()
@@ -51,9 +57,9 @@ local function BuildId()
 end
 BuffWait.BuildId = BuildId
 
---- Ajustes de este personaje para la build activa: { on, max, text }. Cada build tiene los suyos
--- (RotaCoreDB.charBuffWait[pj][build]): a Frost puede no interesarle y a UH Morb+SS si.
-function BuffWait:Config()
+--- Ajustes de este personaje para la build activa: { [alias] = { on, max, text } }, un ajuste por cooldown
+-- (RotaCoreDB.charBuffWait[pj][build].cds): a Frost puede no interesarle y a UH Morb+SS si.
+function BuffWait:Build()
     local db = Settings()
     db.charBuffWait = db.charBuffWait or {}
     local key, build = CharKey(), BuildId()
@@ -61,12 +67,23 @@ function BuffWait:Config()
     -- Migracion: antes habia un solo ajuste por personaje ({ on, max, text }); pasa a la build activa
     if type(perChar) == "table" and (perChar.text ~= nil or perChar.on ~= nil or perChar.max ~= nil) then
         perChar = { [build] = { on = perChar.on, max = perChar.max, text = perChar.text } }
-        db.charBuffWait[key] = perChar
     end
     perChar = perChar or {}
     db.charBuffWait[key] = perChar
-    perChar[build] = perChar[build] or { on = false, max = self.DEFAULT_MAX, text = "" }
-    return perChar[build]
+    local b = perChar[build]
+    if not (b and b.cds) then
+        -- Migracion: despues hubo uno por build, que solo usaba la Gargola
+        b = { cds = { GARG = b and (b.text or "") ~= "" and { on = b.on, max = b.max, text = b.text } or nil } }
+        perChar[build] = b
+    end
+    return b.cds
+end
+
+--- Ajuste de un cooldown (se crea apagado y sin buffs)
+function BuffWait:Config(alias)
+    local cds = self:Build()
+    cds[alias] = cds[alias] or { on = false, max = self.DEFAULT_MAX, text = "" }
+    return cds[alias]
 end
 
 --- "Unholy Strength; 71401, 71541" -> lista de entradas (nombre o IDs). Devuelve la lista.
@@ -90,42 +107,56 @@ function BuffWait.Parse(text)
     return out
 end
 
---- Rearma la lista desde los ajustes (al entrar al juego o al cambiar la opcion)
+--- Suma los buffs de un texto a los que se miran. El mismo buff en dos cooldowns es una sola entrada.
+function BuffWait:Watch(text, old)
+    local out = BuffWait.Parse(text)
+    for i, e in ipairs(out) do
+        local same
+        for _, x in ipairs(self.entries) do if x.label == e.label then same = x end end
+        if same then
+            out[i] = same
+        else
+            local o = old and old[e.label]
+            e.expires, e.lastGain, e.icd = 0, o and o.lastGain or nil, o and o.icd or 0
+            self.entries[#self.entries + 1] = e
+        end
+    end
+    return out
+end
+
+--- Rearma todo desde los ajustes (al entrar al juego, al cambiar de build o de opcion). Wait() lo lee sin buscar (20 Hz).
 function BuffWait:Reload()
-    local cfg = self:Config()
-    self.cfg = cfg          -- el de la build activa; Wait() lo lee sin buscar (corre a 20 Hz)
     local old = {}
     for _, e in ipairs(self.entries) do old[e.label] = e end
-    self.entries = BuffWait.Parse(cfg.text)
-    for _, e in ipairs(self.entries) do
-        local o = old[e.label]
-        e.expires, e.lastGain, e.icd = 0, o and o.lastGain or nil, o and o.icd or 0
+    self.entries, self.rules, self.specs, self.waitingFor = {}, {}, {}, nil
+    for alias, cfg in pairs(self:Build()) do
+        self.rules[alias] = { on = cfg.on == true, max = cfg.max or self.DEFAULT_MAX, entries = self:Watch(cfg.text, old) }
     end
     self:Scan()
 end
 
-function BuffWait:SetText(text)
-    self:Config().text = text or ""
+function BuffWait:SetText(alias, text)
+    self:Config(alias).text = text or ""
     self:Reload()
 end
 
-function BuffWait:SetEnabled(on)
-    self.cfg = self:Config()
-    self.cfg.on = on and true or false
+function BuffWait:SetEnabled(alias, on)
+    self:Config(alias).on = on and true or false
+    self:Reload()
 end
 
-function BuffWait:SetMax(secs)
+function BuffWait:SetMax(alias, secs)
     secs = tonumber(secs) or self.DEFAULT_MAX
     if secs < 1 then secs = 1 elseif secs > self.MAX_LIMIT then secs = self.MAX_LIMIT end
-    self.cfg = self:Config()
-    self.cfg.max = secs
+    self:Config(alias).max = secs
+    self:Reload()
 end
 
---- Agrega una entrada al final de la lista (de la tabla o de los buffs actuales), sin repetir
-function BuffWait:Add(text)
-    local cur = self:Config().text or ""
+--- Agrega una entrada al final de la lista de un cooldown (de la tabla o de los buffs actuales), sin repetir
+function BuffWait:Add(alias, text)
+    local cur = self:Config(alias).text or ""
     for _, e in ipairs(BuffWait.Parse(cur)) do if e.label == text then return end end
-    self:SetText((cur:match("%S") and (cur .. "; ") or "") .. text)
+    self:SetText(alias, (cur:match("%S") and (cur .. "; ") or "") .. text)
 end
 
 local function Now() return (_G.GetTime and _G.GetTime()) or 0 end
@@ -160,11 +191,21 @@ function BuffWait:Scan(now)
     end
 end
 
---- Segundos que conviene esperar antes de usar `alias` (0 = usarlo ya). Sin crear tablas.
-function BuffWait:Wait(alias, now)
-    local cfg = self.cfg
-    if not cfg or not cfg.on then return 0 end
-    local entries = self.entries
+--- Segundos que conviene esperar antes de usar `alias` (0 = usarlo ya). Sin crear tablas, salvo la primera vez que
+-- aparece un `text`. text / max: buffs y espera maxima escritos en la regla; sin ellos, lo elegido en el editor.
+function BuffWait:Wait(alias, now, text, max)
+    local rule = self.rules[alias]
+    if text then
+        rule = self.specs[text]
+        if not rule then
+            rule = { entries = self:Watch(text) }
+            self.specs[text] = rule
+            self:Scan(now)
+        end
+    elseif not (rule and rule.on) then
+        return 0
+    end
+    local entries = rule.entries
     if #entries == 0 then return 0 end
     now = now or Now()
     local canCome = false
@@ -183,8 +224,10 @@ function BuffWait:Wait(alias, now)
         start = now
         self.starts[alias] = now
     end
-    local left = (cfg.max or self.DEFAULT_MAX) - (now - start)
-    return left > 0 and left or 0
+    local left = (max or rule.max or self.DEFAULT_MAX) - (now - start)
+    if left <= 0 then return 0 end
+    self.waitingFor = rule
+    return left
 end
 
 --- Al entrar y al salir de combate cada cooldown vuelve a tener su espera: si la Gargola estaba lista antes del pull,
@@ -202,11 +245,11 @@ function BuffWait:OnCast(spellName)
     end
 end
 
---- Icono de "esperando un buff" (alias WAITBUFF del icono chico): el del primer buff de la lista si se conoce su ID
+--- Icono de "esperando un buff" (alias WAITBUFF del icono chico): el del primer buff que espera ese cooldown si se conoce su ID
 -- (escrito o visto alguna vez), si no un reloj. No es un boton para apretar: se espera.
 local WAIT_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
 function BuffWait:Info()
-    local e = self.entries[1]
+    local e = (self.waitingFor and self.waitingFor.entries[1]) or self.entries[1]
     if not e then return "Esperando un buff", "", WAIT_ICON end
     local id = e.lastSid
     if e.ids then
@@ -231,12 +274,6 @@ function BuffWait.Current()
     return out
 end
 
---- Texto para el motivo: el primer buff de la lista (armado al cambiar la lista, no por tick)
-function BuffWait:WaitingLabel()
-    local e = self.entries[1]
-    return e and e.label or ""
-end
-
 -- Leer buffs en UNIT_AURA del jugador y rearmar la lista al entrar
 if _G.CreateFrame then
     local f = _G.CreateFrame("Frame")
@@ -256,10 +293,11 @@ if _G.CreateFrame then
 end
 
 if RotaCore.Sandbox and RotaCore.Sandbox.AddHelper then
-    --- segundos que conviene esperar un buff elegido antes de usar `alias` (0 = usarlo ya). Ver RotaCore/BuffWait.lua
-    RotaCore.Sandbox:AddHelper("alignWait", function(alias)
+    --- segundos que conviene esperar un buff antes de usar `alias` (0 = usarlo ya). Sin mas datos, los buffs elegidos en
+    -- el editor; con buffs ("Nombre; 71401, 71541") y max (segundos), los de la regla. Ver RotaCore/BuffWait.lua
+    RotaCore.Sandbox:AddHelper("alignWait", function(alias, buffs, max)
         local st = RotaCore.Sandbox.current
-        return BuffWait:Wait(alias, st and st.now)
+        return BuffWait:Wait(alias, st and st.now, buffs, max)
     end)
 end
 

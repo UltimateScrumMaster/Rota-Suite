@@ -21,10 +21,9 @@ Rebuffed (`docs/REBUFFED.md`).
 Además del HUD hay un botón **Pre-Pull** que muestra una vez la rotación de antes del pull (opcional: que lo active
 solo el temporizador de pull de DBM) y Burst AUTO, que usa los cooldowns largos solo contra jefes. Todo lo que cambia
 lo que te sugiere está en el **editor de rotación**: las reglas, una casilla por cada habilidad de burst o situacional
-(Army of the Dead, Gárgola, pociones...), los glifos de tu build, pedir o no pociones, guantes de ingeniería o racial,
-aceptar buffs de maná o defensa (Water Shield, Seal of Wisdom, Aspect of the Viper) en lugar del de daño, lightning
-weaving y doble Flametongue para el Chamán Mejora, panel de DoTs para Brujo y Sacerdote Sombras y esperar
-unos segundos el buff de un trinket antes de la Gárgola. Las Opciones quedan para el addon en sí (pantalla, build,
+(Army of the Dead, Gárgola, pociones...), las opciones propias de cada build (lightning weaving y doble
+Flametongue en el Chamán Mejora, panel de DoTs en Brujo y Sacerdote Sombras, aceptar buffs de maná o defensa...), los
+glifos de tu build, pedir o no pociones, guantes de ingeniería o racial, y qué cooldown espera qué buff antes de usarse. Las Opciones quedan para el addon en sí (pantalla, build,
 modo AoE, Burst). Funciona con el cliente en inglés o en español.
 
 Guía completa: `docs/USER_GUIDE.md`.

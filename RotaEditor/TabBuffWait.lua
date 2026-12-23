@@ -1,7 +1,7 @@
 -- RotaEditor/TabBuffWait.lua — Pestana "Esperar buffs" (RotaCore/BuffWait.lua)
 --
--- Antes de un cooldown largo que copia el poder de ataque al usarlo (hoy: la Gargola del DK Unholy), esperar unos
--- segundos un buff elegido: por nombre, por ID o varios IDs, de la tabla propia o de los buffs que tenes ahora.
+-- Que cooldown de la build espera que buff, y hasta cuantos segundos: el buff por nombre, por ID o varios IDs, de la
+-- tabla propia o de los buffs que tenes ahora. Se configura un cooldown a la vez (self.alias).
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
 local RotaCore = _G.RotaCore
@@ -21,10 +21,46 @@ RotaEditor.TabBuffWait = TabBuffWait
 
 local function BW() return RotaCore and RotaCore.BuffWait end
 
+local function SpellLabel(alias)
+    return (RotaCore.Spells and RotaCore.Spells.GetInfo and RotaCore.Spells:GetInfo(alias)) or alias
+end
+
+--- Cooldowns de la build que pueden esperar un buff: los de las casillas situacionales, sin repetir ni pre-pull
+local function Cooldowns()
+    local out, seen = {}, {}
+    local ir = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
+    for _, e in ipairs(RotaEditor.SituationalRules(ir)) do
+        local alias = e.rule.action
+        if alias and e.list ~= "prepull" and not seen[alias] then
+            seen[alias] = true
+            out[#out + 1] = { text = SpellLabel(alias), value = alias }
+        end
+    end
+    return out
+end
+TabBuffWait.Cooldowns = Cooldowns
+
+--- El cooldown que se esta configurando. Al cambiar de build: el primero que ya espera algo, si no el primero.
+function TabBuffWait:PickAlias()
+    local list, first = Cooldowns(), nil
+    for _, c in ipairs(list) do
+        if c.value == self.alias then return end
+        local rule = BW().rules[c.value]
+        if not first and rule and rule.on then first = c.value end
+    end
+    self.alias = first or (list[1] and list[1].value)
+end
+
+--- Buffs del cooldown elegido
+function TabBuffWait:Entries()
+    local rule = BW() and BW().rules[self.alias]
+    return rule and rule.entries or {}
+end
+
 --- Arranca (o retoma desde el principio) la busqueda de los nombres que todavia no se buscaron
 function TabBuffWait:StartSearch()
     local pending = false
-    for _, e in ipairs((BW() and BW().entries) or {}) do
+    for _, e in ipairs(self:Entries()) do
         if e.name and not self.found[e.name] then
             self.found[e.name] = { ids = {}, done = false }
             pending = true
@@ -66,37 +102,50 @@ function TabBuffWait:Init(parent)
     c:SetAllPoints(parent)
     self.container = c
 
-    local help = RotaEditor.CreateHelp(c, "Antes de un cooldown largo que copia tu poder de ataque al usarlo (hoy: la "
-        .. "Gárgola del DK Unholy), espera unos segundos a que aparezca un buff tuyo; si ya está, no puede llegar a "
-        .. "tiempo o pasa el máximo, lo usa igual. Los IDs se buscan en db.whitemane.gg (Frostmourne > Spells).", 720)
+    self:PickAlias()
+    local help = RotaEditor.CreateHelp(c, "Elige un cooldown y qué buff tuyo esperar antes de usarlo. Si el buff ya está, "
+        .. "no puede llegar a tiempo o pasa el máximo, lo usa igual. Se nota más en los que copian tu poder al usarlos, "
+        .. "como la Gárgola. Los IDs se buscan en db.whitemane.gg (Frostmourne > Spells).", 720)
     help:SetPoint("TOPLEFT", c, "TOPLEFT", 10, -6)
 
     self.buildLabel = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     self.buildLabel:SetFontObject(GameFontNormal)
     self.buildLabel:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -10)
 
-    self.waitCb = RotaEditor.CreateCheck(c, "Esperar un buff antes del cooldown largo (en esta build)",
-        function() return BW() and BW():Config().on end,
-        function(v) if BW() then BW():SetEnabled(v) end end)
-    self.waitCb:SetPoint("TOPLEFT", self.buildLabel, "BOTTOMLEFT", 0, -6)
+    local cdLabel, cdDD = RotaEditor.CreateDropDown(c, "RotaEditorBuffWaitCooldown", "Cooldown que espera:", Cooldowns,
+        function() return self.alias end,
+        function(v)
+            self.edit:ClearFocus()   -- guarda lo escrito en el cooldown anterior antes de cambiar
+            self.alias = v
+            self:Refresh()
+        end, 180)
+    cdLabel:SetPoint("TOPLEFT", self.buildLabel, "BOTTOMLEFT", 0, -14)
+    self.cdDropDown = cdDD
 
     local maxLabel, maxDD = RotaEditor.CreateDropDown(c, "RotaEditorBuffWaitMax", "Espera máxima:", {
         { text = "3 segundos", value = 3 }, { text = "5 segundos (recomendado)", value = 5 },
         { text = "8 segundos", value = 8 }, { text = "10 segundos", value = 10 },
-    }, function() return BW() and BW():Config().max or 5 end,
-        function(v) if BW() then BW():SetMax(v) end end, 180)
-    maxLabel:SetPoint("TOPLEFT", self.waitCb, "BOTTOMLEFT", 0, -14)
+    }, function() local r = BW() and BW().rules[self.alias]; return r and r.max or 5 end,
+        function(v) if self.alias then BW():SetMax(self.alias, v) end end, 170)
+    maxLabel:SetPoint("TOPLEFT", cdLabel, "TOPLEFT", 390, 0)
     self.maxDropDown = maxDD
+
+    self.waitCb = RotaEditor.CreateCheck(c, "Esperar un buff antes de usar este cooldown",
+        function() local r = BW() and BW().rules[self.alias]; return r and r.on end,
+        function(v) if self.alias then BW():SetEnabled(self.alias, v) end; self:Refresh() end)
+    self.waitCb:SetPoint("TOPLEFT", cdLabel, "BOTTOMLEFT", 0, -12)
 
     local listLabel = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     listLabel:SetFontObject(GameFontNormal)
     listLabel:SetText("Buffs a esperar, separados por punto y coma: un nombre, o uno o más IDs separados por coma")
-    listLabel:SetPoint("TOPLEFT", maxLabel, "BOTTOMLEFT", 0, -18)
+    listLabel:SetPoint("TOPLEFT", self.waitCb, "BOTTOMLEFT", 0, -12)
 
     local edit = RotaEditor.CreateStyledEditBox(c, 700, 24, "")
     edit:SetPoint("TOPLEFT", listLabel, "BOTTOMLEFT", 0, -6)
     local function Save()
-        if BW() then BW():SetText(edit:GetText()) end
+        -- sin cambios no se guarda nada: perder el foco al elegir otro cooldown no le crea un ajuste
+        local text = edit:GetText() or ""
+        if self.alias and text ~= self.shownText then BW():SetText(self.alias, text) end
         self:Refresh()
     end
     edit:SetScript("OnEnterPressed", function(eb) Save(); eb:ClearFocus() end)
@@ -106,7 +155,7 @@ function TabBuffWait:Init(parent)
 
 
     local function Add(text)
-        if BW() then BW():Add(text) end
+        if self.alias then BW():Add(self.alias, text) end
         self:Refresh()
     end
     self.Add = Add
@@ -175,12 +224,23 @@ end
 function TabBuffWait:Refresh()
     local bw = BW()
     if not (self.container and bw) then return end
+    self:PickAlias()
     local ir = RotaCore.Profiles and RotaCore.Profiles:GetActiveProfile()
+    local waiting = {}
+    for _, cd in ipairs(Cooldowns()) do
+        local rule = bw.rules[cd.value]
+        if rule and rule.on and #rule.entries > 0 then waiting[#waiting + 1] = cd.text end
+    end
     self.buildLabel:SetText("|cFFFFFF00Build:|r " .. tostring(ir and ir.meta and ir.meta.name or "ninguna")
-        .. "  |cFFAAAAAA(cada build guarda su propia lista)|r")
+        .. "  |cFFAAAAAAEsperan un buff: " .. (#waiting > 0 and table.concat(waiting, ", ") or "ninguno") .. "|r")
+    self.cdDropDown.Refresh()
     self.waitCb.Refresh()
     self.maxDropDown.Refresh()
-    if not (self.edit.HasFocus and self.edit:HasFocus()) then self.edit:SetText(bw:Config().text or "") end
+    if not (self.edit.HasFocus and self.edit:HasFocus()) then
+        local saved = self.alias and bw:Build()[self.alias]
+        self.shownText = saved and saved.text or ""
+        self.edit:SetText(self.shownText)
+    end
     self:StartSearch()
     self:RefreshPreview()
 end
@@ -189,13 +249,14 @@ end
 function TabBuffWait:RefreshPreview()
     local bw = BW()
     if not (self.rows and bw) then return end
-    local n, active, now = #bw.entries, 0, (_G.GetTime and _G.GetTime()) or 0
-    for _, e in ipairs(bw.entries) do if (e.expires or 0) > now then active = active + 1 end end
-    self.status:SetText(n == 0 and "|cFFAAAAAANo hay buffs en la lista: el addon no espera.|r"
+    local entries = self:Entries()
+    local n, active, now = #entries, 0, (_G.GetTime and _G.GetTime()) or 0
+    for _, e in ipairs(entries) do if (e.expires or 0) > now then active = active + 1 end end
+    self.status:SetText(n == 0 and "|cFFAAAAAANo hay buffs en la lista: este cooldown no espera.|r"
         or string.format("|cFFAAAAAA%d en la lista, %d activos ahora. Con el mouse sobre un icono ves el hechizo y su ID; el "
             .. "tiempo mínimo entre activaciones se aprende solo.|r", n, active))
     for r, row in ipairs(self.rows) do
-        local e = bw.entries[r]
+        local e = entries[r]
         local ids, note = {}, ""
         if e then
             if e.ids then

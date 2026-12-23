@@ -1,8 +1,8 @@
 -- RotaEditor/TabSettings.lua — Pestana "Ajustes": lo que cambia lo que sugiere la rotacion, fuera de las reglas
 --
--- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, buffs equivalentes, glifos de la build y la
--- rotacion vieja (v1), Chaman Mejora (weaving, latencia, doble Flametongue) y panel de DoTs. Antes en
--- Opciones; Opciones quedo para el addon en si.
+-- Burst AUTO con cooldown a mano, pedir pociones / guantes / racial, glifos de la build y la rotacion vieja (v1). Solo
+-- lo general: lo propio de una clase o build va como casilla en la barra de Reglas y Codigo (preset.options). Opciones
+-- quedo para el addon en si.
 local RotaEditor = _G.RotaEditor or {}
 _G.RotaEditor = RotaEditor
 local RotaCore = _G.RotaCore
@@ -32,17 +32,6 @@ local function RefreshBlocked()
     if RotaCore.State and RotaCore.State.RefreshBlocked then RotaCore.State:RefreshBlocked(ActiveProfile()) end
 end
 
-local function Tooltip(frame, title, lines)
-    frame:SetScript("OnEnter", function(f)
-        if not _G.GameTooltip then return end
-        _G.GameTooltip:SetOwner(f, "ANCHOR_RIGHT")
-        _G.GameTooltip:AddLine(title, 1, 1, 0)
-        for _, l in ipairs(lines) do _G.GameTooltip:AddLine(l, 1, 1, 1, true) end
-        _G.GameTooltip:Show()
-    end)
-    frame:SetScript("OnLeave", function() if _G.GameTooltip then _G.GameTooltip:Hide() end end)
-end
-
 function TabSettings:Init(parent)
     local c = _G.CreateFrame("Frame", "RotaEditorTabSettingsFrame", parent)
     c:SetAllPoints(parent)
@@ -50,7 +39,7 @@ function TabSettings:Init(parent)
     local Check, Help = RotaEditor.CreateCheck, RotaEditor.CreateHelp
 
     local intro = Help(c, "Cambian lo que te sugiere la rotación, para todas las builds de este personaje (los glifos "
-        .. "y la rotación vieja, para la build activa). Las reglas se cambian en Reglas y Código.", 700)
+        .. "y la rotación vieja, para la build activa). Las reglas y las opciones propias de tu build están en Reglas y Código.", 700)
     intro:SetPoint("TOPLEFT", c, "TOPLEFT", 10, -6)
 
     local function Header(text, rel, y)
@@ -81,20 +70,8 @@ function TabSettings:Init(parent)
     Below(self.glovesCb, self.potionCb)
     self.racialCb = UseCheck("Pedir racial (la ofensiva que tengas en el libro de hechizos)", "useRacial")
     Below(self.racialCb, self.glovesCb)
-    self.equivCb = Check(c, "Aceptar buffs de maná o defensa en lugar del de daño",
-        function() return Settings().acceptEquivBuffs == true end,
-        function(v) Settings().acceptEquivBuffs = v end)
-    Below(self.equivCb, self.racialCb)
-    Tooltip(self.equivCb, "Buffs equivalentes", {
-        "Marcada: si tienes puesto uno de estos, no te pide el de daño.",
-        "Chamán: Water Shield o tu Earth Shield en vez de Lightning Shield.",
-        "Paladín: Seal of Wisdom o Seal of Light en vez del sello de daño.",
-        "Cazador: Aspect of the Viper puesto no se cambia a Dragonhawk.",
-        "Desmarcada (recomendado para hacer daño): siempre te pide el de daño.",
-    })
-
     -- Build activa: rotacion vieja y glifos
-    local hBuild = Header("Build activa", self.equivCb, -10)
+    local hBuild = Header("Build activa", self.racialCb, -10)
     self.useV1Cb = Check(c, "Usar la rotación vieja (v1) en esta build",
         function()
             local id = ActiveMigratedId()
@@ -109,49 +86,6 @@ function TabSettings:Init(parent)
         end)
     Below(self.useV1Cb, hBuild, -4)
 
-    -- Chaman Mejora: columna de la derecha, al lado de "Build activa"
-    local hSha = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    hSha:SetFontObject(GameFontNormal)
-    hSha:SetText("|cFFFFFF00Chamán Mejora|r")
-    hSha:SetPoint("TOPLEFT", hBuild, "TOPLEFT", 380, 0)
-    self.weaveCb = Check(c, "Lightning weaving (3-4 Maelstrom entre golpes)",
-        function() return Settings().lightningWeave ~= false end,
-        function(v) Settings().lightningWeave = v end)
-    Below(self.weaveCb, hSha, -4)
-    Tooltip(self.weaveCb, "Lightning weaving", {
-        "Marcada: con 3 o 4 cargas de Maelstrom Weapon pide Lightning Bolt (Chain Lightning en AoE)",
-        "solo si el casteo termina antes de tu próximo golpe blanco, para no perderlo.",
-        "Con 5 cargas lo pide siempre, como antes. Gasta más maná.",
-        "Desmarcada: solo con 5 cargas.",
-    })
-    self.weaveLatCb = Check(c, "Sumar tu latencia al margen del weaving",
-        function() return Settings().weaveLatency ~= false end,
-        function(v) Settings().weaveLatency = v end)
-    Below(self.weaveLatCb, self.weaveCb)
-    Tooltip(self.weaveLatCb, "Latencia", {
-        "Marcada: al tiempo de casteo le suma tu latencia (la del juego, en ms).",
-        "Pide menos weaves, pero los que pide te dan los tiempos.",
-    })
-    self.doubleFtCb = Check(c, "Doble Flametongue (también en la principal)",
-        function() return Settings().shaDoubleFT == true end,
-        function(v) Settings().shaDoubleFT = v end)
-    Below(self.doubleFtCb, self.weaveLatCb)
-    Tooltip(self.doubleFtCb, "Doble Flametongue", {
-        "Marcada: fuera de combate pide Flametongue Weapon en las dos armas, en vez de Windfury en la principal.",
-    })
-    local hDot = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    hDot:SetFontObject(GameFontNormal)
-    hDot:SetText("|cFFFFFF00Brujo y Sacerdote Sombras|r")
-    Below(hDot, self.doubleFtCb, -10)
-    self.dotPanelCb = Check(c, "Panel de DoTs (cuándo renovar sin perder el último tick)",
-        function() return Settings().dotPanel ~= false end,
-        function(v) Settings().dotPanel = v end)
-    Below(self.dotPanelCb, hDot, -4)
-    Tooltip(self.dotPanelCb, "Panel de DoTs", {
-        "Arriba de los iconos, en combate: una barra por DoT con casteo (Unstable Affliction, Immolate,",
-        "Vampiric Touch) que se llena hasta el momento de empezar a castearlo. En la zona verde, el casteo",
-        "llega justo después del último tick; antes lo corta y lo pierdes. A la derecha, cuánto falta.",
-    })
     self.glyphHeader = c:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     self.glyphHeader:SetFontObject(GameFontNormal)
     self.glyphHeader:SetText("Glifos que cambian esta rotación:")
@@ -184,8 +118,7 @@ end
 --- Vuelve a leer todo (al mostrar la pestana o al cambiar de build)
 function TabSettings:Refresh()
     if not self.container then return end
-    for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.equivCb, self.weaveCb,
-        self.weaveLatCb, self.doubleFtCb, self.dotPanelCb, self.useV1Cb }) do
+    for _, cb in ipairs({ self.cascadeCb, self.potionCb, self.glovesCb, self.racialCb, self.useV1Cb }) do
         cb.Refresh()
     end
     local hasV1 = ActiveMigratedId() ~= nil

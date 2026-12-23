@@ -75,6 +75,10 @@ Presets.SHA_ELEMENTAL_PVE = {
         interface = 30300,
     },
     spells = CommonSpells(),
+    options = {   -- casillas propias de la build (ver Profiles:OptionDefs)
+        { name = "Buffs de maná/defensa", on = false, old = "acceptEquivBuffs",
+            desc = "Marcada: si tienes puesto Water Shield o tu Earth Shield, no te pide Lightning Shield." },
+    },
     vars = {
         aoeTargets = 3,
         thunderstormMana = 60,    -- Thunderstorm por mana debajo de este %
@@ -150,10 +154,23 @@ Presets.SHA_ENHANCEMENT_PVE = {
         interface = 30300,
     },
     spells = CommonSpells(),
+    options = {   -- casillas propias de la build (ver Profiles:OptionDefs); las reglas las leen con option("Nombre")
+        { name = "Lightning weaving", old = "lightningWeave",
+            desc = "Marcada: con 3 o 4 cargas de Maelstrom Weapon pide Lightning Bolt (Chain Lightning en AoE) entre "
+                .. "golpe y golpe. Gasta más maná. Desmarcada: solo con 5 cargas." },
+        { name = "Sumar latencia", old = "weaveLatency",
+            desc = "Marcada: el lightning weaving suma tu latencia al tiempo de casteo para calcular si entra antes del "
+                .. "golpe." },
+        { name = "Doble Flametongue", on = false, old = "shaDoubleFT",
+            desc = "Marcada: fuera de combate pide Flametongue Weapon en las dos armas, en vez de Windfury en la "
+                .. "principal." },
+        { name = "Buffs de maná/defensa", on = false, old = "acceptEquivBuffs",
+            desc = "Marcada: si tienes puesto Water Shield o tu Earth Shield, no te pide Lightning Shield." },
+    },
     vars = {
         aoeTargets = 3,
         maelstromMin = 5,          -- stacks de Maelstrom Weapon para Lightning Bolt / Chain Lightning instantaneo
-        weaveMin = 3,              -- lightning weaving (opcion en Ajustes): desde cuantos stacks castear entre golpes
+        weaveMin = 3,              -- lightning weaving (casilla de la build): desde cuantos stacks castear entre golpes
         weaveMargin = -0.3,        -- segundos de sobra antes del golpe; negativo = cuanto puede atrasar el golpe
         shamanisticRageMana = 100, -- Shamanistic Rage con mana <= este %; 100 = a cooldown (Wowhead)
         fireElemental = 1,
@@ -174,17 +191,18 @@ if sha.maelstrom >= var("maelstromMin", 5) then
     return "LB"
 end
 ]]),
-            R("enh_weave", "LB", "Lightning weaving (opcion en Ajustes): con 3-4 Maelstrom va antes que Stormstrike, si el "
+            R("enh_weave", "LB", "Lightning weaving (casilla de la build): con 3-4 Maelstrom va antes que Stormstrike, si el "
                 .. "casteo termina antes del proximo golpe blanco o lo atrasa poco (weaveMargin)", [[
 local m = sha.maelstrom
-if weave() and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() and not sha.moving then
+if option("Lightning weaving") and m >= var("weaveMin", 3) and m < var("maelstromMin", 5) and combat() and not sha.moving then
     local spell = (aoe() and ready("CL")) and "CL" or "LB"
     local ct = castTime(spell)
     -- descontado por el juego, nunca pasa de base * (1 - 0.2 * stacks) (el haste solo lo baja); si pasa, el juego no
     -- descuenta el Maelstrom y se descuenta aca
     local top = (spell == "CL" and 2.0 or 2.5) * (1 - 0.2 * m) + 0.01
     if ct > top then ct = ct * (1 - 0.2 * m) end
-    if ct > 0 and swingIn() > 0 and gcd() + ct + var("weaveMargin", 0) + latency() < swingIn() then
+    local lag = option("Sumar latencia") and latency() or 0
+    if ct > 0 and swingIn() > 0 and gcd() + ct + var("weaveMargin", 0) + lag < swingIn() then
         say("Lightning weaving: el casteo entra entre golpes")
         return spell
     end
@@ -216,7 +234,7 @@ if ready("LL") then return "LL" end
 ]]),
             R("enh_weave_fill", "LB", "Lightning weaving: con 3-4 Maelstrom y nada mas para apretar, castear igual (en "
                 .. "Rebuffed el golpe se atrasa, no se pierde: rinde mas que quedarse quieto)", [[
-if weave() and sha.maelstrom >= var("weaveMin", 3) and combat() and not sha.moving then
+if option("Lightning weaving") and sha.maelstrom >= var("weaveMin", 3) and combat() and not sha.moving then
     say("Lightning weaving: no hay nada mas para apretar")
     return (aoe() and ready("CL")) and "CL" or "LB"
 end
@@ -226,10 +244,10 @@ return wait("SS")
 ]]),
         },
         off = {
-            R("enh_imbues", "WFW", "Fuera de combate: Windfury Weapon (o Flametongue con doble Flametongue en Ajustes) y "
+            R("enh_imbues", "WFW", "Fuera de combate: Windfury Weapon (o Flametongue con la casilla Doble Flametongue) y "
                 .. "Flametongue en la otra mano", [[
 if not combat() then
-    if not sha.mainImbue and doubleFT() and known("FTW") then return "FTW" end
+    if not sha.mainImbue and option("Doble Flametongue", false) and known("FTW") then return "FTW" end
     if not sha.mainImbue and known("WFW") then return "WFW" end
     if sha.dualWield and not sha.offImbue and known("FTW") then return "FTW" end
 end

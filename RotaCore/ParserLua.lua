@@ -438,7 +438,7 @@ function ParserLua:Parse(src, baseIR)
     end
 
     -- 3. Parse Variables
-    for varName, varVal in src:gmatch("%-%-%s*var:%s*([%w_]+)%s*=%s*([%w_%.]+)") do
+    for varName, varVal in src:gmatch("%-%-%s*var:%s*([%w_]+)%s*=%s*(%-?[%w_%.]+)") do
         local num = tonumber(varVal)
         if num ~= nil then
             ir.vars[varName] = num

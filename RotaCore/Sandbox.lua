@@ -121,11 +121,16 @@ function SafeEnv.myBuff(name)
     end
     return 0
 end
---- Opciones > Rotacion "Aceptar buffs de mana o defensa en lugar del de dano" (apagada por defecto)
-function SafeEnv.equivBuffs()
-    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    return (st and st.acceptEquivBuffs == true) and true or false
+--- casilla propia de la build (barra de arriba de Reglas y Codigo): true si esta marcada. default = false para que
+-- arranque desmarcada. Una regla nueva que use option("Mi casilla") ya trae su casilla. Ver Profiles:RefreshOptions
+function SafeEnv.option(name, default)
+    local opts = RotaCore.Profiles and RotaCore.Profiles.options
+    local v = opts and opts[name]
+    if v == nil then return default ~= false end
+    return v
 end
+--- casilla "Buffs de mana/defensa": aceptar un buff de mana o defensa en lugar del de dano (desmarcada por defecto)
+function SafeEnv.equivBuffs() return SafeEnv.option("Buffs de maná/defensa", false) end
 --- segundos restantes de un debuff tuyo (objetivo por defecto). Nombre o ID
 function SafeEnv.debuff(name, unit)
     local s = S()
@@ -276,23 +281,14 @@ function SafeEnv.swingIn()
     local s = S()
     return (s and s.swingIn) or 0
 end
---- Latencia a sumar al margen (segundos); 0 si se apago "Compensar latencia" en Ajustes
+--- tu latencia en segundos (la que informa el juego)
 function SafeEnv.latency()
-    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    if st and st.weaveLatency == false then return 0 end
     local s = S()
     return (s and s.latency) or 0
 end
---- opcion "Doble Flametongue" del Chaman Mejora (Ajustes): Flametongue tambien en la mano principal
-function SafeEnv.doubleFT()
-    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    return (st and st.shaDoubleFT == true) and true or false
-end
---- opcion "Lightning weaving" (Editar rotacion > Ajustes, prendida por defecto como en wowsims)
-function SafeEnv.weave()
-    local st = _G.RotaCoreDB and _G.RotaCoreDB.settings
-    return not (st and st.lightningWeave == false)
-end
+-- Nombres viejos de dos casillas del Chaman Mejora, para rotaciones custom ya guardadas
+function SafeEnv.doubleFT() return SafeEnv.option("Doble Flametongue", false) end
+function SafeEnv.weave() return SafeEnv.option("Lightning weaving") end
 function SafeEnv.combat()
     local s = S()
     return (s and s.inCombat == true) and true or false

@@ -20,11 +20,11 @@ GCD) y `off` (icono chico, cooldowns fuera de GCD).
 | `RotaCore/UI.lua`, `Options.lua`, `Minimap.lua` | HUD, panel de opciones (solo lo del addon en sí: pantalla, build, AoE, Burst, diagnóstico), botón del minimapa |
 | `RotaCore/Snapshot.lua` | captura de "situaciones" del juego (para tests) y comparador v1/nueva |
 | `RotaCore/Glyphs.lua` | toggles de glifos por build (`preset.glyphs`, `glyphOn()`), apagado por personaje hasta cambiar de talentos |
-| `RotaCore/BuffWait.lua` | esperar un buff elegido antes de un cooldown largo (`alignWait(alias)`); tabla propia `KNOWN`; buffs leídos en UNIT_AURA |
+| `RotaCore/BuffWait.lua` | qué cooldown espera qué buff (`alignWait(alias[, buffs, max])`); tabla propia `KNOWN`; buffs leídos en UNIT_AURA |
 | `RotaCore/Prepull.lua` | botón Pre-Pull: lista `prepull` una vez, cortada por combate, fin de lista o tiempo |
 | `RotaClass_<X>/RotaClass_<X>.lua` | datos de la clase: IDs, provider de estado (`state.dk`, `state.rog`...), detección de build, funciones propias para reglas |
 | `RotaClass_<X>/Presets.lua` | las builds: catálogo de hechizos, `vars`, `meta.requires`, listas de reglas |
-| `RotaEditor/` | editor en el juego: todo lo que cambia lo que sugiere (Reglas, Código, Ajustes = `TabSettings.lua`, Esperar buffs = `TabBuffWait.lua`), IDs, Ayuda; carga bajo demanda. `ToggleBar.lua`: barra de casillas de situacionales |
+| `RotaEditor/` | editor en el juego: todo lo que cambia lo que sugiere (Reglas, Código, Ajustes = `TabSettings.lua`, Esperar buffs = `TabBuffWait.lua`), IDs, Ayuda; carga bajo demanda. `ToggleBar.lua`: barra de casillas de situacionales y opciones de la build |
 | `tools/wowmock.lua` | mock de la API de WoW para correr todo offline |
 | `tools/test_runner.lua` | tests (un solo script) |
 | `tools/golden.lua`, `tools/scenario.lua`, `tools/golden/` | referencias: 200 situaciones por build y lo que sugiere |
@@ -69,23 +69,30 @@ if ready("CONS") and mana() >= 40 then return "CONS" end
   si el nombre del hechizo está en `RACIAL_NAMES` (`RotaCore/State.lua`).
 - `RACIAL` no depende de la raza (Rebuffed deja elegirla): `Spells:ResolveRacial` lo apunta a la racial ofensiva del
   libro al compilar y al escanear el libro. El `RACIAL` de `Presets.lua` es solo el valor antes de escanear.
+- Opciones propias de una build (lightning weaving, doble Flametongue, panel de DoTs, buffs equivalentes...): se declaran en
+  `preset.options = { { name, desc, on = false si arranca desmarcada, old = ajuste global viejo } }` y la regla pregunta
+  `option("Nombre")`. Salen como casillas en la barra de Reglas y Código, solo para esa build; cualquier `option("X")` en
+  el código de una regla también crea la suya. Se guardan en `RotaCoreDB.charOptions[pj][build]`
+  (`Profiles:SetOption`, `OptionDefs`, `RefreshOptions`). Nombre de hasta 22 letras (entra en la casilla).
 - Buffs equivalentes: una regla que mantiene un buff de daño acepta el de maná/defensa solo con
-  `equivBuffs()` (opción apagada por defecto), p. ej. `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Con la
-  opción apagada la regla tiene que dar lo mismo que antes.
-- Esperar buffs (opción del jugador, apagada por defecto): una regla de cooldown largo pregunta
-  `alignWait("ALIAS")` y, si da más de 0, devuelve `wait("ALIAS", h)` (hoy solo `uh_off_garg`). Con la opción apagada
-  devuelve 0 y la regla da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
+  `equivBuffs()` (opción "Buffs de maná/defensa", desmarcada por defecto; declarala en `options`), p. ej.
+  `not (equivBuffs() and myBuff("Earth Shield") > 0)`. Desmarcada, la regla tiene que dar lo mismo que antes.
+- Esperar buffs (apagado por defecto): el jugador elige por cooldown qué buff espera. El compilador lo aplica solo a lo que
+  pida cualquier regla (`HoldForBuff`): en `main` sigue con la regla que viene; en `off` prueba los otros cooldowns y, si no
+  hay, muestra `WAITBUFF`. Una regla que llama `alignWait("ALIAS"[, buffs, max])` maneja su propia espera (hoy solo
+  `uh_off_garg`, que espera antes de Unholy Presence). Apagado, todo da lo mismo que antes. La tabla propia de buffs es `BuffWait.KNOWN`
   (`RotaCore/BuffWait.lua`): IDs verificados en https://db.whitemane.gg (API `entities/spell/<id>`). Se guarda en
-  `RotaCoreDB.charBuffWait[pj][build]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva. La ventana
+  `RotaCoreDB.charBuffWait[pj][build].cds[alias]`; `Profiles:SetActiveProfile` recarga la lista de la build nueva. La ventana
   de espera se reinicia al entrar y al salir de combate (`BuffWait:ResetWindows`) y al usar ese hechizo (`OnCast`). La espera del icono chico se ve
   aparte (`state.offWaiting`): gris, borde ámbar y segundos; `RotaCore.BurstLog` (`/rota burstlog`) anota cada cambio
   del icono chico en filas reusadas. `RotaCore.CastLog` (`/rota castlog`) anota cada casteo en combate (SENT/SUCCEEDED)
   con lo que pedían los iconos y los stacks de Maelstrom; `State.swing.late` cuenta golpes que llegaron > 0.3 s tarde.
 - Pestaña Código: el encabezado de cada regla es `-- [customLua: id] [disabled] [burst] [situacional] [accion=X] -- nota`
   y las listas van con `-- @list: main|off|prepull`. Si agregás un campo a las reglas, que sobreviva esa ida y vuelta.
-- Dónde va cada ajuste: lo que cambia lo que sugiere la rotación (pedir pociones, glifos, buffs equivalentes, esperar
-  buffs, rotación vieja...) va en el editor (`RotaEditor/TabSettings.lua`, `TabBuffWait.lua`); en Opciones solo lo del
-  addon en sí (pantalla, build, modo AoE, cooldowns largos, modo aprendizaje, diagnóstico). Lo pidió el dueño.
+- Dónde va cada ajuste (lo pidió el dueño): lo propio de una clase o build, como opción de la build o variable en Reglas /
+  Código, nunca en Ajustes; lo general que cambia lo que sugiere (pociones, guantes, racial, glifos, rotación vieja), en
+  `RotaEditor/TabSettings.lua`; en Opciones solo lo del addon en sí (pantalla, build, modo AoE, cooldowns largos, modo
+  aprendizaje, diagnóstico). Todo comportamiento nuevo tiene que poder tocarse desde el código de una regla.
 - Los cooldowns de burst van en `off` (icono chico) aunque usen GCD (Gárgola, Unholy Presence / Blood Presence de la
   Gárgola, Avenging Wrath...): el jugador decide cuándo tirarlos y `main` sigue con la rotación normal (lo pidió el
   dueño; en `main` cortaban la rotación aunque no quisiera tirar burst). Si el burst necesita un recurso, `main`

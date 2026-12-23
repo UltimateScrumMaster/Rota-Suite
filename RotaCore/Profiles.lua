@@ -245,6 +245,7 @@ function Profiles:SetActiveProfile(profileIdOrIR)
         end
     end
 
+    self:RefreshOptions()
     if RotaCore.Compiler then
         local compiled = RotaCore.Compiler:Compile(ir)
         Profiles.activeEvaluator = compiled
@@ -299,6 +300,68 @@ function Profiles:SetRuleOff(ir, ruleId, off)
         Profiles.activeEvaluator = compiled
         RotaCore.activeEvaluator = compiled
     end
+end
+
+--- Casillas propias de una build, en orden: las que declara el preset (preset.options) y las que aparecen en el codigo
+-- de las reglas como option("Nombre") u option("Nombre", false). sourceIR: de donde leer las reglas (por defecto ir).
+-- Devuelve una lista de { name, desc, on = valor por defecto, old = ajuste global viejo }.
+function Profiles:OptionDefs(ir, sourceIR)
+    local out, seen = {}, {}
+    local preset = Profiles.presets[BuildId(ir) or ""]
+    for _, d in ipairs((preset and preset.options) or (ir and ir.options) or {}) do
+        out[#out + 1], seen[d.name] = d, true
+    end
+    local lists = ((sourceIR or ir) or {}).lists or {}
+    for _, listName in ipairs({ "main", "off", "prepull" }) do
+        for _, r in ipairs(lists[listName] or {}) do
+            for name, rest in tostring(r.code or ""):gmatch('option%(%s*"([^"]+)"%s*([^%)]*)%)') do
+                if not seen[name] then
+                    seen[name] = true
+                    out[#out + 1] = { name = name, desc = r.note, on = not rest:find("false", 1, true) }
+                end
+            end
+        end
+    end
+    return out
+end
+
+local function SavedOptions(id, create)
+    local db, charKey = _G.RotaCoreDB, Profiles:GetCharKey()
+    if not (db and charKey and id) then return nil end
+    if create then
+        db.charOptions = db.charOptions or {}
+        db.charOptions[charKey] = db.charOptions[charKey] or {}
+        db.charOptions[charKey][id] = db.charOptions[charKey][id] or {}
+    end
+    local perChar = db.charOptions and db.charOptions[charKey]
+    return perChar and perChar[id]
+end
+
+--- Valor de una casilla: lo guardado para este personaje y esta build; si no, el ajuste global viejo; si no, el de la build
+function Profiles:OptionValue(ir, def)
+    local saved = SavedOptions(BuildId(ir))
+    if saved and saved[def.name] ~= nil then return saved[def.name] end
+    local settings = def.old and _G.RotaCoreDB and _G.RotaCoreDB.settings
+    if settings and settings[def.old] ~= nil then return settings[def.old] == true end
+    return def.on ~= false
+end
+
+--- Rearma Profiles.options ({ [nombre] = true/false }) de la build activa: las reglas lo leen con option("...") en cada
+-- tick, asi que se calcula aca una vez.
+Profiles.options = {}
+function Profiles:RefreshOptions()
+    local opts, ir = Profiles.options, Profiles.activeProfile
+    for k in pairs(opts) do opts[k] = nil end
+    if not ir then return end
+    for _, d in ipairs(self:OptionDefs(ir)) do opts[d.name] = self:OptionValue(ir, d) end
+end
+
+--- Marca o desmarca una casilla de una build (se guarda por personaje y por build; no vuelve Custom la rotacion)
+function Profiles:SetOption(ir, name, on)
+    local saved = SavedOptions(BuildId(ir), true)
+    if not saved then return end
+    saved[name] = on and true or false
+    self:RefreshOptions()
 end
 
 --- Gets the currently active profile IR.

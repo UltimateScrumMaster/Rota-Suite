@@ -37,6 +37,10 @@ Presets.PAL_RETRIBUTION_PVE = {
         GLOVES    = { name = "Hyperspeed Acceleration",   defaultId = 54758, overrideId = nil, matchById = false },
         RACIAL    = { name = "Blood Fury",                defaultId = 20572, overrideId = nil, matchById = false },
     },
+    options = {   -- casillas propias de la build (ver Profiles:OptionDefs)
+        { name = "Buffs de maná/defensa", on = false, old = "acceptEquivBuffs",
+            desc = "Marcada: si tienes puesto Seal of Wisdom o Seal of Light, no te pide el sello de daño." },
+    },
     vars = {},
     lists = {
         main = {

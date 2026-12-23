@@ -132,6 +132,14 @@ local function IsActionKnown(state, action)
     return true
 end
 
+--- Segundos que un cooldown tiene que esperar el buff elegido en Editar rotacion > Esperar buffs (0 = usarlo ya). Una regla
+-- que llama alignWait ya decide sola, y si la regla misma esta esperando el cooldown la ventana todavia no empieza.
+local function HoldForBuff(rule, act, state)
+    local BW = RotaCore.BuffWait
+    if not BW or rule.ownWait or state.isWaiting or not BW.rules[act] then return 0 end
+    return BW:Wait(act, state.now)
+end
+
 local function CompileRule(rule)
     local isAoE = nil
     if rule.isAoE ~= nil then
@@ -149,6 +157,7 @@ local function CompileRule(rule)
         raw = rule,
         isBurst = (rule.isBurst == true or rule.burst == true),
         isAoE = isAoE,
+        ownWait = type(rule.code) == "string" and rule.code:find("alignWait", 1, true) ~= nil,
     }
 
     if compiledRule.type == "customLua" then
@@ -369,11 +378,15 @@ function Compiler:Compile(ir)
                         local act = r.evalFn(state)
                         if act == false then return nil end -- "return false" en la regla corta la lista
                         if act and IsActionKnown(state, act) then
-                            if not state.reason then state.reason = r.note end
-                            return act
+                            if HoldForBuff(r, act, state) <= 0 then
+                                if not state.reason then state.reason = r.note end
+                                return act
+                            end
+                            state.reason = nil -- espera su buff: la rotacion sigue con la regla que viene
                         end
                     else
-                        if IsActionKnown(state, r.action) and r.evalCond(state) then
+                        if IsActionKnown(state, r.action) and r.evalCond(state)
+                            and HoldForBuff(r, r.action, state) <= 0 then
                             if not state.reason then state.reason = r.note end
                             return r.action
                         end
@@ -386,7 +399,9 @@ function Compiler:Compile(ir)
     end
 
     -- Listas off y pre-pull: la primera regla que devuelve una habilidad conocida gana
+    -- Un cooldown que espera su buff no frena a los de abajo; si no hay otro para usar, se muestra la espera (WAITBUFF)
     local function RunList(rules, state, ignoreBurst)
+        local pending = 0
         for i = 1, #rules do
             local r = rules[i]
             if r.enabled then
@@ -406,17 +421,27 @@ function Compiler:Compile(ir)
                         local act = r.evalFn(state)
                         if act == false then return nil end -- "return false" en la regla corta la lista
                         if act and IsActionKnown(state, act) then
-                            return act
+                            local hold = ignoreBurst and 0 or HoldForBuff(r, act, state)
+                            if hold <= 0 then return act end
+                            if pending <= 0 then pending = hold end
+                            state.reason = nil
                         end
                     else
                         if IsActionKnown(state, r.action) and r.evalCond(state) then
-                            return r.action
+                            local hold = ignoreBurst and 0 or HoldForBuff(r, r.action, state)
+                            if hold <= 0 then return r.action end
+                            if pending <= 0 then pending = hold end
                         end
                     end
                 end
             end
         end
 
+        if pending > 0 then
+            state.isWaiting, state.waitTime = true, pending
+            state.reason = "Cooldown listo: esperando un buff elegido"
+            return "WAITBUFF"
+        end
         return nil
     end
 

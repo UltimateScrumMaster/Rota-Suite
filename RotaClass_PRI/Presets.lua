@@ -58,6 +58,11 @@ Presets.PRI_SHADOW_PVE = {
         GLOVES = S("Hyperspeed Acceleration", 54758),
         RACIAL = RacialSpell(),
     },
+    options = {   -- casillas propias de la build (ver Profiles:OptionDefs)
+        { name = "Panel de DoTs", old = "dotPanel",
+            desc = "Arriba de los iconos, en combate: una barra que se llena hasta el momento de renovar Vampiric Touch. Si empiezas "
+                .. "el casteo en la zona verde, llega justo después del último tick; antes, lo corta y lo pierdes." },
+    },
     vars = {
         aoeTargets = 4,
         shadowfiendMana = 40,   -- Shadowfiend sin Burst debajo de este % de mana

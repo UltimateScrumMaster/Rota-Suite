@@ -250,6 +250,8 @@ function TabCode:Refresh()
         local currentText = self.editBox:GetText()
         if not currentText or currentText == "" then
             self:SyncFromIR()
+        else
+            self:RefreshBarFromText()   -- una casilla tocada en Reglas se ve igual aca
         end
     end
 end
